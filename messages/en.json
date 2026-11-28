@@ -83,5 +83,15 @@
     "opensNewTab": "(opens in a new tab)",
     "copyright": "© {year} Academic Classes",
     "backToTop": "Back to top"
+  },
+  "QuickActions": {
+    "navLabel": "Quick links",
+    "login": "Login",
+    "courses": "Courses",
+    "cart": "Cart",
+    "dashboard": "Dashboard",
+    "enrolledCourses": "Enrolled courses",
+    "examLeaderboard": "Exams & leaderboard",
+    "whatsapp": "Contact us on WhatsApp (opens in a new tab)"
   }
 }

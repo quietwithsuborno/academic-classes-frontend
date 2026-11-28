@@ -83,5 +83,15 @@
     "opensNewTab": "(নতুন ট্যাবে খুলবে)",
     "copyright": "© {year} একাডেমিক ক্লাসেস",
     "backToTop": "উপরে ফিরে যান"
+  },
+  "QuickActions": {
+    "navLabel": "দ্রুত লিংক",
+    "login": "লগইন",
+    "courses": "কোর্সসমূহ",
+    "cart": "কার্ট",
+    "dashboard": "ড্যাশবোর্ড",
+    "enrolledCourses": "এনরোলড কোর্স",
+    "examLeaderboard": "এক্সাম ও লিডারবোর্ড",
+    "whatsapp": "WhatsApp-এ যোগাযোগ করুন (নতুন ট্যাবে খুলবে)"
   }
 }

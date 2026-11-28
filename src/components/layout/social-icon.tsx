@@ -20,14 +20,26 @@ const icons: Record<SocialKey, { path: string; color: string }> = {
   },
 };
 
-export function SocialIcon({ name, className }: { name: SocialKey; className?: string }) {
+/**
+ * tone="brand": brand-এর নিজের রং (footer)।
+ * tone="current": চারপাশের লেখার রং (currentColor), যেমন সবুজ বৃত্তের উপর সাদা WhatsApp icon।
+ */
+export function SocialIcon({
+  name,
+  className,
+  tone = "brand",
+}: {
+  name: SocialKey;
+  className?: string;
+  tone?: "brand" | "current";
+}) {
   const { path, color } = icons[name];
   return (
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"
-      fill={color}
+      fill={tone === "brand" ? color : "currentColor"}
       className={className}
     >
       <path d={path} />
