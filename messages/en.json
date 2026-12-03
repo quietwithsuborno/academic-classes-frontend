@@ -92,7 +92,16 @@
     "dashboard": "Dashboard",
     "enrolledCourses": "Enrolled courses",
     "examLeaderboard": "Exams & leaderboard",
-    "whatsapp": "Contact us on WhatsApp (opens in a new tab)"
+    "whatsapp": "Contact us on WhatsApp (opens in a new tab)",
+    "buyNow": "Buy now",
+    "buyNowLabel": "{price}, buy now",
+    "howToBuyGuide": "How-to-buy video",
+    "freeClass": "Watch free class",
+    "freeEnroll": "Enroll free",
+    "viewCart": "View cart",
+    "startClass": "Start class",
+    "continueClass": "Continue class",
+    "paymentStatus": "Payment status"
   },
   "CourseList": {
     "pageTitle": "All courses",
@@ -188,6 +197,28 @@
       "hidePast": "Hide past classes",
       "noUpcoming": "No upcoming classes right now.",
       "nextLecture": "Next lecture"
-    }
+    },
+    "faqTitle": "Frequently asked questions",
+    "related": {
+      "title": "More courses in this grade",
+      "viewAllShort": "See all"
+    },
+    "video": {
+      "overviewPlay": "Play the course overview video",
+      "overviewTitle": "{title} — overview video",
+      "howToBuyTitle": "How to buy — video guide",
+      "close": "Close",
+      "loginTitle": "Log in to watch free videos",
+      "loginText": "Log in or register to watch this course's free classes.",
+      "loginButton": "Log in"
+    },
+    "inCart": "In your cart",
+    "viewCart": "View cart",
+    "enrolledNote": "You are enrolled in this course",
+    "startClass": "Start class",
+    "continueClass": "Continue class",
+    "paymentPendingTitle": "Payment under review",
+    "paymentPendingText": "We are checking your payment. The course usually unlocks within {hours} hours.",
+    "paymentStatus": "See payment status"
   }
 }

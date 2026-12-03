@@ -12,9 +12,16 @@ import type {
   CourseLecture,
   CourseReview,
   CourseRoutine,
+  FaqItem,
   LocalizedText,
   RoutineItem,
 } from "@/lib/types";
+
+/**
+ * নমুনা ভিডিও (overview আর ফ্রি লেকচার): Blender Foundation-এর "Big Buck Bunny" (CC-BY), YouTube-এ
+ * Blender-এর নিজের channel। আসল link Admin দেবেন।
+ */
+const SAMPLE_VIDEO_URL = "https://www.youtube.com/watch?v=YE7VzlLtp-4";
 
 /** লেকচার লেখার ছোট সাহায্যকারী (শুধু mock) */
 function lecture(
@@ -30,6 +37,8 @@ function lecture(
     partCount: options.partCount ?? 1,
     hasPracticeExam: options.hasPracticeExam ?? false,
     isFree: options.isFree ?? false,
+    // ফ্রি লেকচারে নমুনা ভিডিও (P3-7)
+    freeVideoUrl: options.isFree ? SAMPLE_VIDEO_URL : null,
     topics: options.topics ?? [],
   };
 }
@@ -160,6 +169,52 @@ const mathFoundationChapters: CourseChapter[] = [
   },
 ];
 
+/**
+ * Course-এর নমুনা প্রশ্নোত্তর (P3-6)। প্রশ্নগুলো wireframe থেকে; উত্তর কাল্পনিক — আসল লেখা Admin
+ * course ধরে দেবেন। লাইভ/রেকর্ডেড আর ফ্রি/পেইড অনুযায়ী উত্তর একটু আলাদা।
+ */
+function sampleCourseFaqs(slug: string, kind: { live: boolean; free: boolean }): FaqItem[] {
+  return [
+    {
+      id: `${slug}-faq-audience`,
+      question: { bn: "এই কোর্সটি কাদের জন্য?", en: "Who is this course for?" },
+      answer: {
+        bn: "যারা এই শ্রেণির সিলেবাস শুরু থেকে গুছিয়ে পড়তে চায়, আর বোর্ড পরীক্ষার প্রশ্নের ধরন হাতে-কলমে শিখতে চায়, তাদের জন্য।",
+        en: "For students who want to study this grade's syllabus in an organised way from the start and practise board-exam style questions.",
+      },
+      sortOrder: 1,
+    },
+    {
+      id: `${slug}-faq-classes`,
+      question: { bn: "ক্লাসগুলো কীভাবে হবে?", en: "How will the classes work?" },
+      answer: kind.live
+        ? {
+            bn: "রুটিন অনুযায়ী নির্দিষ্ট সময়ে লাইভ ক্লাস হবে, ক্লাসে সরাসরি প্রশ্ন করা যাবে। প্রতিটা ক্লাসের রেকর্ডিং পরে কোর্সের ভেতরে পাওয়া যাবে।",
+            en: "Live classes run at fixed times on the routine, and you can ask questions during class. Every class recording stays available inside the course.",
+          }
+        : {
+            bn: "সব ক্লাস রেকর্ডেড ভিডিও। রুটিনে দেওয়া তারিখে নতুন লেকচার প্রকাশ হয়, তারপর নিজের সময়মতো যতবার খুশি দেখা যাবে।",
+            en: "All classes are recorded videos. New lectures are released on the routine dates, then you can watch them as often as you like.",
+          },
+      sortOrder: 2,
+    },
+    {
+      id: `${slug}-faq-free-video`,
+      question: { bn: "ফ্রি ভিডিও কীভাবে দেখব?", en: "How do I watch the free videos?" },
+      answer: kind.free
+        ? {
+            bn: "এই কোর্সের সব ভিডিও ফ্রি। লগইন করে \"ফ্রি এনরোল করো\" চাপলেই সিলেবাসের যেকোনো লেকচার দেখা যাবে।",
+            en: "Every video in this course is free. Log in and tap \"Enroll for free\" to watch any lecture in the syllabus.",
+          }
+        : {
+            bn: "সিলেবাসে \"ফ্রি ভিডিও\" লেখা লেকচারগুলো কেনার আগেই দেখা যায়। শুধু লগইন করে লেকচারের পাশের \"ফ্রি দেখো\" চাপুন।",
+            en: "Lectures marked \"Free video\" in the syllabus can be watched before buying. Just log in and tap \"Watch free\" next to the lecture.",
+          },
+      sortOrder: 3,
+    },
+  ];
+}
+
 const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
   "ssc-physics-full-course": {
     description: {
@@ -167,6 +222,7 @@ const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
       en: "The complete SSC Physics syllabus in one course. Every chapter starts with the core idea, then moves to board-style creative and multiple-choice solutions. A short practice exam follows each lecture so you can find your weak spots yourself. For students who fear the maths, there are separate sessions on understanding formulas instead of memorising them. All classes are recorded, so you can watch them as often as you like, whenever you like.",
     },
     bannerUrl: "/mock/courses/physics.jpg",
+    overviewVideoUrl: SAMPLE_VIDEO_URL,
     deliveryType: "recorded",
     features: [
       { bn: "৪৮টি ভিডিও লেকচার", en: "48 video lectures" },
@@ -179,6 +235,7 @@ const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
     mentorSlugs: ["tanvir-hasan", "nusrat-jahan", "ariful-islam", "sadia-rahman", "mahmudul-karim"],
     ratingBreakdown: { 5: 230, 4: 58, 3: 19, 2: 7, 1: 6 },
     reviews: sampleReviews,
+    faqs: sampleCourseFaqs("ssc-physics-full-course", { live: false, free: false }),
   },
   "hsc-physics-1st-paper": {
     description: {
@@ -186,6 +243,7 @@ const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
       en: "Live HSC Physics 1st Paper classes, three days a week on a fixed routine. You can ask questions during class, and every class recording stays available. A live exam and leaderboard after every two chapters shows where you stand among students across the country. Covers every chapter from vectors and kinematics to thermodynamics.",
     },
     bannerUrl: "/mock/courses/physics.jpg",
+    overviewVideoUrl: SAMPLE_VIDEO_URL,
     deliveryType: "live",
     features: [
       { bn: "সপ্তাহে ৩টি লাইভ ক্লাস", en: "3 live classes a week" },
@@ -197,6 +255,7 @@ const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
     mentorSlugs: ["tanvir-hasan", "ariful-islam", "mahmudul-karim"],
     ratingBreakdown: { 5: 98, 4: 30, 3: 10, 2: 4, 1: 3 },
     reviews: sampleReviews.slice(1, 4),
+    faqs: sampleCourseFaqs("hsc-physics-1st-paper", { live: true, free: false }),
   },
   "ssc-math-foundation": {
     description: {
@@ -204,6 +263,8 @@ const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
       en: "A free course to strengthen the foundation of Class 9–10 maths. Fractions, algebraic formulas, equations and the core ideas of geometry in short videos. A good place to start if you are behind on earlier maths.",
     },
     bannerUrl: "/mock/courses/math.jpg",
+    // Overview ভিডিও নেই: ব্যানারে play icon না থাকার নমুনা (C-B12)
+    overviewVideoUrl: null,
     deliveryType: "recorded",
     features: [
       { bn: "২০টি ভিডিও লেকচার", en: "20 video lectures" },
@@ -215,6 +276,8 @@ const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
     // রিভিউ নেই: রিভিউ tab-এর খালি অবস্থা দেখার নমুনা (কেনার card-এ রেটিংও লুকায়)
     ratingBreakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
     reviews: [],
+    // প্রশ্নোত্তর নেই: "সাধারণ জিজ্ঞাসা" section-ই না থাকার নমুনা (C-B09)
+    faqs: [],
   },
 };
 
@@ -228,6 +291,7 @@ function buildGenericDetail(course: Course): Omit<CourseDetail, "courseSlug"> {
       en: `${title.en ?? title.bn} covers the full syllabus step by step. Every chapter has the core ideas, examples and solutions to board questions. A practice exam after each lecture lets you check your preparation. Classes are recorded, so you can watch them in your own time.`,
     },
     bannerUrl: course.imageUrl,
+    overviewVideoUrl: SAMPLE_VIDEO_URL,
     deliveryType: "recorded",
     features: [
       { bn: `${bnCount}টি ভিডিও লেকচার`, en: `${course.lectureCount} video lectures` },
@@ -238,6 +302,7 @@ function buildGenericDetail(course: Course): Omit<CourseDetail, "courseSlug"> {
     mentorSlugs: ["tanvir-hasan", "nusrat-jahan", "ariful-islam"],
     ratingBreakdown: { 5: 70, 4: 20, 3: 6, 2: 2, 1: 2 },
     reviews: sampleReviews.slice(0, 4),
+    faqs: sampleCourseFaqs(course.slug, { live: false, free: course.price === 0 }),
     chapters: [
       { bn: "মূল ধারণা", en: "Core Concepts" },
       { bn: "অনুশীলন", en: "Practice" },
@@ -318,6 +383,16 @@ export function getMockCourseDetail(
   if (!course) return null;
   const extra = detailedCourses[slug] ?? buildGenericDetail(course);
   return { course, detail: { courseSlug: slug, ...extra } };
+}
+
+/**
+ * "এই শ্রেণির আরো কোর্স" (P3-6): একই শ্রেণির অন্য course, এই course বাদে, তালিকার ক্রমে।
+ * আসল API-তে আলাদা আসবে (যেমন `/courses/:slug/related`), তাই `CourseDetail`-এর বাইরে।
+ */
+export function getMockRelatedCourses(course: Course, limit: number): Course[] {
+  return getMockCourses()
+    .filter((item) => item.gradeSlug === course.gradeSlug && item.slug !== course.slug)
+    .slice(0, limit);
 }
 
 /**

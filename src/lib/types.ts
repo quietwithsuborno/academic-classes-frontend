@@ -45,7 +45,15 @@ export type QuickActionKey =
   | "cart"
   | "dashboard"
   | "enrolledCourses"
-  | "examLeaderboard";
+  | "examLeaderboard"
+  // P-03-এর ভাসমান button (spec 3.4)
+  | "buyNow"
+  | "howToBuyGuide"
+  | "freeClass"
+  | "freeEnroll"
+  | "viewCart"
+  | "startClass"
+  | "paymentStatus";
 
 export interface QuickAction {
   key: QuickActionKey;
@@ -203,8 +211,10 @@ export interface CourseDetail {
   courseSlug: string;
   /** Admin-এর লেখা বিস্তারিত বর্ণনা; ৩ লাইনের পর কেটে "আরো দেখুন" (C-B19) */
   description: LocalizedText;
-  /** কেনার card-এর ১৬:৯ ব্যানার; পরে overview ভিডিওর thumbnail (C-B12) */
+  /** কেনার card-এর ১৬:৯ ব্যানার; overview ভিডিও থাকলে এটাই তার thumbnail (C-B12) */
   bannerUrl: string;
+  /** Overview ভিডিওর YouTube link (Admin); null হলে ব্যানারে play icon নেই, শুধু ছবি (C-B12) */
+  overviewVideoUrl: string | null;
   deliveryType: CourseDeliveryType;
   /** "কোর্সে যা থাকছে": প্রতিটা course-এর নিজের তালিকা, Admin বদলাবেন; ফাঁকা হলে অংশটাই লুকায় (C-B11) */
   features: LocalizedText[];
@@ -218,6 +228,8 @@ export interface CourseDetail {
   ratingBreakdown: Record<1 | 2 | 3 | 4 | 5, number>;
   /** দেখানোর রিভিউ (নতুন আগে); আসল API-তে পাতা ধরে আসবে */
   reviews: CourseReview[];
+  /** এই course-এর নিজের প্রশ্নোত্তর (Admin-এর ক্রমে); ফাঁকা হলে "সাধারণ জিজ্ঞাসা" section নেই (C-B09, P3-6) */
+  faqs: FaqItem[];
   /** এই course-এ কেনার card-এর কোন অংশ দেখাবে — Admin course ধরে বদলাতে পারেন; না দিলে সাধারণ setting (D-91) */
   display?: Partial<CourseDetailDisplay>;
 }
@@ -284,6 +296,11 @@ export interface CourseLecture {
   hasPracticeExam: boolean;
   /** Admin-এর বাছা ফ্রি লেকচার: কেনা ছাড়াই দেখা যায় (C-B05) */
   isFree: boolean;
+  /**
+   * ফ্রি লেকচারের ভিডিওর YouTube link — "ফ্রি দেখো" চাপলে popup-এ চলে (P3-7)। পেইড লেকচারে null
+   * (তার ভিডিও শুধু enrolled শিক্ষার্থী course-এর ভেতরের page-এ পায়, D-09 screen)।
+   */
+  freeVideoUrl: string | null;
   /** "এই লেকচারে যা পড়ানো হয়েছে" (ঐচ্ছিক; ফাঁকা হলে লেকচার খোলা যায় না) */
   topics: LocalizedText[];
 }
@@ -292,6 +309,8 @@ export interface CourseLecture {
 export interface CourseAccess {
   enrolled: boolean;
   inCart: boolean;
+  /** ম্যানুয়াল পেমেন্ট জমা দেওয়া, Admin-এর যাচাই বাকি (FR-PAY-05, 06); তখন enrolled না */
+  paymentPending: boolean;
   /** Enrolled হলে দেখা শেষ লেকচারগুলো (সিলেবাসে ✓) */
   watchedLectureIds: string[];
 }

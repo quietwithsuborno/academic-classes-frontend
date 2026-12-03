@@ -1,11 +1,16 @@
 import Image from "next/image";
-import { CheckIcon, PlayIcon, ShoppingCartIcon, StarIcon, UsersIcon } from "lucide-react";
+import { CheckIcon, StarIcon, UsersIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BannerVideo } from "./banner-video";
+import { PurchaseActions, type PurchaseActionsData } from "./purchase-actions";
+import { PurchaseCardWatch } from "./course-purchase-state";
 
 /** কেনার card-এর সব লেখা server-এ চালু ভাষায় তৈরি (D-32) */
 export type PurchaseCardData = {
   title: string;
   bannerUrl: string;
+  /** ব্যানারের overview ভিডিও (C-B12); link না থাকলে null — তখন শুধু ছবি */
+  overviewVideo: { videoId: string; title: string; playLabel: string } | null;
   /** Admin বন্ধ রাখলে null (D-91) */
   gradeName: string | null;
   isFree: boolean;
@@ -18,13 +23,9 @@ export type PurchaseCardData = {
   enrolledText: string | null;
   featuresTitle: string;
   features: string[];
-  labels: {
-    region: string;
-    buyNow: string;
-    addToCart: string;
-    howToBuy: string;
-    freeEnroll: string;
-  };
+  /** নিচের button-এর অংশ, অবস্থা অনুযায়ী (পেইড / ফ্রি / পেমেন্ট যাচাই বাকি / enrolled — P3-8) */
+  actions: PurchaseActionsData;
+  labels: { region: string };
 };
 
 // Desktop-এ সাধারণ ছায়া; card আটকে থাকলে (sticky মোড়কে data-stuck, D-85) ছায়ার সাথে পাতলা pink রেখা
@@ -33,15 +34,25 @@ const cardShadow =
   "lg:[box-shadow:0_8px_24px_rgb(0_0_0/0.10)] lg:transition-shadow lg:duration-300 motion-reduce:transition-none " +
   "lg:group-data-[stuck=true]/sticky:[box-shadow:0_8px_24px_rgb(0_0_0/0.10),0_0_0_1px_color-mix(in_srgb,var(--primary)_35%,transparent),0_18px_40px_-10px_color-mix(in_srgb,var(--primary)_50%,transparent)]";
 
-const primaryButton =
-  "flex h-[52px] w-full items-center justify-center gap-2 rounded-md bg-primary text-[17px] font-semibold text-primary-foreground shadow-[0_6px_16px_rgb(204_0_102/0.22)] transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0";
-const outlineButton =
-  "flex h-[52px] w-full items-center justify-center gap-2 rounded-md border-[1.5px] border-primary bg-card text-[17px] font-semibold text-primary transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 // কেনার card (C-B19, 3.3 #2; wireframe 01 desktop ডানে, 05 mobile উপরে)।
 // Mobile-এ নাম (h1) card-এর ভেতরে সবার উপরে, desktop-এ নাম বাম কলামে, তাই এখানে h1 শুধু lg-এর নিচে।
-// Button-গুলো এখনো কাজ করে না: login popup (A-03) আর অবস্থা অনুযায়ী বদল P3-8-এ; ভিডিও P3-7-এ।
+// নিচের button অবস্থা অনুযায়ী (P3-8, spec 3.4) — `PurchaseActions`।
+// ভিডিও (P3-7): ব্যানারে overview (জায়গাতেই চলে), "কীভাবে কিনবেন?" popup-এ (`VideoDialogProvider` page-এ)।
 export function PurchaseCard({ data, className }: { data: PurchaseCardData; className?: string }) {
+  // ছবি server-এ তৈরি, ভিডিও থাকলে client-এর `BannerVideo`-তে children হিসেবে যায়
+  const banner = (
+    <Image
+      src={data.bannerUrl}
+      alt=""
+      fill
+      loading="eager"
+      fetchPriority="high"
+      sizes="(min-width: 1024px) 380px, 100vw"
+      className="object-cover"
+    />
+  );
+
   return (
     <aside
       aria-label={data.labels.region}
@@ -56,17 +67,19 @@ export function PurchaseCard({ data, className }: { data: PurchaseCardData; clas
 
         {/* নিচু desktop screen-এ (উচ্চতা < ৮৩০px; CSS media query, JavaScript না — D-89, D-97)
             ব্যানার ২১:৯, "কোর্সে যা থাকছে" লুকানো, padding কম */}
-        {/* ব্যানার (১৬:৯); P3-7-এ এটাই overview ভিডিওর thumbnail হবে (C-B12) */}
+        {/* ব্যানার (১৬:৯); overview ভিডিও থাকলে এটাই thumbnail, মাঝে play icon (C-B12, P3-7) */}
         <div className="relative aspect-video overflow-hidden rounded-[10px] bg-muted lg:rounded-none lg:border-b lg:[@media(max-height:829px)]:aspect-[21/9]">
-          <Image
-            src={data.bannerUrl}
-            alt=""
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="(min-width: 1024px) 380px, 100vw"
-            className="object-cover"
-          />
+          {data.overviewVideo ? (
+            <BannerVideo
+              videoId={data.overviewVideo.videoId}
+              title={data.overviewVideo.title}
+              playLabel={data.overviewVideo.playLabel}
+            >
+              {banner}
+            </BannerVideo>
+          ) : (
+            banner
+          )}
         </div>
 
         <div className="flex flex-col gap-3 lg:p-5 lg:[@media(max-height:829px)]:gap-2.5 lg:[@media(max-height:829px)]:p-4">
@@ -145,34 +158,12 @@ export function PurchaseCard({ data, className }: { data: PurchaseCardData; clas
             </div>
           )}
 
-          {/* Button (C-B06, C-B07): পেইড course-এ তিনটা, ফ্রি course-এ শুধু "ফ্রি এনরোল করো" (UI-29) */}
-          <div className="flex flex-col gap-3 pt-1">
-            {data.isFree ? (
-              <button type="button" className={primaryButton}>
-                {data.labels.freeEnroll}
-              </button>
-            ) : (
-              <>
-                <button type="button" className={primaryButton}>
-                  {data.labels.buyNow}
-                </button>
-                <button type="button" className={outlineButton}>
-                  <ShoppingCartIcon aria-hidden="true" className="size-5" />
-                  {data.labels.addToCart}
-                </button>
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-md text-[15px] font-semibold hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <PlayIcon aria-hidden="true" className="size-4 fill-current" />
-                  {data.labels.howToBuy}
-                </button>
-              </>
-            )}
-          </div>
+          {/* Button (C-B06, C-B07, spec 3.4) */}
+          <PurchaseActions data={data.actions} />
         </div>
       </div>
+      {/* Card-এর শেষ: এটা পার হলে mobile-এর ভাসমান button ওঠে (C-B04, P3-8) */}
+      <PurchaseCardWatch />
     </aside>
   );
 }

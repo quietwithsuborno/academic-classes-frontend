@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckIcon, ChevronDownIcon, LockIcon, MinusIcon, PlayIcon, PlusIcon } from "lucide-react";
+import { useVideoDialog } from "@/components/video/video-dialog";
 import { cn } from "@/lib/utils";
 
 /** লেকচারের অবস্থা: visitor-এ ফ্রি/তালা, enrolled-এ দেখা শেষ/খোলা (C-B14, 3.4) */
@@ -24,6 +25,8 @@ export type SyllabusData = {
       /** "৪২ মিনিট" বা "১ ঘণ্টা ২০ মিনিট · ২টি পার্ট · প্র্যাকটিস এক্সাম আছে"; কিছু না থাকলে null */
       meta: string | null;
       state: LectureState;
+      /** ফ্রি লেকচারের YouTube ID ("ফ্রি দেখো" → popup, P3-7); ভিডিও না থাকলে null — তখন button নেই */
+      freeVideoId: string | null;
       topics: string[];
     }[];
   }[];
@@ -53,6 +56,7 @@ const actionButton =
 // বন্ধ অংশও HTML-এ থাকে (`inert`, উচ্চতা ০), তাই search engine পুরো সিলেবাস পায়।
 // "ফ্রি দেখো"/"দেখো" এখনো কিছু করে না: ভিডিও popup P3-7-এ, login (A-03) পরে।
 export function CourseSyllabus({ data }: { data: SyllabusData }) {
+  const playVideo = useVideoDialog();
   const [openChapters, setOpenChapters] = useState<Set<string>>(
     () => new Set(data.chapters.length > 0 ? [data.chapters[0].id] : [])
   );
@@ -111,6 +115,7 @@ export function CourseSyllabus({ data }: { data: SyllabusData }) {
                 {chapter.lectures.map((lecture) => {
                   const Icon = stateIcon[lecture.state];
                   const hasTopics = lecture.topics.length > 0;
+                  const freeVideoId = lecture.freeVideoId;
                   const topicsOpen = openLectures.has(lecture.id);
                   const topicsId = `syllabus-topics-${lecture.id}`;
                   const titleBlock = (
@@ -165,8 +170,16 @@ export function CourseSyllabus({ data }: { data: SyllabusData }) {
                           titleBlock
                         )}
 
-                        {lecture.state === "free" && (
-                          <button type="button" aria-haspopup="dialog" className={actionButton}>
+                        {/* ফ্রি ভিডিওতে login লাগে: visitor হলে popup আগে login চায় (spec 3.2) */}
+                        {lecture.state === "free" && freeVideoId && (
+                          <button
+                            type="button"
+                            aria-haspopup="dialog"
+                            onClick={() =>
+                              playVideo({ videoId: freeVideoId, title: lecture.title, requiresLogin: true })
+                            }
+                            className={actionButton}
+                          >
                             <PlayIcon aria-hidden="true" className="size-3.5 fill-current" />
                             {data.labels.freeWatch}
                           </button>

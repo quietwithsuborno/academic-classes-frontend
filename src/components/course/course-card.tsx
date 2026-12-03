@@ -24,10 +24,13 @@ export function CourseCard({
   course,
   detailsLabel,
   className,
+  imageSizes = "(min-width: 1024px) 280px, 100vw",
 }: {
   course: CourseCardData;
   detailsLabel: string;
   className?: string;
+  /** `next/image`-এর `sizes`; card নির্দিষ্ট চওড়ার হলে (যেমন P-03-এর পাশে scroll-এর সারি) ছোট ছবি আনতে */
+  imageSizes?: string;
 }) {
   return (
     <article
@@ -43,7 +46,7 @@ export function CourseCard({
           src={course.imageUrl}
           alt=""
           fill
-          sizes="(min-width: 1024px) 280px, 100vw"
+          sizes={imageSizes}
           className="object-cover"
         />
         <span
@@ -81,7 +84,7 @@ export function CourseCard({
           </span>
           <Link
             href={course.href}
-            className="flex h-11 shrink-0 items-center rounded-md border border-primary px-3.5 text-[15px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            className="flex h-11 shrink-0 items-center rounded-md border border-primary px-3.5 text-[15px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             {detailsLabel}
           </Link>

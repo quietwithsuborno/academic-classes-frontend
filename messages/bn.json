@@ -92,7 +92,16 @@
     "dashboard": "ড্যাশবোর্ড",
     "enrolledCourses": "এনরোলড কোর্স",
     "examLeaderboard": "এক্সাম ও লিডারবোর্ড",
-    "whatsapp": "WhatsApp-এ যোগাযোগ করুন (নতুন ট্যাবে খুলবে)"
+    "whatsapp": "WhatsApp-এ যোগাযোগ করুন (নতুন ট্যাবে খুলবে)",
+    "buyNow": "এখনই কিনুন",
+    "buyNowLabel": "{price}, এখনই কিনুন",
+    "howToBuyGuide": "কেনার ভিডিও গাইড",
+    "freeClass": "ফ্রি ক্লাস দেখো",
+    "freeEnroll": "ফ্রি এনরোল করো",
+    "viewCart": "কার্ট দেখো",
+    "startClass": "ক্লাস শুরু করো",
+    "continueClass": "ক্লাস চালিয়ে যাও",
+    "paymentStatus": "পেমেন্টের অবস্থা দেখো"
   },
   "CourseList": {
     "pageTitle": "সব কোর্স",
@@ -188,6 +197,28 @@
       "hidePast": "আগের ক্লাসগুলো লুকান",
       "noUpcoming": "সামনে এখন কোনো ক্লাস নেই।",
       "nextLecture": "পরের লেকচার"
-    }
+    },
+    "faqTitle": "সাধারণ জিজ্ঞাসা",
+    "related": {
+      "title": "এই শ্রেণির আরো কোর্স",
+      "viewAllShort": "সব দেখুন"
+    },
+    "video": {
+      "overviewPlay": "কোর্সের ওভারভিউ ভিডিও চালু করুন",
+      "overviewTitle": "{title} — ওভারভিউ ভিডিও",
+      "howToBuyTitle": "কীভাবে কিনবেন — ভিডিও গাইড",
+      "close": "বন্ধ করুন",
+      "loginTitle": "ফ্রি ভিডিও দেখতে লগইন করো",
+      "loginText": "লগইন বা রেজিস্ট্রেশন করলেই এই কোর্সের ফ্রি ক্লাসগুলো দেখতে পারবে।",
+      "loginButton": "লগইন করো"
+    },
+    "inCart": "কার্টে আছে",
+    "viewCart": "কার্ট দেখো",
+    "enrolledNote": "তুমি এই কোর্সে এনরোলড",
+    "startClass": "ক্লাস শুরু করো",
+    "continueClass": "ক্লাস চালিয়ে যাও",
+    "paymentPendingTitle": "পেমেন্ট যাচাই হচ্ছে",
+    "paymentPendingText": "তোমার পেমেন্ট যাচাই করা হচ্ছে। সাধারণত {hours} ঘণ্টার মধ্যে কোর্সটি চালু হয়ে যাবে।",
+    "paymentStatus": "পেমেন্টের অবস্থা দেখো"
   }
 }

@@ -207,4 +207,32 @@
       opacity: 0;
     }
   }
+
+  /* P-03 ব্যানারের play icon (C-B13, P3-7): ~২ সেকেন্ড পরপর চারপাশের বলয় ধীরে বড় হয়ে মিলিয়ে যায়,
+     icon নিজে খুব সামান্য বড়-ছোট। ঝলক নয় (সেকেন্ডে ৩ বারের কম)। শুধু transform/opacity (D-39)। */
+  --animate-play-ring: play-ring 2s ease-out infinite;
+  --animate-play-breathe: play-breathe 2s ease-in-out infinite;
+
+  @keyframes play-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    70%,
+    100% {
+      /* বলয়ের নিজের স্থির scale-[1.2]-এর সাথে গুণ হয় (Tailwind v4-এর `scale` আলাদা property) */
+      transform: scale(1.4);
+      opacity: 0;
+    }
+  }
+
+  @keyframes play-breathe {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.06);
+    }
+  }
 }

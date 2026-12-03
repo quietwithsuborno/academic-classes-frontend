@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { localize } from "@/lib/localized";
 import { getMockFaqs } from "@/lib/mock-data/faqs";
-import { FaqAccordion } from "./faq-accordion";
+import { FaqAccordion } from "@/components/faq/faq-accordion";
 
 // "সাধারণ জিজ্ঞাসা" (Spec 2.3 #10; wireframe 01, 02)।
 // Section server component; শুধু খোলা/বন্ধের অংশ (FaqAccordion) client component।

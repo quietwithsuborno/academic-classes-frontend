@@ -13,11 +13,15 @@ const enrolledCourses: Record<string, string[]> = {
 /** Cart-এ থাকা course (enrolled না) */
 const cartCourseSlugs = ["hsc-physics-1st-paper"];
 
-const noAccess: CourseAccess = { enrolled: false, inCart: false, watchedLectureIds: [] };
+/** ম্যানুয়াল পেমেন্ট দিয়েছে, যাচাই বাকি (spec 3.4) */
+const paymentPendingSlugs = ["ssc-chemistry-full-course"];
+
+const noAccess: CourseAccess = { enrolled: false, inCart: false, paymentPending: false, watchedLectureIds: [] };
 
 export function getMockCourseAccess(courseSlug: string): CourseAccess {
   if (getMockAuth().status !== "student") return noAccess;
   const watched = enrolledCourses[courseSlug];
-  if (watched) return { enrolled: true, inCart: false, watchedLectureIds: watched };
+  if (watched) return { ...noAccess, enrolled: true, watchedLectureIds: watched };
+  if (paymentPendingSlugs.includes(courseSlug)) return { ...noAccess, paymentPending: true };
   return { ...noAccess, inCart: cartCourseSlugs.includes(courseSlug) };
 }

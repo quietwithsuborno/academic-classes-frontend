@@ -79,6 +79,10 @@ export const mainNav: NavItem[] = [
 export const openQuestionConfig = {
   // UI-20: "এক্সাম ও লিডারবোর্ড" কোথায় যাবে এখনো ঠিক হয়নি
   examLeaderboardHref: "#",
+  // P-03 (spec 3.4): ম্যানুয়াল পেমেন্ট কত ঘণ্টায় যাচাই হয় — client জানাবেন
+  paymentReviewHours: 24,
+  // "পেমেন্টের অবস্থা দেখো" কোথায় যাবে — dashboard-এর পেমেন্ট page এখনো spec-এ নেই
+  paymentStatusHref: routes.dashboard,
 } as const;
 
 // ---------- Mobile-এর ভাসমান ৩টি button (Spec 2.4) ----------
@@ -122,6 +126,13 @@ export const courseDetailSettings = {
   /** মেন্টর আর রিভিউ tab-এ শুরুতে কয়টা (C-B15, C-B18); বাকিরা "সব দেখুন (+N)"-এ */
   mentorPreview: { mobile: 2, desktop: 4 },
   reviewPreview: { mobile: 2, desktop: 2 },
+  /** "এই শ্রেণির আরো কোর্স"-এ কয়টা card (wireframe: desktop-এ ৪, mobile-এ পাশে scroll) */
+  relatedCourseLimit: 4,
+  /**
+   * "কীভাবে কিনবেন? ভিডিও দেখো"-র ভিডিও (সব পেইড course-এ একই; Admin দেবেন, spec 3.3)। null হলে link নেই।
+   * TODO: আসল YouTube link। এখন নমুনা: Blender-এর "Big Buck Bunny" (CC-BY)।
+   */
+  howToBuyVideoUrl: "https://www.youtube.com/watch?v=YE7VzlLtp-4" as string | null,
 } satisfies { display: CourseDetailDisplay } & Record<string, unknown>;
 
 // Home-এ কোর্সসমূহ section-এ কয়টা card (Spec 2.3): mobile-এ ২, desktop-এ ৪

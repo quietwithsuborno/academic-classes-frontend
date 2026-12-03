@@ -24,9 +24,9 @@ export async function FloatingActions({
 
   return (
     <FloatingDock
-      triggerId={triggerId}
+      trigger={triggerId === null ? { type: "scroll" } : { type: "region", id: triggerId }}
       actions={actions}
-      variant={auth.status}
+      size={auth.status === "student" ? "lg" : "md"}
       navLabel={t("navLabel")}
       whatsapp={{ href: whatsappUrl(), label: t("whatsapp") }}
     />

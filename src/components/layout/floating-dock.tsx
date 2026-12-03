@@ -1,19 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   BookOpenIcon,
+  CirclePlayIcon,
+  ClockIcon,
+  GraduationCapIcon,
   LayoutDashboardIcon,
   LogInIcon,
   MonitorPlayIcon,
   ShoppingCartIcon,
   TrophyIcon,
+  VideoIcon,
   type LucideIcon,
 } from "lucide-react";
 import { SocialIcon } from "@/components/layout/social-icon";
+import { useVideoDialog, type VideoRequest } from "@/components/video/video-dialog";
 import { cn } from "@/lib/utils";
-import type { AuthStatus, QuickActionKey } from "@/lib/types";
+import type { QuickActionKey } from "@/lib/types";
 
 export type FloatingDockAction = {
   key: QuickActionKey;
@@ -21,7 +26,24 @@ export type FloatingDockAction = {
   href: string | null;
   emphasis: "primary" | "outline";
   label: string;
+  /** থাকলে icon-এর জায়গায় বড় করে দাম (P-03-এর "৳দাম এখনই কিনুন", wireframe 06) */
+  priceText?: string;
+  /** দাম থাকলে পুরো button-এর পড়ার নাম ("৳১,৫০০, এখনই কিনুন") */
+  ariaLabel?: string;
+  /** থাকলে চাপলে page-এর popup player-এ ভিডিও (P-03, `VideoDialogProvider`-এর ভেতরে) */
+  video?: VideoRequest;
 };
+
+/**
+ * কখন দেখা দেবে:
+ * - `region` (home: "stats"): সেই section থেকে footer পর্যন্ত এলাকা screen-এর উপরের ৬০%-এ এলে (D-55)
+ * - `scroll` (P-02): প্রথমবার একটু scroll করলেই (L-B08, D-71)
+ * - `controlled` (P-03): বাইরে থেকে বলা — কেনার card পার হলে (`PurchaseCardWatch`, C-B04)
+ */
+export type FloatingDockTrigger =
+  | { type: "region"; id: string }
+  | { type: "scroll" }
+  | { type: "controlled"; visible: boolean };
 
 // Icon component server থেকে পাঠানো যায় না (function), তাই key দেখে এখানেই বাছা হয়
 const icons: Record<QuickActionKey, LucideIcon> = {
@@ -31,23 +53,29 @@ const icons: Record<QuickActionKey, LucideIcon> = {
   dashboard: LayoutDashboardIcon,
   enrolledCourses: BookOpenIcon,
   examLeaderboard: TrophyIcon,
+  buyNow: ShoppingCartIcon,
+  howToBuyGuide: VideoIcon,
+  freeClass: CirclePlayIcon,
+  freeEnroll: GraduationCapIcon,
+  viewCart: ShoppingCartIcon,
+  startClass: CirclePlayIcon,
+  paymentStatus: ClockIcon,
 };
 
+// Button-এর সংখ্যা জানা (১–৩), তাই নির্দিষ্ট কলাম (ফ্রি লেকচার না থাকলে ২টা হতে পারে)
+const columns = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" } as const;
+
 export function FloatingDock({
-  triggerId,
+  trigger,
   actions,
-  variant,
+  size,
   navLabel,
   whatsapp,
 }: {
-  /**
-   * কখন দেখা দেবে:
-   * - id দিলে (home: "stats") সেই section থেকে footer পর্যন্ত এলাকা screen-এর উপরের ৬০%-এ এলে (D-55)
-   * - null দিলে (P-02) প্রথমবার একটু scroll করলেই (L-B08, D-71)
-   */
-  triggerId: string | null;
+  trigger: FloatingDockTrigger;
   actions: FloatingDockAction[];
-  variant: AuthStatus;
+  /** md = ৬০px (visitor), lg = ৬৪px (student, আর P-03-এর সব অবস্থা — wireframe 03/04, 06/07) */
+  size: "md" | "lg";
   navLabel: string;
   whatsapp: { href: string; label: string };
 }) {
@@ -56,21 +84,30 @@ export function FloatingDock({
   // "scroll" ধরনের জন্য page-এর একদম উপরের অদৃশ্য ৪৮px-এর দাগ (নিচে render হয়)
   const topSentinel = useRef<HTMLDivElement>(null);
 
+  // Effect-এর dependency হিসেবে object না, তার সাধারণ মান (প্রতি render-এ নতুন object হলেও effect আবার চলে না)
+  const triggerType = trigger.type;
+  const triggerId = trigger.type === "region" ? trigger.id : null;
+
   useEffect(() => {
+    // ---- P-03-এর ধরন: বাইরে থেকে বলা হয় (`controlled`), এখানে কিছু দেখার নেই ----
+    if (triggerType === "controlled") return;
+
     // ---- P-02-এর ধরন (D-71): page-এর মাথার অদৃশ্য দাগ screen থেকে সরে গেলেই দেখা ----
     // ৪৮px-এর বেশি নামলে দাগটা আর দেখা যায় না → button ওঠে; একদম উপরে ফিরলে আবার লুকায়।
     // Scroll event না, IntersectionObserver (D-39)।
-    if (triggerId === null) {
+    if (triggerType === "scroll") {
       const sentinel = topSentinel.current;
       if (!sentinel) return;
-      const observer = new IntersectionObserver(([entry]) => {
-        setVisible(!entry.isIntersecting);
+      const observer = new IntersectionObserver((entries) => {
+        // শেষ entry-টাই নতুন অবস্থা (দ্রুত scroll-এ একসাথে কয়েকটা আসতে পারে)
+        setVisible(!entries[entries.length - 1].isIntersecting);
       });
       observer.observe(sentinel);
       return () => observer.disconnect();
     }
 
     // ---- Home-এর ধরন (D-55) ----
+    if (!triggerId) return;
     const start = document.getElementById(triggerId);
     if (!start) return;
 
@@ -98,14 +135,15 @@ export function FloatingDock({
     );
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
-  }, [triggerId]);
+  }, [triggerType, triggerId]);
 
-  const isStudent = variant === "student";
+  const isLarge = size === "lg";
+  const shown = trigger.type === "controlled" ? trigger.visible : visible;
 
   return (
     <>
       {/* P-02-এর অদৃশ্য দাগ: কোনো positioned parent নেই, তাই page-এর একদম মাথায় বসে */}
-      {triggerId === null && (
+      {triggerType === "scroll" && (
         <div
           ref={topSentinel}
           aria-hidden="true"
@@ -117,7 +155,7 @@ export function FloatingDock({
       <nav
         aria-label={navLabel}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 gap-2.5 px-3.5 pt-4 pb-[18px] lg:hidden",
+          "fixed inset-x-0 bottom-0 z-30 grid gap-2.5 px-3.5 pt-4 pb-[18px] lg:hidden",
           // Button-এর পেছনের page ঝাপসা (D-57): আধা-স্বচ্ছ পটভূমি + backdrop blur।
           // উপরের ১৬px-এ mask দিয়ে ঝাপসা ধীরে মিলিয়ে যায়, তাই কঠিন দাগ বা "বার" মনে হয় না।
           // ৮৫% ঘন পটভূমি + ১৬px blur: নিচের লেখা পড়া যায় না, শুধু ঝাপসা রঙের আভা।
@@ -125,16 +163,17 @@ export function FloatingDock({
           // আরও ঘন/পাতলা লাগলে শুধু এই দুটো সংখ্যা: /85 আর /95।
           "bg-background/95 supports-[backdrop-filter]:bg-background/85 supports-[backdrop-filter]:backdrop-blur-lg",
           "[mask-image:linear-gradient(to_bottom,transparent,black_16px)]",
+          columns[Math.min(Math.max(actions.length, 1), 3) as 1 | 2 | 3],
           "transition-[translate,opacity,visibility] duration-300 ease-out motion-reduce:transition-none",
           // লুকানো অবস্থায় invisible: চোখে না, Tab-এ না, screen reader-এ না
-          visible ? "visible translate-y-0 opacity-100" : "invisible translate-y-full opacity-0"
+          shown ? "visible translate-y-0 opacity-100" : "invisible translate-y-full opacity-0"
         )}
       >
         {actions.map((action) => {
           const Icon = icons[action.key];
           const className = cn(
             "flex flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center leading-tight font-semibold",
-            isStudent ? "h-16 text-[13px]" : "h-[60px] text-sm",
+            isLarge ? "h-16 text-[13px]" : "h-[60px] text-sm",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
             action.emphasis === "primary"
               ? "bg-primary text-primary-foreground shadow-[0_6px_16px_rgb(204_0_102/0.35)]"
@@ -142,18 +181,29 @@ export function FloatingDock({
           );
           const content = (
             <>
-              <Icon aria-hidden="true" className="size-[22px]" />
+              {action.priceText ? (
+                <span className="text-[17px] leading-none font-bold">{action.priceText}</span>
+              ) : (
+                <Icon aria-hidden="true" className="size-[22px]" />
+              )}
               {action.label}
             </>
           );
 
+          if (action.video) {
+            return (
+              <DockVideoButton key={action.key} video={action.video} className={className}>
+                {content}
+              </DockVideoButton>
+            );
+          }
           // লগইন: A-03 popup পরে আসবে, তাই আপাতত button (header-এর লগইনের মতো, কাজ করে না)
           return action.href === null ? (
-            <button key={action.key} type="button" className={className}>
+            <button key={action.key} type="button" aria-label={action.ariaLabel} className={className}>
               {content}
             </button>
           ) : (
-            <Link key={action.key} href={action.href} className={className}>
+            <Link key={action.key} href={action.href} aria-label={action.ariaLabel} className={className}>
               {content}
             </Link>
           );
@@ -175,7 +225,7 @@ export function FloatingDock({
           "fixed right-4 bottom-5 z-30 flex size-[58px] items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_6px_16px_rgb(0_0_0/0.30)]",
           "transition-[translate] duration-300 ease-out motion-reduce:transition-none",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-          visible && (isStudent ? "-translate-y-[76px]" : "-translate-y-[72px]"),
+          shown && (isLarge ? "-translate-y-[76px]" : "-translate-y-[72px]"),
           "lg:right-7 lg:bottom-7 lg:size-[60px] lg:translate-y-0"
         )}
       >
@@ -188,5 +238,23 @@ export function FloatingDock({
         <SocialIcon name="whatsapp" tone="current" className="size-7" />
       </a>
     </>
+  );
+}
+
+/** ভিডিওর button: শুধু P-03-এ আসে, যেখানে page `VideoDialogProvider`-এ মোড়ানো */
+function DockVideoButton({
+  video,
+  className,
+  children,
+}: {
+  video: VideoRequest;
+  className: string;
+  children: ReactNode;
+}) {
+  const openVideo = useVideoDialog();
+  return (
+    <button type="button" aria-haspopup="dialog" onClick={() => openVideo(video)} className={className}>
+      {children}
+    </button>
   );
 }

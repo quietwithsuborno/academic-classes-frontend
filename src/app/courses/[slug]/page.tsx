@@ -3,23 +3,33 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
-import { getGradeNames } from "@/components/course/course-card-data";
+import { buildCourseCards, getGradeNames } from "@/components/course/course-card-data";
 import { CourseDescription } from "@/components/course-detail/course-description";
+import { CourseFloatingDock } from "@/components/course-detail/course-floating-dock";
+import { CoursePurchaseProvider } from "@/components/course-detail/course-purchase-state";
+import { CourseFaq } from "@/components/course-detail/course-faq";
 import { CourseMentors } from "@/components/course-detail/course-mentors";
 import { CourseReviews, type CourseReviewsData } from "@/components/course-detail/course-reviews";
 import { CourseRoutineView, type RoutineData } from "@/components/course-detail/course-routine";
 import { CourseSyllabus, type LectureState, type SyllabusData } from "@/components/course-detail/course-syllabus";
 import { CourseTabs, type CourseTab } from "@/components/course-detail/course-tabs";
 import { PurchaseCard, type PurchaseCardData } from "@/components/course-detail/purchase-card";
+import type { PurchaseActionsData } from "@/components/course-detail/purchase-actions";
+import type { FloatingDockAction } from "@/components/layout/floating-dock";
+import { RelatedCourses } from "@/components/course-detail/related-courses";
 import { StickyPurchaseFrame } from "@/components/course-detail/sticky-purchase-frame";
-import { courseDetailSettings, routes, siteConfig } from "@/config/site";
+import { VideoDialogProvider } from "@/components/video/video-dialog";
+import { courseDetailSettings, openQuestionConfig, routes, siteConfig, whatsappUrl } from "@/config/site";
 import { defaultLocale, isLocale } from "@/i18n/config";
+import { courseListHref } from "@/lib/course-filters";
 import { formatDecimal, formatNumber, formatPrice } from "@/lib/format";
 import { localize } from "@/lib/localized";
 import { daysAgo, daysFromToday, dayKey, formatClock, formatDateTime, formatWeekdayDate, isPast } from "@/lib/schedule-format";
 import { formatTimeAgo } from "@/lib/time-ago";
+import { getYouTubeId } from "@/lib/youtube";
+import { getMockAuth } from "@/lib/mock-data/auth";
 import { getMockCourseAccess } from "@/lib/mock-data/course-access";
-import { getMockCourseDetail, getMockCourseRoutine } from "@/lib/mock-data/course-details";
+import { getMockCourseDetail, getMockCourseRoutine, getMockRelatedCourses } from "@/lib/mock-data/course-details";
 import { getMockGrades } from "@/lib/mock-data/grades";
 import { getMockMentors } from "@/lib/mock-data/mentors";
 import type { CourseRoutine } from "@/lib/types";
@@ -89,6 +99,7 @@ async function CourseDetailContent({ params }: Props) {
   const locale = await getLocaleSafe();
   const t = await getTranslations("CourseDetail");
   const tc = await getTranslations("Courses");
+  const tq = await getTranslations("QuickActions");
 
   const title = localize(course.title, locale);
   const description = localize(detail.description, locale);
@@ -98,9 +109,53 @@ async function CourseDetailContent({ params }: Props) {
   // কেনার card-এর কোন অংশ দেখাবে: course-এর নিজের setting, না থাকলে সাধারণ setting (Admin, D-91)
   const display = { ...courseDetailSettings.display, ...detail.display };
 
+  // ভিডিও (P3-7): Admin-এর link থেকে YouTube ID; link না থাকলে বা চেনা না গেলে সেই অংশ নেই
+  const overviewVideoId = getYouTubeId(detail.overviewVideoUrl);
+  const howToBuyVideoId = isFree ? null : getYouTubeId(courseDetailSettings.howToBuyVideoUrl);
+  const howToBuyVideo = howToBuyVideoId ? { videoId: howToBuyVideoId, title: t("video.howToBuyTitle") } : null;
+
+  // ---------- অবস্থা (spec 3.4): enrolled > পেমেন্ট যাচাই বাকি > ফ্রি > পেইড (cart-এ থাকুক বা না থাকুক) ----------
+  const auth = getMockAuth();
+  const isLoggedIn = auth.status === "student";
+  const access = getMockCourseAccess(course.slug);
+  const purchaseState = access.enrolled ? "enrolled" : access.paymentPending ? "pending" : isFree ? "free" : "paid";
+  // শুরু করা থাকলে "ক্লাস চালিয়ে যাও" (শেষ দেখা লেকচার থেকে — লেকচার page এলে)
+  const startLabelKey = access.watchedLectureIds.length > 0 ? "continueClass" : "startClass";
+
+  const actions: PurchaseActionsData =
+    purchaseState === "enrolled"
+      ? { kind: "enrolled", note: t("enrolledNote"), startLabel: t(startLabelKey) }
+      : purchaseState === "pending"
+        ? {
+            kind: "pending",
+            title: t("paymentPendingTitle"),
+            text: t("paymentPendingText", { hours: formatNumber(openQuestionConfig.paymentReviewHours, locale) }),
+            statusHref: openQuestionConfig.paymentStatusHref,
+            statusLabel: t("paymentStatus"),
+          }
+        : purchaseState === "free"
+          ? { kind: "free", labels: { freeEnroll: t("freeEnroll") } }
+          : {
+              kind: "paid",
+              // Login না থাকলে আপাতত কিছু করে না (A-03; developer-এর সিদ্ধান্ত P3-1)
+              buyNowHref: isLoggedIn ? routes.cart : null,
+              cartHref: routes.cart,
+              howToBuyVideo,
+              labels: {
+                buyNow: t("buyNow"),
+                addToCart: t("addToCart"),
+                inCart: t("inCart"),
+                viewCart: t("viewCart"),
+                howToBuy: t("howToBuy"),
+              },
+            };
+
   const card: PurchaseCardData = {
     title,
     bannerUrl: detail.bannerUrl,
+    overviewVideo: overviewVideoId
+      ? { videoId: overviewVideoId, title: t("video.overviewTitle", { title }), playLabel: t("video.overviewPlay") }
+      : null,
     gradeName: display.showGradeTag ? (gradeNames[course.gradeSlug] ?? course.gradeSlug) : null,
     isFree,
     badgeText: display.showPriceBadge ? (isFree ? tc("badgeFree") : tc("badgePaid")) : null,
@@ -120,17 +175,11 @@ async function CourseDetailContent({ params }: Props) {
     enrolledText: display.showEnrolledCount ? tc("enrolled", { count: course.enrolledCount }) : null,
     featuresTitle: t("featuresTitle"),
     features: display.showFeatures ? detail.features.map((feature) => localize(feature, locale)) : [],
-    labels: {
-      region: t("purchaseRegion"),
-      buyNow: t("buyNow"),
-      addToCart: t("addToCart"),
-      howToBuy: t("howToBuy"),
-      freeEnroll: t("freeEnroll"),
-    },
+    actions,
+    labels: { region: t("purchaseRegion") },
   };
 
   // ---------- সিলেবাস (C-B14) ----------
-  const access = getMockCourseAccess(course.slug);
   const watched = new Set(access.watchedLectureIds);
   const lectureTotal = detail.chapters.reduce((sum, chapter) => sum + chapter.lectures.length, 0);
   const showLectureCount = courseDetailSettings.showLectureCount;
@@ -186,6 +235,7 @@ async function CourseDetailContent({ params }: Props) {
           }),
           meta: meta.length > 0 ? meta.join(" · ") : null,
           state,
+          freeVideoId: state === "free" ? getYouTubeId(lecture.freeVideoUrl) : null,
           topics: lecture.topics.map((topic) => localize(topic, locale)),
         };
       }),
@@ -207,6 +257,63 @@ async function CourseDetailContent({ params }: Props) {
       topicsTitle: t("syllabus.topicsTitle"),
     },
   };
+
+  // ---------- Mobile-এর ভাসমান ৩ button (C-B04, spec 3.4) ----------
+  // "ফ্রি ক্লাস দেখো" = সিলেবাসের প্রথম ফ্রি লেকচার, একই popup-এ (C-B05); visitor-এ আগে login-এর বার্তা
+  const firstFreeLecture = syllabus.chapters
+    .flatMap((chapter) => chapter.lectures)
+    .find((lecture) => lecture.freeVideoId !== null);
+  const freeClassAction: FloatingDockAction[] =
+    firstFreeLecture?.freeVideoId
+      ? [
+          {
+            key: "freeClass",
+            href: null,
+            emphasis: "outline",
+            label: tq("freeClass"),
+            video: { videoId: firstFreeLecture.freeVideoId, title: firstFreeLecture.title, requiresLogin: true },
+          },
+        ]
+      : [];
+  const dashboardActions: FloatingDockAction[] = [
+    { key: "dashboard", href: routes.dashboard, emphasis: "outline", label: tq("dashboard") },
+    { key: "examLeaderboard", href: openQuestionConfig.examLeaderboardHref, emphasis: "outline", label: tq("examLeaderboard") },
+  ];
+  const priceText = formatPrice(course.price, locale);
+  const buyNowAction: FloatingDockAction = {
+    key: "buyNow",
+    href: isLoggedIn ? routes.cart : null,
+    emphasis: "primary",
+    label: tq("buyNow"),
+    priceText,
+    ariaLabel: tq("buyNowLabel", { price: priceText }),
+  };
+  const dockActions: FloatingDockAction[] =
+    purchaseState === "enrolled"
+      ? [{ key: "startClass", href: null, emphasis: "primary", label: tq(startLabelKey) }, ...dashboardActions]
+      : purchaseState === "pending"
+        ? [
+            { key: "paymentStatus", href: openQuestionConfig.paymentStatusHref, emphasis: "primary", label: tq("paymentStatus") },
+            ...dashboardActions,
+          ]
+        : purchaseState === "free"
+          ? [
+              { key: "freeEnroll", href: null, emphasis: "primary", label: tq("freeEnroll") },
+              ...freeClassAction,
+              { key: "courses", href: routes.courses, emphasis: "outline", label: tq("courses") },
+            ]
+          : [
+              buyNowAction,
+              ...(howToBuyVideo
+                ? [{ key: "howToBuyGuide", href: null, emphasis: "outline", label: tq("howToBuyGuide"), video: howToBuyVideo } as const]
+                : []),
+              ...freeClassAction,
+            ];
+  // Cart-এ থাকলে ২য় button "কার্ট দেখো" (spec 3.4); card-এ "কার্টে যোগ" চাপলেও এটায় বদলায়
+  const dockInCartActions: FloatingDockAction[] | null =
+    purchaseState === "paid"
+      ? [buyNowAction, { key: "viewCart", href: routes.cart, emphasis: "outline", label: tq("viewCart") }, ...freeClassAction]
+      : null;
 
   // ---------- মেন্টর (C-B15) ----------
   const allMentors = getMockMentors();
@@ -317,6 +424,20 @@ async function CourseDetailContent({ params }: Props) {
   };
   const routineData = routine ? buildRoutineData(routine) : null;
 
+  // ---------- এই শ্রেণির আরো কোর্স আর সাধারণ জিজ্ঞাসা (P3-6) ----------
+  const relatedCourses = await buildCourseCards(
+    getMockRelatedCourses(course, courseDetailSettings.relatedCourseLimit),
+    gradeNames,
+    locale
+  );
+  const faqItems = [...detail.faqs]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((faq) => ({
+      id: faq.id,
+      question: localize(faq.question, locale),
+      answer: localize(faq.answer, locale),
+    }));
+
   const descriptionLabels = { more: t("readMore"), less: t("readLess") };
   /** Panel-এর শিরোনাম; ভেতরের অংশ নিজ নিজ ধাপে (P3-3 থেকে) আসবে */
   const panelTitle = (text: string) => (
@@ -400,37 +521,75 @@ async function CourseDetailContent({ params }: Props) {
   ];
 
   return (
-    // overflow-x-clip: mobile-এ card-এর pink ঢেউ কিনারার বাইরে গেলে পাশের scroll তৈরি না হয়
-    // (clip, hidden না — hidden দিলে ভেতরের sticky কাজ করত না)
-    <main className="overflow-x-clip pb-12 lg:pb-16">
-      {/* Desktop-এ ৩টা জায়গা grid-এ বাঁধা: নাম (১ম কলাম, ১ম সারি), tab (১ম কলাম, ২য় সারি),
-          কেনার card (২য় কলাম, দুই সারি জুড়ে)। Card দুই সারি জুড়ে থাকায় sticky হয়ে tab-এর অংশ শেষ
-          হওয়া পর্যন্ত পাশে থাকে, তারপর থামে (C-B03, C-B20)। আটকানোর হিসাব `StickyPurchaseFrame`-এ (D-85)। `grid-rows-[auto_1fr]`: card-এর
-          উচ্চতা প্রথম সারিকে (ধূসর অংশ) লম্বা করে না, বাড়তি জায়গা ২য় সারিতে যায়। */}
-      <div className="mx-auto max-w-[1200px] px-4 pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:px-6 lg:pt-0">
-        {/* নাম আর বর্ণনা (শুধু desktop; mobile-এ নাম card-এ, বর্ণনা "বিস্তারিত" tab-এ, P3-2)।
-            ধূসর পটভূমি পুরো screen-এর চওড়ায় যায়: box-shadow ছড়িয়ে দুই পাশে, clip-path দিয়ে
-            উপর-নিচে কাটা। Box-shadow page-কে চওড়া করে না, তাই পাশের scroll তৈরি হয় না। */}
-        <section
-          aria-labelledby="course-title"
-          className="hidden bg-muted pt-10 pb-8 [clip-path:inset(0_-100vmax)] [box-shadow:0_0_0_100vmax_var(--muted)] lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-3.5"
-        >
-          <h1 id="course-title" className="text-[34px] leading-[1.3] font-bold text-balance">
-            {title}
-          </h1>
-          <CourseDescription text={description} labels={descriptionLabels} />
-        </section>
+    // পুরো page-এ একটাই ভিডিও popup: কেনার card, সিলেবাস, ভাসমান button সবাই এটা খোলে (P3-7)।
+    // Cart-এর অবস্থা আর "card পার হয়েছে কিনা" card ও ভাসমান button দুজনেই জানে (P3-8)।
+    <VideoDialogProvider
+      isLoggedIn={isLoggedIn}
+      labels={{
+        close: t("video.close"),
+        loginTitle: t("video.loginTitle"),
+        loginText: t("video.loginText"),
+        loginButton: t("video.loginButton"),
+      }}
+    >
+      <CoursePurchaseProvider initialInCart={access.inCart} canAddToCart={isLoggedIn}>
+        {/* overflow-x-clip: mobile-এ card-এর pink ঢেউ কিনারার বাইরে গেলে পাশের scroll তৈরি না হয়
+            (clip, hidden না — hidden দিলে ভেতরের sticky কাজ করত না) */}
+        {/* pb-28 (mobile): page-এর শেষ অংশ ভাসমান ৩ button-এর (~৯৮px) নিচে ঢাকা না পড়ে (P-03-এ footer নেই) */}
+        <main className="overflow-x-clip pb-28 lg:pb-16">
+          {/* Desktop-এ ৩টা জায়গা grid-এ বাঁধা: নাম (১ম কলাম, ১ম সারি), tab (১ম কলাম, ২য় সারি),
+              কেনার card (২য় কলাম, দুই সারি জুড়ে)। Card দুই সারি জুড়ে থাকায় sticky হয়ে tab-এর অংশ শেষ
+              হওয়া পর্যন্ত পাশে থাকে, তারপর থামে (C-B03, C-B20)। আটকানোর হিসাব `StickyPurchaseFrame`-এ (D-85)। `grid-rows-[auto_1fr]`: card-এর
+              উচ্চতা প্রথম সারিকে (ধূসর অংশ) লম্বা করে না, বাড়তি জায়গা ২য় সারিতে যায়। */}
+          <div className="mx-auto max-w-[1200px] px-4 pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:px-6 lg:pt-0">
+            {/* নাম আর বর্ণনা (শুধু desktop; mobile-এ নাম card-এ, বর্ণনা "বিস্তারিত" tab-এ, P3-2)।
+                ধূসর পটভূমি পুরো screen-এর চওড়ায় যায়: box-shadow ছড়িয়ে দুই পাশে, clip-path দিয়ে
+                উপর-নিচে কাটা। Box-shadow page-কে চওড়া করে না, তাই পাশের scroll তৈরি হয় না। */}
+            <section
+              aria-labelledby="course-title"
+              className="hidden bg-muted pt-10 pb-8 [clip-path:inset(0_-100vmax)] [box-shadow:0_0_0_100vmax_var(--muted)] lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-3.5"
+            >
+              <h1 id="course-title" className="text-[34px] leading-[1.3] font-bold text-balance">
+                {title}
+              </h1>
+              <CourseDescription text={description} labels={descriptionLabels} />
+            </section>
 
-        {/* Desktop-এ sticky মোড়ক: header ছুঁলেই আটকায়, আটকে থাকলে pink আভা ও ঢেউ (D-85) */}
-        <StickyPurchaseFrame>
-          <PurchaseCard data={card} />
-        </StickyPurchaseFrame>
+            {/* Desktop-এ sticky মোড়ক: header ছুঁলেই আটকায়, আটকে থাকলে pink আভা ও ঢেউ (D-85) */}
+            <StickyPurchaseFrame>
+              <PurchaseCard data={card} />
+            </StickyPurchaseFrame>
 
-        {/* Tab (C-B02, C-B20): mobile-এ card-এর নিচে, desktop-এ নামের নিচে বাম কলামে */}
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-          <CourseTabs tabs={tabs} label={t("tabsLabel")} />
-        </div>
-      </div>
-    </main>
+            {/* Tab (C-B02, C-B20): mobile-এ card-এর নিচে, desktop-এ নামের নিচে বাম কলামে */}
+            <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+              <CourseTabs tabs={tabs} label={t("tabsLabel")} />
+            </div>
+          </div>
+
+          {/* Tab-এর নিচে, যে tab-ই খোলা থাকুক (C-B02, C-B20): আরো কোর্স → সাধারণ জিজ্ঞাসা।
+              Grid-এর বাইরে বলে desktop-এর sticky card এখানে পৌঁছানোর আগেই থামে (C-B03)। */}
+          <div className="mt-8 lg:mt-12">
+            <RelatedCourses
+              courses={relatedCourses}
+              viewAllHref={courseListHref(course.gradeSlug, "all")}
+              labels={{
+                title: t("related.title"),
+                viewAll: tc("viewAll"),
+                viewAllShort: t("related.viewAllShort"),
+                details: tc("details"),
+              }}
+            />
+            <CourseFaq title={t("faqTitle")} items={faqItems} />
+          </div>
+        </main>
+
+        <CourseFloatingDock
+          actions={dockActions}
+          inCartActions={dockInCartActions}
+          navLabel={tq("navLabel")}
+          whatsapp={{ href: whatsappUrl(), label: tq("whatsapp") }}
+        />
+      </CoursePurchaseProvider>
+    </VideoDialogProvider>
   );
 }

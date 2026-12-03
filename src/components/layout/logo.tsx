@@ -12,7 +12,10 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link
       href={routes.home}
-      className={cn("flex h-11 min-w-0 items-center", className)}
+      className={cn(
+        "flex h-11 min-w-0 items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        className
+      )}
     >
       <Image
         src={light}

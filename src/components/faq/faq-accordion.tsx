@@ -10,7 +10,7 @@ export type FaqAccordionItem = {
   answer: string;
 };
 
-// প্রশ্ন চাপলে উত্তর খোলে, প্রথমটা শুরুতে খোলা (Spec 2.3 #10; wireframe 01, 02)।
+// প্রশ্ন চাপলে উত্তর খোলে, প্রথমটা শুরুতে খোলা (Spec 2.3 #10; wireframe 01, 02; P-03-এও, P3-6)।
 // shadcn-এর AccordionTrigger-এ chevron বসানো, wireframe-এ +/−; তাই ui/ file না বদলে (D-17)
 // একই radix primitive দিয়ে নিজের চেহারা (D-43)।
 export function FaqAccordion({ items }: { items: FaqAccordionItem[] }) {

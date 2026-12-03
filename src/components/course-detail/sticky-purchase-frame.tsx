@@ -59,7 +59,9 @@ export function StickyPurchaseFrame({ children }: { children: ReactNode }) {
       <div
         ref={frameRef}
         data-stuck="false"
-        className="group/sticky relative z-[1] lg:sticky lg:top-[89px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-10 lg:self-start"
+        // Tablet (md, ৭৬৮–১০২৩px): mobile-এর সাজানো, কিন্তু card পুরো চওড়ায় না — মাঝখানে ৫৬০px
+        // (P-03 পরিকল্পনা ৭, developer রাজি; P3-9-এ বসানো)। নাহলে ব্যানার প্রায় ৪০০px উঁচু হয়ে যেত।
+        className="group/sticky relative z-[1] md:mx-auto md:max-w-[560px] lg:mx-0 lg:max-w-none lg:sticky lg:top-[89px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-10 lg:self-start"
       >
         {/* Page খোলার সাথে সাথেই card-এর পেছন থেকে চারদিকে (ব্যানারসহ) pink ঢেউ, ৩ সেকেন্ড পর পর
             (WhatsApp-এর ঢেউয়ের মতো, D-87)। Mobile-এও। Reduce motion-এ নেই। */}
