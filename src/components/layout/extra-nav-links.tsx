@@ -1,0 +1,37 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { routes } from "@/config/site";
+import { NavLink, navUnderlineClass } from "./nav-link";
+
+type Props = {
+  books: { href: string; label: string; externalLabel: string };
+  ebook: { href: string; label: string };
+};
+
+// Desktop menu-র বাড়তি দুটো link: "বই ও স্টেশনারি ↗" আর "ই-বুক" (L-B13, D-72)।
+// Home-এ দেখায় না, কারণ সেখানে hero-তেই এই দুটো বড় button আছে; বাকি সব page-এ দেখায়।
+// Client component শুধু usePathname-এর জন্য (Home কিনা দেখা)।
+export function ExtraNavLinks({ books, ebook }: Props) {
+  const pathname = usePathname();
+  if (pathname === routes.home) return null;
+
+  return (
+    <>
+      {/* Client-এর অন্য website: নতুন tab-এ (hero আর spec 2.6-এর মতো) */}
+      <a
+        href={books.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={books.externalLabel}
+        className="group transition-colors hover:text-primary"
+      >
+        <span className={navUnderlineClass(false)}>
+          {books.label}
+          <span aria-hidden="true"> ↗</span>
+        </span>
+      </a>
+      <NavLink href={ebook.href} label={ebook.label} />
+    </>
+  );
+}

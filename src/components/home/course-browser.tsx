@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { XIcon } from "lucide-react";
+import {
+  courseListHref,
+  matchesCourseFilters,
+  type PriceFilter,
+} from "@/lib/course-filters";
 import { cn } from "@/lib/utils";
-import { CourseCard, type CourseCardData } from "./course-card";
+import { CourseCard, type CourseCardData } from "@/components/course/course-card";
 import { useGradeFilter } from "./grade-filter-context";
-
-type PriceFilter = "all" | "free" | "paid";
 
 type Labels = {
   filterGroup: string;
@@ -26,24 +28,19 @@ type Props = {
   courses: CourseCardData[];
   gradeNames: Record<string, string>;
   limit: number;
-  viewAllHref: string;
   labels: Labels;
 };
 
 // কোর্সসমূহ-এর filter আর card-এর তালিকা (client, কারণ tab/শ্রেণি বদলালে সাথে সাথে বদলায়)।
-// - সব/ফ্রি/পেইড: এই component-এর নিজের state
+// - সব/ফ্রি/পেইড: context-এ (D-67), যাতে "সব কোর্স দেখুন" বাছাই নিয়ে P-02-তে যায়
 // - শ্রেণি: শ্রেণি card থেকে context-এ আসে (D-29); বাছা থাকলে পাশে chip, ✕ চাপলে সরে (D-33)
 // - Mobile-এ প্রথম ২টা, desktop-এ প্রথম ৪টা card (Spec 2.3)
-export function CourseBrowser({ courses, gradeNames, limit, viewAllHref, labels }: Props) {
-  const [priceFilter, setPriceFilter] = useState<PriceFilter>("all");
-  const { selectedGrade, setSelectedGrade } = useGradeFilter();
+export function CourseBrowser({ courses, gradeNames, limit, labels }: Props) {
+  const { selectedGrade, setSelectedGrade, priceFilter, setPriceFilter } = useGradeFilter();
 
-  const filtered = courses.filter((course) => {
-    if (selectedGrade && course.gradeSlug !== selectedGrade) return false;
-    if (priceFilter === "free") return course.isFree;
-    if (priceFilter === "paid") return !course.isFree;
-    return true;
-  });
+  const filtered = courses.filter((course) =>
+    matchesCourseFilters(course, selectedGrade, priceFilter)
+  );
   const visible = filtered.slice(0, limit);
   const selectedGradeName = selectedGrade ? gradeNames[selectedGrade] : null;
 
@@ -124,8 +121,9 @@ export function CourseBrowser({ courses, gradeNames, limit, viewAllHref, labels 
       )}
 
       {/* Mobile-এ নিচে পুরো চওড়া button; desktop-এ link শিরোনামের পাশে (section-এ) */}
+      {/* বাছাইসহ P-02-তে (L-B04), যেমন /courses?grade=ssc&price=free */}
       <Link
-        href={viewAllHref}
+        href={courseListHref(selectedGrade, priceFilter)}
         className="mt-4 flex h-12 items-center justify-center rounded-md border-[1.5px] border-primary font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground lg:hidden"
       >
         {labels.viewAll}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   BookOpenIcon,
@@ -40,8 +40,12 @@ export function FloatingDock({
   navLabel,
   whatsapp,
 }: {
-  /** এই id-র section (সংখ্যার সারি) পার হলে button দেখা দেয় */
-  triggerId: string;
+  /**
+   * কখন দেখা দেবে:
+   * - id দিলে (home: "stats") সেই section থেকে footer পর্যন্ত এলাকা screen-এর উপরের ৬০%-এ এলে (D-55)
+   * - null দিলে (P-02) প্রথমবার একটু scroll করলেই (L-B08, D-71)
+   */
+  triggerId: string | null;
   actions: FloatingDockAction[];
   variant: AuthStatus;
   navLabel: string;
@@ -49,8 +53,24 @@ export function FloatingDock({
 }) {
   // Server আর browser দুই জায়গায় শুরুতে লুকানো, তাই hydration mismatch নেই
   const [visible, setVisible] = useState(false);
+  // "scroll" ধরনের জন্য page-এর একদম উপরের অদৃশ্য ৪৮px-এর দাগ (নিচে render হয়)
+  const topSentinel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // ---- P-02-এর ধরন (D-71): page-এর মাথার অদৃশ্য দাগ screen থেকে সরে গেলেই দেখা ----
+    // ৪৮px-এর বেশি নামলে দাগটা আর দেখা যায় না → button ওঠে; একদম উপরে ফিরলে আবার লুকায়।
+    // Scroll event না, IntersectionObserver (D-39)।
+    if (triggerId === null) {
+      const sentinel = topSentinel.current;
+      if (!sentinel) return;
+      const observer = new IntersectionObserver(([entry]) => {
+        setVisible(!entry.isIntersecting);
+      });
+      observer.observe(sentinel);
+      return () => observer.disconnect();
+    }
+
+    // ---- Home-এর ধরন (D-55) ----
     const start = document.getElementById(triggerId);
     if (!start) return;
 
@@ -84,6 +104,15 @@ export function FloatingDock({
 
   return (
     <>
+      {/* P-02-এর অদৃশ্য দাগ: কোনো positioned parent নেই, তাই page-এর একদম মাথায় বসে */}
+      {triggerId === null && (
+        <div
+          ref={topSentinel}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-12"
+        />
+      )}
+
       {/* ---------- Mobile-এর ৩ button (desktop-এ নেই) ---------- */}
       <nav
         aria-label={navLabel}

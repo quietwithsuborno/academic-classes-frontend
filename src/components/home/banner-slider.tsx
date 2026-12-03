@@ -19,11 +19,23 @@ import { cn } from "@/lib/utils";
 type Props = {
   banners: Banner[];
   labels: { region: string; prev: string; next: string };
+  /** ছবির অনুপাত: home-এর hero 16:9 ("video"), course list 16:7 ("wide", L-B12) */
+  aspect?: "video" | "wide";
+  /** Banner-এর পেছনে হেলানো pink কার্ড (শুধু home-এর hero, D-61) */
+  decorated?: boolean;
+  /** next/image-এর sizes: কোন screen-এ ছবি কত চওড়া দেখায় */
+  sizes?: string;
 };
 
 // Banner slider (Spec section 2): প্রায় ৫ সেকেন্ড পর পর নিজে ঘোরে, শেষে গিয়ে আবার প্রথমে (loop)।
 // Desktop-এ আগে/পরে button; mobile-এ আঙুল দিয়ে টানা (swipe)। নিচে বিন্দু।
-export function BannerSlider({ banners, labels }: Props) {
+export function BannerSlider({
+  banners,
+  labels,
+  aspect = "video",
+  decorated = false,
+  sizes = "100vw",
+}: Props) {
   // Plugin একবারই বানানো হয়। useRef না নিয়ে useState: render-এর সময় ref.current
   // পড়লে নতুন react-hooks lint rule আপত্তি করে।
   const [autoplay] = React.useState(() =>
@@ -64,10 +76,12 @@ export function BannerSlider({ banners, labels }: Props) {
           স্থির: banner বদলালেও নড়ে না, শুধু ফ্রেমের মতো। বিন্দুর পেছনে যায় না,
           কারণ এটা শুধু Carousel-এর wrapper-এ। */}
       <div className="relative">
-        <div
-          aria-hidden="true"
-          className="absolute -inset-3 hidden -rotate-2 rounded-2xl bg-primary/12 md:block dark:bg-primary/15"
-        />
+        {decorated && (
+          <div
+            aria-hidden="true"
+            className="absolute -inset-3 hidden -rotate-2 rounded-2xl bg-primary/12 md:block dark:bg-primary/15"
+          />
+        )}
         <Carousel
           opts={{ loop: true }}
           plugins={[autoplay]}
@@ -78,7 +92,7 @@ export function BannerSlider({ banners, labels }: Props) {
           <CarouselContent>
             {banners.map((banner, index) => (
               <CarouselItem key={banner.id}>
-                <BannerImage banner={banner} isFirst={index === 0} />
+                <BannerImage banner={banner} isFirst={index === 0} aspect={aspect} sizes={sizes} />
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -104,15 +118,29 @@ export function BannerSlider({ banners, labels }: Props) {
   );
 }
 
-function BannerImage({ banner, isFirst }: { banner: Banner; isFirst: boolean }) {
+function BannerImage({
+  banner,
+  isFirst,
+  aspect,
+  sizes,
+}: {
+  banner: Banner;
+  isFirst: boolean;
+  aspect: "video" | "wide";
+  sizes: string;
+}) {
   const image = (
-    <div className="relative aspect-video w-full bg-muted">
+    <div
+      className={cn(
+        "relative w-full bg-muted",
+        aspect === "wide" ? "aspect-[16/7]" : "aspect-video"
+      )}
+    >
       <Image
         src={banner.imageUrl}
         alt={banner.alt}
         fill
-        // Desktop-এ banner সর্বোচ্চ ~৬১০px (hero-র ৬ ভাগ, D-61); tablet ও phone-এ পুরো চওড়া
-        sizes="(min-width: 1024px) 620px, 100vw"
+        sizes={sizes}
         // প্রথম banner page খোলার সাথে সাথে দেখা যায়, তাই আগে load হয়
         loading={isFirst ? "eager" : "lazy"}
         fetchPriority={isFirst ? "high" : "auto"}

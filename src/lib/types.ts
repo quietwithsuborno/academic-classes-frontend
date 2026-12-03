@@ -59,7 +59,7 @@ export interface QuickAction {
 
 export interface Banner {
   id: string;
-  /** ছবি Admin upload করবেন; 16:9 অনুপাত */
+  /** ছবি Admin upload করবেন; home-এর hero-তে 16:9, course list-এ 16:7 (L-B12) */
   imageUrl: string;
   /** ছবির বর্ণনা (screen reader-এর জন্য); Admin-এর লেখা, যে ভাষায় লেখা সেভাবেই দেখায় */
   alt: string;

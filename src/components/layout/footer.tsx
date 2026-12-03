@@ -10,7 +10,11 @@ import { SocialIcon } from "./social-icon";
 
 // Footer (Spec 2.3 #11, FR-WEB-01; wireframe 01, 02)। সব page-এ, root layout থেকে (D-47)।
 // Mobile: (১) logo + পরিচিতি পাশাপাশি; (২) যোগাযোগ | সোশ্যাল; (৩) নীতিমালা; (৪) ©।
+// Tablet (৭৬৮–১০২৩, D-73): ৩ কলাম — logo ও পরিচিতি | যোগাযোগ | নীতিমালা, তার নিচে সোশ্যাল আর
+//   "উপরে ফিরে যান"; নিচে শুধু ©।
 // Desktop: ৪ কলাম — logo ও পরিচিতি | যোগাযোগ | নীতিমালা | সোশ্যাল মিডিয়া; নিচে ©।
+// Tablet-এর জায়গা ঠিক করা হয় grid-এর column/row নম্বর দিয়ে; lg-তে `col-auto row-auto` দিয়ে
+// আবার স্বাভাবিক ক্রমে ফেরে।
 // পুরোটা server component: কোনো click state নেই।
 
 const linkClass =
@@ -37,9 +41,9 @@ export async function Footer() {
     <footer className="border-t">
       {/* Mobile-এ নিচে ১০৪px ফাঁকা: ভাসমান ৩ button আর WhatsApp যেন © না ঢাকে (B-05) */}
       <div className="mx-auto max-w-[1200px] px-4 pt-7 pb-[104px] lg:px-6 lg:pt-11 lg:pb-7">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 text-[15px] lg:grid-cols-4 lg:gap-9">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 text-[15px] md:grid-cols-3 md:gap-x-8 lg:grid-cols-4 lg:gap-9">
           {/* ১. Logo ও পরিচিতি: mobile-এ পাশাপাশি, desktop-এ একটার নিচে আরেকটা */}
-          <div className="col-span-2 flex items-start gap-3 lg:col-span-1 lg:flex-col">
+          <div className="col-span-2 flex items-start gap-3 md:col-span-1 md:row-span-2 md:flex-col lg:row-auto">
             <Logo className="shrink-0" />
             <p className="flex-1 text-sm leading-relaxed text-muted-foreground lg:text-[15px]">
               {t("about")}
@@ -47,7 +51,7 @@ export async function Footer() {
           </div>
 
           {/* ২. যোগাযোগ */}
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2.5 md:col-start-2 md:row-span-2 md:row-start-1 lg:col-auto lg:row-auto">
             <h2 className="font-bold">{t("contactTitle")}</h2>
             <address className="flex flex-col text-sm leading-relaxed text-muted-foreground not-italic lg:gap-1 lg:text-[15px]">
               <span>{localize(contact.address, locale)}</span>
@@ -70,7 +74,7 @@ export async function Footer() {
           </div>
 
           {/* ৩. নীতিমালা: mobile-এ সবার শেষে (order-1), desktop-এ নিজের জায়গায় */}
-          <nav aria-labelledby="footer-policies" className="order-1 flex flex-col gap-0 lg:order-none lg:gap-2.5">
+          <nav aria-labelledby="footer-policies" className="order-1 flex flex-col gap-0 md:order-none md:col-start-3 md:row-start-1 lg:col-auto lg:row-auto lg:gap-2.5">
             <h2 id="footer-policies" className="mb-1 font-bold lg:mb-0">
               {t("policiesTitle")}
             </h2>
@@ -82,7 +86,7 @@ export async function Footer() {
           </nav>
 
           {/* ৪. সোশ্যাল মিডিয়া: শুধু icon, এক সারিতে (D-51); সব link নতুন tab-এ */}
-          <nav aria-labelledby="footer-social" className="flex flex-col gap-1.5 lg:gap-2.5">
+          <nav aria-labelledby="footer-social" className="flex flex-col gap-1.5 md:col-start-3 md:row-start-2 lg:col-auto lg:row-auto lg:gap-2.5">
             <h2 id="footer-social" className="font-bold">
               {t("socialTitle")}
             </h2>
@@ -103,6 +107,11 @@ export async function Footer() {
                 </li>
               ))}
             </ul>
+            {/* Tablet-এ "উপরে ফিরে যান" এখানে, সোশ্যালের নিচে (D-73): ©-এর সারির ডানে রাখলে
+                ভাসমান WhatsApp-এর নিচে ঢাকা পড়ত। Phone আর desktop-এ ©-এর সারিতে (নিচে)। */}
+            <div className="mt-2 hidden md:block lg:hidden">
+              <BackToTop label={t("backToTop")} />
+            </div>
           </nav>
         </div>
 
@@ -113,7 +122,9 @@ export async function Footer() {
         */}
         <div className="mt-6 flex flex-col-reverse items-start gap-3 border-t pt-3 lg:flex-row lg:items-center lg:justify-between lg:pt-4">
           <p className="text-sm text-muted-foreground">{t("copyright", { year })}</p>
-          <BackToTop label={t("backToTop")} />
+          <div className="md:hidden lg:block">
+            <BackToTop label={t("backToTop")} />
+          </div>
         </div>
       </div>
     </footer>

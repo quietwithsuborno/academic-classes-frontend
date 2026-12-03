@@ -107,6 +107,9 @@ export const courseCardSettings = {
 // Home-এ কোর্সসমূহ section-এ কয়টা card (Spec 2.3): mobile-এ ২, desktop-এ ৪
 export const HOME_COURSE_LIMIT = 4;
 
+// P-02 Course list: প্রথমে কয়টা, আর "আরো কোর্স দেখাও" চাপলে আরো কয়টা (L-B05, প্রস্তাব, UI-36)
+export const COURSE_LIST_PAGE_SIZE = 12;
+
 // Home-এ "আমাদের মেন্টর" section-এ কয়টা card (Spec 2.3 #8): mobile ও desktop দুটোতেই ৪
 export const HOME_MENTOR_LIMIT = 4;
 

@@ -27,7 +27,7 @@ const mockTestimonials: Testimonial[] = [
     text: "ফ্রি কোর্স হিসেবে আশার চেয়ে অনেক ভালো। চিত্রগুলো পরিষ্কার, নোটও সাথে দেওয়া। আরও কিছু অনুশীলনের প্রশ্ন থাকলে ভালো হতো।",
     studentName: "মেহেদী হাসান",
     studentAvatarUrl: "/mock/students/student-2.jpg",
-    courseSlug: "hsc-biology-basics",
+    courseSlug: "hsc-biology-1st-paper",
   },
   {
     id: "review_4",

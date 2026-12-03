@@ -1,12 +1,12 @@
 import { CoursesSection } from "@/components/home/courses-section";
 import { FaqSection } from "@/components/home/faq-section";
-import { FloatingActions } from "@/components/home/floating-actions";
 import { GradeFilterProvider } from "@/components/home/grade-filter-context";
 import { GradesSection } from "@/components/home/grades-section";
 import { HeroSection } from "@/components/home/hero-section";
 import { MentorsSection } from "@/components/home/mentors-section";
 import { StatsSection } from "@/components/home/stats-section";
 import { TestimonialsSection } from "@/components/home/testimonials-section";
+import { FloatingActions } from "@/components/layout/floating-actions";
 
 // P-01 Home page। Section-গুলো একে একে যোগ হবে (Spec 2.3-এর ক্রমে)।
 export default function HomePage() {
@@ -25,7 +25,7 @@ export default function HomePage() {
         <FaqSection />
       </main>
       {/* ভাসমান WhatsApp + mobile-এর ৩ button; সংখ্যার সারি (#stats) পার হলে ওঠে (B-02) */}
-      <FloatingActions />
+      <FloatingActions triggerId="stats" />
     </>
   );
 }

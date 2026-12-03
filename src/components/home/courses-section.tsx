@@ -1,17 +1,14 @@
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRightIcon } from "lucide-react";
-import { courseCardSettings, HOME_COURSE_LIMIT, routes } from "@/config/site";
+import { buildCourseCards, getGradeNames } from "@/components/course/course-card-data";
+import { HOME_COURSE_LIMIT } from "@/config/site";
 import { defaultLocale, isLocale } from "@/i18n/config";
-import { formatDecimal, formatPrice } from "@/lib/format";
-import { localize } from "@/lib/localized";
 import { getMockCourses } from "@/lib/mock-data/courses";
 import { getMockGrades } from "@/lib/mock-data/grades";
 import { CourseBrowser } from "./course-browser";
-import type { CourseCardData } from "./course-card";
+import { ViewAllCoursesLink } from "./view-all-courses-link";
 
 // "কোর্সসমূহ" (Spec 2.3, B-08; wireframe 01, 02, 05)।
-// Server-এ: data আনা, চালু ভাষায় সব লেখা তৈরি (D-32)।
+// Server-এ: data আনা, চালু ভাষায় সব লেখা তৈরি (D-32; card-এর লেখা `buildCourseCards`, D-64)।
 // Client-এ (CourseBrowser): সব/ফ্রি/পেইড আর শ্রেণির filter।
 export async function CoursesSection() {
   const rawLocale = await getLocale();
@@ -19,36 +16,8 @@ export async function CoursesSection() {
   const t = await getTranslations("Courses");
 
   const grades = getMockGrades();
-  const gradeNames = Object.fromEntries(
-    grades.map((grade) => [grade.slug, localize(grade.name, locale)])
-  );
-
-  const courses: CourseCardData[] = getMockCourses().map((course) => {
-    const isFree = course.price === 0;
-    const meta: string[] = [];
-    if (courseCardSettings.showLectureCount) {
-      meta.push(t("lectures", { count: course.lectureCount }));
-    }
-    if (courseCardSettings.showRating) {
-      meta.push(t("rating", { rating: formatDecimal(course.rating, locale) }));
-    }
-    if (courseCardSettings.showEnrolledCount) {
-      meta.push(t("enrolled", { count: course.enrolledCount }));
-    }
-
-    return {
-      id: course.id,
-      gradeSlug: course.gradeSlug,
-      isFree,
-      title: localize(course.title, locale),
-      gradeName: gradeNames[course.gradeSlug] ?? course.gradeSlug,
-      imageUrl: course.imageUrl,
-      href: routes.courseDetail(course.slug),
-      badgeText: isFree ? t("badgeFree") : t("badgePaid"),
-      priceText: isFree ? t("priceFree") : formatPrice(course.price, locale),
-      meta,
-    };
-  });
+  const gradeNames = getGradeNames(grades, locale);
+  const courses = await buildCourseCards(getMockCourses(), gradeNames, locale);
 
   return (
     <section
@@ -65,20 +34,14 @@ export async function CoursesSection() {
         >
           {t("title")}
         </h2>
-        <Link
-          href={routes.courses}
-          className="hidden items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline lg:flex"
-        >
-          {t("viewAll")}
-          <ArrowRightIcon aria-hidden="true" className="size-4" />
-        </Link>
+        {/* Desktop-এর "সব কোর্স দেখুন →": client component, কারণ বাছাই (context) পড়ে link বানায় */}
+        <ViewAllCoursesLink label={t("viewAll")} />
       </div>
 
       <CourseBrowser
         courses={courses}
         gradeNames={gradeNames}
         limit={HOME_COURSE_LIMIT}
-        viewAllHref={routes.courses}
         labels={{
           filterGroup: t("filterGroup"),
           tabs: { all: t("tabs.all"), free: t("tabs.free"), paid: t("tabs.paid") },

@@ -104,6 +104,9 @@ export async function HeroSection() {
         <div className="order-1 min-w-0 md:order-2 lg:order-none">
           <BannerSlider
             banners={banners}
+            decorated
+            // Desktop-এ banner সর্বোচ্চ ~৬১০px (hero-র ৬ ভাগ, D-61); tablet ও phone-এ পুরো চওড়া
+            sizes="(min-width: 1024px) 620px, 100vw"
             labels={{
               region: t("bannerRegion"),
               prev: t("prevBanner"),

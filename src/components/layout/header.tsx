@@ -2,11 +2,12 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LayoutDashboardIcon, ShoppingCartIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { mainNav, routes } from "@/config/site";
+import { mainNav, routes, siteConfig } from "@/config/site";
 import { isLocale, defaultLocale } from "@/i18n/config";
 import { getMockAuth } from "@/lib/mock-data/auth";
 import { LanguageToggle } from "./language-toggle";
 import { Logo } from "./logo";
+import { ExtraNavLinks } from "./extra-nav-links";
 import { MobileMenu } from "./mobile-menu";
 import { NavLink } from "./nav-link";
 import { ThemeToggle } from "./theme-toggle";
@@ -20,6 +21,7 @@ export async function Header() {
   const rawLocale = await getLocale();
   const locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
   const t = await getTranslations("Header");
+  const th = await getTranslations("Hero"); // বই ও স্টেশনারি, ই-বুক-এর লেখা hero-র সাথে একই
   const auth = getMockAuth();
 
   const navItems = mainNav.map((item) => ({
@@ -87,6 +89,15 @@ export async function Header() {
           {navItems.map((item) => (
             <NavLink key={item.href} href={item.href} label={item.label} />
           ))}
+          {/* Home ছাড়া সব page-এ: বই ও স্টেশনারি ↗, ই-বুক (L-B13, D-72) */}
+          <ExtraNavLinks
+            books={{
+              href: siteConfig.externalLinks.booksAndStationery,
+              label: th("booksAndStationery"),
+              externalLabel: th("booksExternalLabel"),
+            }}
+            ebook={{ href: routes.ebooks, label: th("ebook") }}
+          />
         </nav>
 
         <div className="flex items-center gap-3">

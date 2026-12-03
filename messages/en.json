@@ -93,5 +93,18 @@
     "enrolledCourses": "Enrolled courses",
     "examLeaderboard": "Exams & leaderboard",
     "whatsapp": "Contact us on WhatsApp (opens in a new tab)"
+  },
+  "CourseList": {
+    "pageTitle": "All courses",
+    "bannerRegion": "Banners",
+    "listLabel": "Course list",
+    "gradeGroup": "Class",
+    "allGrades": "All classes",
+    "count": "{count, plural, one {# course} other {# courses}}",
+    "empty": "No courses match this selection yet.",
+    "reset": "Show all courses",
+    "loadMore": "Show more courses",
+    "share": "Share a link to this selection",
+    "copied": "Link copied"
   }
 }

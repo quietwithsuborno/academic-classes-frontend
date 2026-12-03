@@ -93,5 +93,18 @@
     "enrolledCourses": "এনরোলড কোর্স",
     "examLeaderboard": "এক্সাম ও লিডারবোর্ড",
     "whatsapp": "WhatsApp-এ যোগাযোগ করুন (নতুন ট্যাবে খুলবে)"
+  },
+  "CourseList": {
+    "pageTitle": "সব কোর্স",
+    "bannerRegion": "ব্যানার",
+    "listLabel": "কোর্সের তালিকা",
+    "gradeGroup": "শ্রেণি",
+    "allGrades": "সব শ্রেণি",
+    "count": "{count, plural, other {#টি কোর্স}}",
+    "empty": "এই বাছাইয়ে এখন কোনো কোর্স নেই।",
+    "reset": "সব কোর্স দেখো",
+    "loadMore": "আরো কোর্স দেখাও",
+    "share": "এই বাছাইয়ের লিংক শেয়ার করুন",
+    "copied": "লিংক কপি হয়েছে"
   }
 }
