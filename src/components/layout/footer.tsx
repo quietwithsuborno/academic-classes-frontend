@@ -37,7 +37,7 @@ export async function Footer() {
     <footer className="border-t">
       {/* Mobile-এ নিচে ১০৪px ফাঁকা: ভাসমান ৩ button আর WhatsApp যেন © না ঢাকে (B-05) */}
       <div className="mx-auto max-w-[1200px] px-4 pt-7 pb-[104px] lg:px-6 lg:pt-11 lg:pb-7">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 text-[15px] lg:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] lg:gap-9">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 text-[15px] lg:grid-cols-4 lg:gap-9">
           {/* ১. Logo ও পরিচিতি: mobile-এ পাশাপাশি, desktop-এ একটার নিচে আরেকটা */}
           <div className="col-span-2 flex items-start gap-3 lg:col-span-1 lg:flex-col">
             <Logo className="shrink-0" />

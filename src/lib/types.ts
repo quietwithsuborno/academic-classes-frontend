@@ -168,3 +168,23 @@ export interface FaqItem {
   /** ছোট সংখ্যা আগে; প্রথমটা page খোলার সময় খোলা থাকে */
   sortOrder: number;
 }
+
+// ---------- Hero-র লেখা (D-61) ----------
+
+/**
+ * Hero-র বাম পাশের লেখা। পরে Admin বদলাবেন, তাই code-এ না, data-তে।
+ * `null` দিলে সেই অংশ দেখায় না (শুধু শিরোনাম বাধ্যতামূলক)।
+ */
+export interface HeroContent {
+  /** শিরোনামের উপরের ছোট pill, যেমন "এসএসসি ও এইচএসসি" */
+  eyebrow: LocalizedText | null;
+  /** মূল শিরোনাম (page-এর h1) */
+  title: LocalizedText;
+  /**
+   * শিরোনামের যে অংশ pink রঙে দেখাবে। শিরোনামের ভেতরে হুবহু থাকতে হবে;
+   * না মিললে পুরো শিরোনাম সাধারণ রঙে দেখায়, ভাঙে না।
+   */
+  highlight: LocalizedText | null;
+  /** শিরোনামের নিচের এক-দুই লাইনের বর্ণনা */
+  subtitle: LocalizedText | null;
+}

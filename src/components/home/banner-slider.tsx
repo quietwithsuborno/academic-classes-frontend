@@ -60,22 +60,31 @@ export function BannerSlider({ banners, labels }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Carousel
-        opts={{ loop: true }}
-        plugins={[autoplay]}
-        setApi={setApi}
-        aria-label={labels.region}
-        className="overflow-hidden rounded-[10px] lg:rounded-xl"
-      >
-        <CarouselContent>
-          {banners.map((banner, index) => (
-            <CarouselItem key={banner.id}>
-              <BannerImage banner={banner} isFirst={index === 0} />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        {banners.length > 1 && <BannerArrows labels={labels} />}
-      </Carousel>
+      {/* Banner-এর পেছনে একটু হেলানো হালকা pink কার্ড (D-61), tablet থেকে।
+          স্থির: banner বদলালেও নড়ে না, শুধু ফ্রেমের মতো। বিন্দুর পেছনে যায় না,
+          কারণ এটা শুধু Carousel-এর wrapper-এ। */}
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="absolute -inset-3 hidden -rotate-2 rounded-2xl bg-primary/12 md:block dark:bg-primary/15"
+        />
+        <Carousel
+          opts={{ loop: true }}
+          plugins={[autoplay]}
+          setApi={setApi}
+          aria-label={labels.region}
+          className="relative overflow-hidden rounded-[10px] lg:rounded-xl"
+        >
+          <CarouselContent>
+            {banners.map((banner, index) => (
+              <CarouselItem key={banner.id}>
+                <BannerImage banner={banner} isFirst={index === 0} />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          {banners.length > 1 && <BannerArrows labels={labels} />}
+        </Carousel>
+      </div>
 
       {/* বিন্দু: শুধু দেখানোর জন্য (wireframe-এ aria-hidden) */}
       {banners.length > 1 && (
@@ -102,7 +111,8 @@ function BannerImage({ banner, isFirst }: { banner: Banner; isFirst: boolean }) 
         src={banner.imageUrl}
         alt={banner.alt}
         fill
-        sizes="(min-width: 1024px) 740px, 100vw"
+        // Desktop-এ banner সর্বোচ্চ ~৬১০px (hero-র ৬ ভাগ, D-61); tablet ও phone-এ পুরো চওড়া
+        sizes="(min-width: 1024px) 620px, 100vw"
         // প্রথম banner page খোলার সাথে সাথে দেখা যায়, তাই আগে load হয়
         loading={isFirst ? "eager" : "lazy"}
         fetchPriority={isFirst ? "high" : "auto"}

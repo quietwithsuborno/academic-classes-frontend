@@ -1,31 +1,107 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
-import { BookOpenIcon, FileTextIcon } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { BookOpenIcon, FileTextIcon, PlayIcon } from "lucide-react";
 import { routes, siteConfig } from "@/config/site";
+import { defaultLocale, isLocale } from "@/i18n/config";
+import { localize } from "@/lib/localized";
 import { getMockBanners } from "@/lib/mock-data/banners";
+import { getMockHeroContent } from "@/lib/mock-data/hero";
 import { cn } from "@/lib/utils";
 import { BannerSlider } from "./banner-slider";
-import { HeroBackground } from "./hero-background";
 
-// Hero ("পরিচিতি") section — wireframe 01 (desktop) ও 02 (mobile)।
-// Mobile: banner → বই/ই-বুক (পাশাপাশি দুটি বড় box) → "কোর্সগুলো দেখুন"।
-// Desktop: বাম দিকে button-গুলো, ডান দিকে banner।
+// Hero ("পরিচিতি") section — নতুন সাজানো (D-61, developer ও client, 29 Nov)।
+// তিনটা অংশ: লেখা (badge, শিরোনাম, বর্ণনা) · banner · button (কোর্সগুলো দেখুন, বই, ই-বুক)।
+//   Mobile  (<768):   banner → লেখা → "কোর্সগুলো দেখুন" পুরো চওড়া → বই | ই-বুক (উঁচু box)
+//   Tablet  (768+):   লেখা → banner → তিনটা button এক সারিতে সমান মাপে
+//   Desktop (1024+):  বামে লেখা + button (৫ ভাগ), ডানে banner (৬ ভাগ)
+// বাম অংশের wrapper lg-এর নিচে `display: contents`: তখন লেখা আর button সরাসরি বাইরের
+// flex-এর সদস্য, তাই CSS `order` দিয়ে banner তাদের মাঝে বা আগে বসতে পারে।
+// পটভূমি: খাতার মতো হালকা ঘর (`notebookGridStyle`, নিচে), স্থির — কোনো animation নেই।
 export async function HeroSection() {
+  const rawLocale = await getLocale();
+  const locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
   const t = await getTranslations("Hero");
   const banners = getMockBanners();
+  const content = getMockHeroContent();
+
+  const eyebrow = content.eyebrow ? localize(content.eyebrow, locale) : null;
+  const subtitle = content.subtitle ? localize(content.subtitle, locale) : null;
+  const title = splitHighlight(
+    localize(content.title, locale),
+    content.highlight ? localize(content.highlight, locale) : null
+  );
 
   return (
     <section
       aria-label={t("sectionLabel")}
       className="relative overflow-hidden bg-muted"
     >
-      {/* ভেসে ওঠা icon (z-[1]): banner-এর (z-0) উপর দিয়েও যায়, button-এর (z-[2]) নিচ দিয়ে */}
-      <HeroBackground />
-      <div className="relative mx-auto flex max-w-[1200px] flex-col gap-3.5 px-4 pt-5 pb-7 lg:flex-row lg:items-center lg:gap-10 lg:px-6 lg:pt-8 lg:pb-12">
-        {/* Banner: mobile-এ উপরে, desktop-এ ডানে (lg:order-2)।
-            Desktop-এ button-এর অংশ শুধু নিজের মাপের জায়গা নেয় (flex-none),
-            বাকি সব জায়গা banner পায় (flex-1), তাই বাম দিকে ফাঁকা থাকে না। */}
-        <div className="relative z-0 lg:order-2 lg:min-w-0 lg:flex-1">
+      {/* খাতার ঘর: শুধু সাজসজ্জা, কিনারার দিকে মিলিয়ে যায় */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={notebookGridStyle}
+      />
+
+      <div className="relative mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-5 pb-7 md:gap-6 md:px-6 md:pt-8 md:pb-10 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-12 lg:pt-10 lg:pb-14">
+        {/* ---------- বাম অংশ (desktop-এ এক কলাম, নিচে contents) ---------- */}
+        <div className="contents lg:flex lg:flex-col lg:gap-7">
+          {/* লেখা: mobile-এ banner-এর পরে, tablet ও desktop-এ সবার আগে */}
+          <div className="order-2 md:order-1 lg:order-none">
+            {eyebrow && (
+              <p className="mb-3 inline-flex rounded-full bg-secondary px-3 py-1 text-[13px] font-semibold text-secondary-foreground lg:mb-4 lg:text-sm">
+                {eyebrow}
+              </p>
+            )}
+            <h1 className="text-[24px] leading-[1.3] font-bold text-balance md:text-[30px] lg:text-[36px] lg:leading-[1.25]">
+              {title.before}
+              {title.highlight && (
+                <span className="text-primary">{title.highlight}</span>
+              )}
+              {title.after}
+            </h1>
+            {subtitle && (
+              <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground lg:mt-3 lg:text-[17px]">
+                {subtitle}
+              </p>
+            )}
+          </div>
+
+          {/* Button: সব মাপে banner-এর পরে বা পাশে */}
+          <div className="order-3 grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 lg:order-none lg:grid-cols-2">
+            <Link
+              href={routes.courses}
+              className={cn(
+                floatingBase,
+                "col-span-2 flex h-[52px] items-center justify-center gap-2 rounded-md bg-primary px-5 text-[17px] font-semibold text-primary-foreground shadow-[0_8px_20px_rgb(204_0_102/0.28)] md:col-span-1 lg:col-span-2 lg:h-14"
+              )}
+            >
+              <PlayIcon aria-hidden="true" className="size-5 fill-current" />
+              {t("browseCourses")}
+            </Link>
+            <a
+              href={siteConfig.externalLinks.booksAndStationery}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("booksExternalLabel")}
+              className={cn(floatingBase, quickLinkClass)}
+            >
+              <BookOpenIcon aria-hidden="true" className={iconClass} />
+              <span className="lg:whitespace-nowrap">
+                {t("booksAndStationery")}
+                <span aria-hidden="true"> ↗</span>
+              </span>
+            </a>
+            <Link href={routes.ebooks} className={cn(floatingBase, quickLinkClass)}>
+              <FileTextIcon aria-hidden="true" className={iconClass} />
+              <span className="lg:whitespace-nowrap">{t("ebook")}</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* ---------- Banner: mobile-এ সবার আগে, tablet-এ লেখার পরে, desktop-এ ডানে ---------- */}
+        <div className="order-1 min-w-0 md:order-2 lg:order-none">
           <BannerSlider
             banners={banners}
             labels={{
@@ -35,42 +111,42 @@ export async function HeroSection() {
             }}
           />
         </div>
-
-        {/* Button-গুলো: mobile-এ নিচে, desktop-এ বামে */}
-        <div className="relative z-[2] mt-1 flex flex-col gap-3.5 lg:order-1 lg:mt-0 lg:flex-none lg:gap-[26px]">
-          <div className="grid grid-cols-2 gap-2.5 lg:flex lg:flex-wrap lg:gap-3">
-            <a
-              href={siteConfig.externalLinks.booksAndStationery}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t("booksExternalLabel")}
-              className={cn(floatingBase, quickLinkClass)}
-            >
-              <BookOpenIcon aria-hidden="true" className={iconClass} />
-              <span>
-                {t("booksAndStationery")}
-                <span aria-hidden="true"> ↗</span>
-              </span>
-            </a>
-            <Link href={routes.ebooks} className={cn(floatingBase, quickLinkClass)}>
-              <FileTextIcon aria-hidden="true" className={iconClass} />
-              <span>{t("ebook")}</span>
-            </Link>
-          </div>
-
-          <Link
-            href={routes.courses}
-            className={cn(
-              floatingBase,
-              "flex h-[52px] items-center justify-center rounded-md bg-primary px-[26px] text-[17px] font-semibold text-primary-foreground shadow-[0_8px_20px_rgb(204_0_102/0.28)] lg:self-start"
-            )}
-          >
-            {t("browseCourses")}
-          </Link>
-        </div>
       </div>
     </section>
   );
+}
+
+// ---------- খাতার ঘর (D-61) ----------
+// ২৮px-এর হালকা pink রেখার ঘর, graph paper-এর মতো; ছবি file লাগে না, দুটো gradient-এই আঁকা।
+// রং --primary-র ১০%: dark mode-এ --primary নিজেই উজ্জ্বল pink, তাই আলাদা নিয়ম লাগে না।
+// Mask: মাঝখানে স্পষ্ট, কিনারার দিকে মিলিয়ে যায়। পুরোপুরি স্থির, browser একবার আঁকে (D-39)।
+// globals.css-এ না রেখে inline style: সেখানে রাখা নিয়ম developer-এর browser-এ পৌঁছাচ্ছিল না,
+// আর component-এর নিজের style হলে অন্য file-এর ওপর নির্ভর থাকে না (29 Nov)।
+const gridLine = "color-mix(in srgb, var(--primary) 10%, transparent)";
+const gridMask =
+  "radial-gradient(ellipse 75% 85% at 50% 45%, #000 35%, transparent 100%)";
+const notebookGridStyle: CSSProperties = {
+  backgroundImage: `linear-gradient(${gridLine} 1px, transparent 1px), linear-gradient(90deg, ${gridLine} 1px, transparent 1px)`,
+  backgroundSize: "28px 28px",
+  backgroundPosition: "center top",
+  maskImage: gridMask,
+  WebkitMaskImage: gridMask,
+};
+
+/**
+ * শিরোনামকে তিন ভাগে ভাঙে: highlight-এর আগে, highlight, পরে।
+ * Highlight না থাকলে বা শিরোনামে না মিললে পুরো শিরোনাম `before`-এ (কিছু ভাঙে না)।
+ */
+function splitHighlight(title: string, highlight: string | null) {
+  const index = highlight ? title.indexOf(highlight) : -1;
+  if (!highlight || index === -1) {
+    return { before: title, highlight: null, after: "" };
+  }
+  return {
+    before: title.slice(0, index),
+    highlight,
+    after: title.slice(index + highlight.length),
+  };
 }
 
 // B-12: "ভেসে থাকা" button — নরম ছায়া; hover/চাপ দিলে একটু ওঠে আর চারপাশে
@@ -78,8 +154,11 @@ export async function HeroSection() {
 const floatingBase =
   "hero-glow hover:-translate-y-0.5 active:-translate-y-0.5 focus-visible:outline-none motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0";
 
-// বই ও স্টেশনারি / ই-বুক: mobile-এ উঁচু box (icon উপরে), desktop-এ ৫২px উঁচু button (icon পাশে)
+// বই ও স্টেশনারি / ই-বুক: phone-এ উঁচু box (icon উপরে, wireframe 02);
+// tablet থেকে ৫২px উঁচু button (icon পাশে), "কোর্সগুলো দেখুন"-এর সমান মাপের সারিতে।
+// ১০২৪px-এ desktop-এর প্রতিটা button ~২০৫px; English "Books & Stationery ↗" যেন দুই লাইনে
+// না ভাঙে, তাই lg-তে ফাঁক একটু কম আর লেখা এক লাইনে (headless Chromium-এ মাপা)।
 const quickLinkClass =
-  "flex min-h-[100px] flex-col items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-primary bg-card p-3 text-center text-base font-semibold text-card-foreground shadow-[0_8px_20px_rgb(0_0_0/0.12)] lg:h-[52px] lg:min-h-0 lg:flex-row lg:gap-2.5 lg:rounded-md lg:px-[26px] lg:py-0 lg:text-[17px]";
+  "flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-primary bg-card p-3 text-center text-base leading-tight font-semibold text-card-foreground shadow-[0_8px_20px_rgb(0_0_0/0.10)] md:h-[52px] md:min-h-0 md:flex-row md:rounded-md md:px-3 md:py-0 md:text-[15px] lg:gap-1.5 lg:px-2.5 xl:text-base";
 
-const iconClass = "size-[30px] text-primary lg:size-[22px]";
+const iconClass = "size-7 shrink-0 text-primary md:size-5";

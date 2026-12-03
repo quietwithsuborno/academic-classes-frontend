@@ -33,7 +33,7 @@ export async function MentorsSection() {
           </Link>
         </div>
 
-        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-[repeat(auto-fit,minmax(230px,1fr))] lg:gap-5">
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
           {mentors.map((mentor) => (
             <li key={mentor.id}>
               <MentorCard
