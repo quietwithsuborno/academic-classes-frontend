@@ -106,5 +106,88 @@
     "loadMore": "আরো কোর্স দেখাও",
     "share": "এই বাছাইয়ের লিংক শেয়ার করুন",
     "copied": "লিংক কপি হয়েছে"
+  },
+  "CourseDetail": {
+    "readMore": "আরো দেখুন",
+    "readLess": "কম দেখুন",
+    "purchaseRegion": "কোর্স কেনা",
+    "delivery": {
+      "recorded": "রেকর্ডেড",
+      "live": "লাইভ"
+    },
+    "ratingLabel": "রেটিং {rating}, {count, plural, other {#টি রিভিউ}}; রিভিউ দেখুন",
+    "featuresTitle": "কোর্সে যা থাকছে",
+    "buyNow": "এখনই কিনুন",
+    "addToCart": "কার্টে যোগ করুন",
+    "howToBuy": "কীভাবে কিনবেন? ভিডিও দেখো",
+    "freeEnroll": "ফ্রি এনরোল করো",
+    "tabsLabel": "কোর্সের তথ্য",
+    "tabs": {
+      "details": "বিস্তারিত",
+      "syllabus": "সিলেবাস",
+      "mentors": "মেন্টর",
+      "routine": "রুটিন",
+      "reviews": "রিভিউ"
+    },
+    "aboutTitle": "কোর্স সম্পর্কে",
+    "syllabusTitle": "সিলেবাস",
+    "mentorsTitle": "ক্লাস নিচ্ছেন যারা",
+    "routineTitle": "ক্লাস রুটিন",
+    "reviewsTitle": "রিভিউ",
+    "syllabus": {
+      "chapterCount": "{count, plural, other {#টি অধ্যায়}}",
+      "lectureCount": "{count, plural, other {#টি লেকচার}}",
+      "partCount": "{count, plural, other {#টি পার্ট}}",
+      "hasPracticeExam": "প্র্যাকটিস এক্সাম আছে",
+      "hours": "{count, plural, other {# ঘণ্টা}}",
+      "minutes": "{count, plural, other {# মিনিট}}",
+      "chapterTitle": "অধ্যায় {number} · {title}",
+      "lectureTitle": "লেকচার {number} · {title}",
+      "states": {
+        "free": "ফ্রি ভিডিও",
+        "locked": "তালা দেওয়া",
+        "watched": "দেখা শেষ",
+        "open": "ভিডিও"
+      },
+      "freeWatch": "ফ্রি দেখো",
+      "watch": "দেখো",
+      "topicsTitle": "এই লেকচারে যা পড়ানো হয়েছে",
+      "lockedNote": "তালা চিহ্নের লেকচার ও এক্সাম কোর্সটি কেনার পর খুলবে",
+      "empty": "সিলেবাস শীঘ্রই যোগ হবে।"
+    },
+    "showLess": "কম দেখুন",
+    "mentors": {
+      "count": "{count, plural, other {# জন মেন্টর}}",
+      "showAll": "সব মেন্টর দেখুন (+{count, number})"
+    },
+    "reviews": {
+      "count": "{count, plural, other {#টি রিভিউ}}",
+      "breakdownLabel": "{stars, number} তারা: {count, plural, other {#টি রিভিউ}}",
+      "starsLabel": "৫-এর মধ্যে {rating, number} তারা",
+      "summaryLabel": "রিভিউর সারাংশ",
+      "onlyEnrolled": "শুধু এই কোর্সে ভর্তি শিক্ষার্থীরা রিভিউ দিতে পারে",
+      "readMore": "আরো পড়ুন",
+      "showAll": "সব রিভিউ দেখুন (+{count, number})",
+      "empty": "এখনো কোনো রিভিউ নেই।"
+    },
+    "routine": {
+      "today": "আজ",
+      "tomorrow": "আগামীকাল",
+      "yesterday": "গতকাল",
+      "updated": "আপডেট: {date}",
+      "notice": "রুটিন আপডেট হয়েছে {date}",
+      "pdf": "PDF",
+      "pdfLabel": "পুরো রুটিন PDF ডাউনলোড করুন",
+      "kind": {
+        "live-class": "লাইভ ক্লাস",
+        "live-exam": "লাইভ এক্সাম",
+        "lecture-release": "লেকচার প্রকাশ"
+      },
+      "next": "পরের ক্লাস",
+      "showPast": "আগের ক্লাসগুলো দেখুন",
+      "hidePast": "আগের ক্লাসগুলো লুকান",
+      "noUpcoming": "সামনে এখন কোনো ক্লাস নেই।",
+      "nextLecture": "পরের লেকচার"
+    }
   }
 }

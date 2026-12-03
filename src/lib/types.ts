@@ -188,3 +188,110 @@ export interface HeroContent {
   /** শিরোনামের নিচের এক-দুই লাইনের বর্ণনা */
   subtitle: LocalizedText | null;
 }
+
+// ---------- কোর্সের বিস্তারিত (P-03) ----------
+
+/** রেকর্ডেড (যেকোনো সময় দেখা) নাকি লাইভ/তারিখ ধরে খোলা (রুটিন tab শুধু লাইভে, C-B09) */
+export type CourseDeliveryType = "recorded" | "live";
+
+/**
+ * Course details page-এর বাড়তি তথ্য। তালিকার card-এর তথ্য `Course`-এ, এখানে শুধু বাকিটা;
+ * backend-এ সম্ভবত `GET /courses/:slug` একসাথে দুটোই দেবে।
+ * সিলেবাস, মেন্টর, রুটিন, রিভিউ, FAQ, ভিডিও পরের ধাপে (P3-3 থেকে) এখানে যোগ হবে।
+ */
+export interface CourseDetail {
+  courseSlug: string;
+  /** Admin-এর লেখা বিস্তারিত বর্ণনা; ৩ লাইনের পর কেটে "আরো দেখুন" (C-B19) */
+  description: LocalizedText;
+  /** কেনার card-এর ১৬:৯ ব্যানার; পরে overview ভিডিওর thumbnail (C-B12) */
+  bannerUrl: string;
+  deliveryType: CourseDeliveryType;
+  /** "কোর্সে যা থাকছে": প্রতিটা course-এর নিজের তালিকা, Admin বদলাবেন; ফাঁকা হলে অংশটাই লুকায় (C-B11) */
+  features: LocalizedText[];
+  /** মোট রিভিউ; ০ হলে কেনার card-এ রেটিং দেখায় না (3.3 #2) */
+  reviewCount: number;
+  /** সিলেবাস: অধ্যায় → লেকচার (C-B14); ফাঁকা হলে "শীঘ্রই যোগ হবে" */
+  chapters: CourseChapter[];
+  /** যারা ক্লাস নেন (Mentor-এর slug, Admin-এর ক্রমে); ফাঁকা হলে মেন্টর tab নেই (C-B09, C-B15) */
+  mentorSlugs: string[];
+  /** ৫ থেকে ১ তারার প্রতিটায় কয়টা রিভিউ (C-B18-এর bar); যোগফল = reviewCount */
+  ratingBreakdown: Record<1 | 2 | 3 | 4 | 5, number>;
+  /** দেখানোর রিভিউ (নতুন আগে); আসল API-তে পাতা ধরে আসবে */
+  reviews: CourseReview[];
+  /** এই course-এ কেনার card-এর কোন অংশ দেখাবে — Admin course ধরে বদলাতে পারেন; না দিলে সাধারণ setting (D-91) */
+  display?: Partial<CourseDetailDisplay>;
+}
+
+/** কেনার card-এর কোন অংশ দেখাবে (Admin-এর নিয়ন্ত্রণ, D-91) */
+export interface CourseDetailDisplay {
+  showGradeTag: boolean;
+  showPriceBadge: boolean;
+  showDeliveryType: boolean;
+  showRating: boolean;
+  showEnrolledCount: boolean;
+  showFeatures: boolean;
+}
+
+/**
+ * ক্লাস রুটিন (C-B16): লাইভ course-এ ক্লাস/পরীক্ষার সময়, রেকর্ডেড course-এ কোন লেকচার কবে প্রকাশ হবে
+ * (D-95)। `CourseDetail`-এর বাইরে আলাদা আসে (D-96): এটা সময়-নির্ভর, আলাদা API (`/courses/:slug/routine`)।
+ * Admin না দিলে null → রুটিন tab নেই।
+ */
+export interface CourseRoutine {
+  /** Admin শেষ কবে বদলেছেন (ISO); ৭ দিনের মধ্যে হলে উপরে নোটিশ */
+  updatedAt: string;
+  /** পুরো রুটিনের PDF; না থাকলে PDF button নেই */
+  pdfUrl: string | null;
+  items: RoutineItem[];
+}
+
+export interface RoutineItem {
+  id: string;
+  /** শুরুর সময় (ISO, বাংলাদেশের সময়সহ) */
+  startsAt: string;
+  /** "[বিষয়] · [টপিক]", "[অধ্যায়] পরীক্ষা" বা প্রকাশ হওয়া লেকচারের নাম */
+  title: LocalizedText;
+  /** লাইভ ক্লাস, লাইভ পরীক্ষা, বা রেকর্ডেড লেকচার প্রকাশ (D-95) */
+  kind: "live-class" | "live-exam" | "lecture-release";
+}
+
+export interface CourseReview {
+  id: string;
+  studentName: string;
+  avatarUrl: string | null;
+  /** শিক্ষার্থীর শ্রেণি (যেমন "ssc"); না জানা থাকলে null */
+  gradeSlug: string | null;
+  /** কবে লেখা (ISO); "৩ দিন আগে" দেখানোর জন্য */
+  createdAt: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  /** শিক্ষার্থীর নিজের ভাষায়, অনুবাদ হয় না (D-40) */
+  text: string;
+}
+
+export interface CourseChapter {
+  id: string;
+  title: LocalizedText;
+  lectures: CourseLecture[];
+}
+
+export interface CourseLecture {
+  id: string;
+  title: LocalizedText;
+  /** মোট সময় (মিনিট); না জানা থাকলে null */
+  durationMinutes: number | null;
+  /** একটা লেকচার কয়েকটা ভিডিওতে ভাগ হলে (১ হলে দেখায় না) */
+  partCount: number;
+  hasPracticeExam: boolean;
+  /** Admin-এর বাছা ফ্রি লেকচার: কেনা ছাড়াই দেখা যায় (C-B05) */
+  isFree: boolean;
+  /** "এই লেকচারে যা পড়ানো হয়েছে" (ঐচ্ছিক; ফাঁকা হলে লেকচার খোলা যায় না) */
+  topics: LocalizedText[];
+}
+
+/** লগইন করা শিক্ষার্থীর সাথে এই course-এর সম্পর্ক (P-03-এর অবস্থাভেদ, Spec 3.4) */
+export interface CourseAccess {
+  enrolled: boolean;
+  inCart: boolean;
+  /** Enrolled হলে দেখা শেষ লেকচারগুলো (সিলেবাসে ✓) */
+  watchedLectureIds: string[];
+}

@@ -106,5 +106,88 @@
     "loadMore": "Show more courses",
     "share": "Share a link to this selection",
     "copied": "Link copied"
+  },
+  "CourseDetail": {
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "purchaseRegion": "Buy the course",
+    "delivery": {
+      "recorded": "Recorded",
+      "live": "Live"
+    },
+    "ratingLabel": "Rated {rating}, {count, plural, one {# review} other {# reviews}}; see reviews",
+    "featuresTitle": "What's included",
+    "buyNow": "Buy now",
+    "addToCart": "Add to cart",
+    "howToBuy": "How to buy? Watch the video",
+    "freeEnroll": "Enroll for free",
+    "tabsLabel": "Course information",
+    "tabs": {
+      "details": "Details",
+      "syllabus": "Syllabus",
+      "mentors": "Mentors",
+      "routine": "Routine",
+      "reviews": "Reviews"
+    },
+    "aboutTitle": "About this course",
+    "syllabusTitle": "Syllabus",
+    "mentorsTitle": "Who teaches",
+    "routineTitle": "Class routine",
+    "reviewsTitle": "Reviews",
+    "syllabus": {
+      "chapterCount": "{count, plural, one {# chapter} other {# chapters}}",
+      "lectureCount": "{count, plural, one {# lecture} other {# lectures}}",
+      "partCount": "{count, plural, one {# part} other {# parts}}",
+      "hasPracticeExam": "Includes a practice exam",
+      "hours": "{count, plural, one {# hr} other {# hrs}}",
+      "minutes": "{count, plural, one {# min} other {# min}}",
+      "chapterTitle": "Chapter {number} · {title}",
+      "lectureTitle": "Lecture {number} · {title}",
+      "states": {
+        "free": "Free video",
+        "locked": "Locked",
+        "watched": "Watched",
+        "open": "Video"
+      },
+      "freeWatch": "Watch free",
+      "watch": "Watch",
+      "topicsTitle": "Covered in this lecture",
+      "lockedNote": "Lectures and exams with a lock open after you buy the course",
+      "empty": "The syllabus will be added soon."
+    },
+    "showLess": "Show less",
+    "mentors": {
+      "count": "{count, plural, one {# mentor} other {# mentors}}",
+      "showAll": "See all mentors (+{count, number})"
+    },
+    "reviews": {
+      "count": "{count, plural, one {# review} other {# reviews}}",
+      "breakdownLabel": "{stars, plural, one {# star} other {# stars}}: {count, plural, one {# review} other {# reviews}}",
+      "starsLabel": "{rating, number} out of 5 stars",
+      "summaryLabel": "Review summary",
+      "onlyEnrolled": "Only students enrolled in this course can leave a review",
+      "readMore": "Read more",
+      "showAll": "See all reviews (+{count, number})",
+      "empty": "No reviews yet."
+    },
+    "routine": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "yesterday": "Yesterday",
+      "updated": "Updated: {date}",
+      "notice": "Routine updated on {date}",
+      "pdf": "PDF",
+      "pdfLabel": "Download the full routine as PDF",
+      "kind": {
+        "live-class": "Live class",
+        "live-exam": "Live exam",
+        "lecture-release": "Lecture release"
+      },
+      "next": "Next class",
+      "showPast": "See past classes",
+      "hidePast": "Hide past classes",
+      "noUpcoming": "No upcoming classes right now.",
+      "nextLecture": "Next lecture"
+    }
   }
 }

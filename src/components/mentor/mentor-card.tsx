@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 /** Card দেখানোর জন্য সব লেখা server-এ আগেই চালু ভাষায় বাছা (D-30) */
 export type MentorCardData = {
@@ -14,7 +15,9 @@ export type MentorCardData = {
 
 // একজন মেন্টরের card (wireframe 01, 02)। পুরো card একটাই link → P-12 (Spec 2.3 #8)।
 // কোনো click state নেই, তাই server component।
-export function MentorCard({ mentor }: { mentor: MentorCardData }) {
+// Home আর course details (P-03-এর মেন্টর tab) দুই জায়গায়, তাই `mentor/` folder-এ (D-90)।
+// `compact`: P-03-এর সরু কলামে desktop-এও ছোট লেখা আর padding (wireframe 02: ৪টি ছোট card)।
+export function MentorCard({ mentor, compact = false }: { mentor: MentorCardData; compact?: boolean }) {
   return (
     <Link
       href={mentor.href}
@@ -27,20 +30,23 @@ export function MentorCard({ mentor }: { mentor: MentorCardData }) {
           src={mentor.photoUrl}
           alt=""
           fill
-          sizes="(min-width: 1024px) 280px, 50vw"
+          sizes={compact ? "(min-width: 1024px) 190px, 50vw" : "(min-width: 1024px) 280px, 50vw"}
           className="object-cover transition-transform duration-300 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
         />
       </div>
-      <div className="flex flex-col gap-0.5 p-2.5 lg:gap-1 lg:p-4">
-        <h3 className="flex items-start gap-0.5 text-[15px] leading-snug font-semibold lg:text-lg">
+      <div className={cn("flex flex-col gap-0.5 p-2.5", !compact && "lg:gap-1 lg:p-4")}>
+        <h3 className={cn("flex items-start gap-0.5 text-[15px] leading-snug font-semibold", !compact && "lg:text-lg")}>
           <span className="min-w-0">{mentor.name}</span>
           <ChevronRightIcon
             aria-hidden="true"
-            className="mt-[0.2em] size-4 shrink-0 text-primary transition-transform duration-200 ease-out group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-focus-visible:translate-x-0 lg:size-5"
+            className={cn(
+              "mt-[0.2em] size-4 shrink-0 text-primary transition-transform duration-200 ease-out group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-focus-visible:translate-x-0",
+              !compact && "lg:size-5"
+            )}
           />
         </h3>
-        <p className="text-[13px] text-muted-foreground lg:text-[15px]">{mentor.subject}</p>
-        <p className="text-[13px] text-muted-foreground lg:text-sm">{mentor.university}</p>
+        <p className={cn("text-[13px] text-muted-foreground", !compact && "lg:text-[15px]")}>{mentor.subject}</p>
+        <p className={cn("text-[13px] text-muted-foreground", !compact && "lg:text-sm")}>{mentor.university}</p>
       </div>
     </Link>
   );

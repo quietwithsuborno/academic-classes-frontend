@@ -5,7 +5,7 @@ import { HOME_MENTOR_LIMIT, routes } from "@/config/site";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { localize } from "@/lib/localized";
 import { getMockMentors } from "@/lib/mock-data/mentors";
-import { MentorCard } from "./mentor-card";
+import { MentorCard } from "@/components/mentor/mentor-card";
 
 // "আমাদের মেন্টর" (Spec 2.3 #8; wireframe 01, 02)।
 // পুরোটা server component: click-এ কোনো state বদলায় না, card-গুলো শুধু link।
