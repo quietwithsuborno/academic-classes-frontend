@@ -255,5 +255,21 @@
       "nameShort": "Name must be at least 2 characters",
       "addressShort": "Address must be at least 3 characters"
     }
+  },
+  "DeviceLimit": {
+    "title": "You're logged in on {count, number} devices",
+    "description": "To log in on this device, log out of one of them",
+    "changesLeft": "You can change devices only {limit, number} times in total; you have {left, number} left",
+    "noChangesLeft": "You can change devices only {limit, number} times in total; you have none left; contact us on WhatsApp",
+    "deviceList": "Logged-in devices",
+    "phone": "{os} phone",
+    "laptop": "{os} laptop",
+    "deviceName": "{device} · {browser}",
+    "dayTime": "{day}, {time}",
+    "lastUsed": "Last used: {time}",
+    "logout": "Log out",
+    "logoutDevice": "Log out of {device} and log in on this device",
+    "whatsapp": "Contact us on WhatsApp",
+    "close": "Close, don't log in"
   }
 }

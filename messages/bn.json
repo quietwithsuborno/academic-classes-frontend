@@ -255,5 +255,21 @@
       "nameShort": "নাম কমপক্ষে ২ অক্ষরের দাও",
       "addressShort": "ঠিকানা কমপক্ষে ৩ অক্ষরের দাও"
     }
+  },
+  "DeviceLimit": {
+    "title": "তুমি {count, number}টা ডিভাইসে লগইন করা আছো",
+    "description": "এই ডিভাইসে লগইন করতে আগের যেকোনো একটা থেকে লগআউট করো",
+    "changesLeft": "পুরো সময়ে মাত্র {limit, number} বার ডিভাইস বদলানো যায়; তোমার বাকি আছে {left, number} বার",
+    "noChangesLeft": "পুরো সময়ে মাত্র {limit, number} বার ডিভাইস বদলানো যায়; তোমার বাকি নেই; WhatsApp-এ যোগাযোগ করো",
+    "deviceList": "লগইন করা ডিভাইস",
+    "phone": "{os} ফোন",
+    "laptop": "{os} ল্যাপটপ",
+    "deviceName": "{device} · {browser}",
+    "dayTime": "{day}, {time}",
+    "lastUsed": "শেষ ব্যবহার: {time}",
+    "logout": "লগআউট করো",
+    "logoutDevice": "{device} থেকে লগআউট করো, এই ডিভাইসে লগইন হবে",
+    "whatsapp": "WhatsApp-এ যোগাযোগ করো",
+    "close": "বন্ধ করো, লগইন হবে না"
   }
 }

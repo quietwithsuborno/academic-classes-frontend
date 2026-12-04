@@ -1,16 +1,25 @@
 "use server";
 
 import { cookies } from "next/headers";
-import type { LoggedInStatus } from "@/lib/types";
+import { getLocale } from "next-intl/server";
+import { defaultLocale, isLocale } from "@/i18n/config";
+import type { LoginResult } from "@/lib/types";
 import {
   MOCK_AUTH_COOKIE,
   MOCK_CART_COOKIE,
+  MOCK_DEVICE_LIMIT,
   MOCK_ENROLLED_COOKIE,
   MOCK_LOGIN_AS,
   getMockAccount,
   mockAccountSeed,
 } from "./auth";
 import { getMockCourses } from "./courses";
+import {
+  MOCK_DEVICE_CHANGES_COOKIE,
+  buildDeviceLimitPrompt,
+  getMockDeviceChangesLeft,
+  isMockDeviceId,
+} from "./devices";
 import { MOCK_PROFILE_COOKIE, mockProfileSeed } from "./profile";
 
 // Mock login/logout আর account-এর কাজ (D-114, D-123): login popup, avatar menu, কেনার card থেকে ডাকা হয়।
@@ -18,11 +27,8 @@ import { MOCK_PROFILE_COOKIE, mockProfileSeed } from "./profile";
 
 const cookieOptions = { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true } as const;
 
-/**
- * Login করে ফেরত দেয়: কোন ধরনের account (student হলে client Dashboard-এ পাঠায়, D-B17), আর A-04 তথ্যের
- * popup আসবে কি না (তাহলে login-এর আগে চাওয়া কাজ popup-এর পরে চলে, D-124)
- */
-export async function mockLogin(): Promise<{ status: LoggedInStatus; profilePending: boolean }> {
+/** Mock account-এর cookie বসিয়ে login (Google-এর পরের ধাপ) */
+async function completeMockLogin(): Promise<LoginResult> {
   const store = await cookies();
   const seed = mockAccountSeed[MOCK_LOGIN_AS];
   store.set(MOCK_AUTH_COOKIE, MOCK_LOGIN_AS, cookieOptions);
@@ -34,6 +40,48 @@ export async function mockLogin(): Promise<{ status: LoggedInStatus; profilePend
     status: seed.enrolled.length > 0 ? "student" : "user",
     profilePending: mockProfileSeed[MOCK_LOGIN_AS].popupPending,
   };
+}
+
+/** তৃতীয় device-এ login আটকাবে কি না: শুধু student (A-B20), আর `MOCK_DEVICE_LIMIT` চালু থাকলে */
+function isDeviceLimited(): boolean {
+  return MOCK_DEVICE_LIMIT && mockAccountSeed[MOCK_LOGIN_AS].enrolled.length > 0;
+}
+
+async function currentLocale() {
+  const locale = await getLocale();
+  return isLocale(locale) ? locale : defaultLocale;
+}
+
+/**
+ * Google-এর পরে login। ফেরত দেয়:
+ * - login হলে: কোন ধরনের account (student হলে client Dashboard-এ পাঠায়, D-B17), আর A-04 তথ্যের popup আসবে
+ *   কি না (তাহলে login-এর আগে চাওয়া কাজ popup-এর পরে চলে, D-124);
+ * - student আগেই ২টা device-এ থাকলে: login হয় না, A-05 popup-এর data (A-B17)।
+ */
+export async function mockLogin(): Promise<LoginResult> {
+  if (isDeviceLimited()) {
+    return { status: "device-limit", prompt: await buildDeviceLimitPrompt(await currentLocale()) };
+  }
+  return completeMockLogin();
+}
+
+/**
+ * A-05-এর "লগআউট করো" (A-B19): সেই device-এর session বন্ধ, এই device-এ login, বাকি এক কমে — আলাদা
+ * নিশ্চিতকরণ নেই। বাকি ০ বা অচেনা device হলে login হয় না, popup-এর নতুন data ফেরত (A-B24; client-এর
+ * ধূসর button-এ ভরসা না করে server-এও যাচাই)।
+ */
+export async function mockReplaceDevice(deviceId: string): Promise<LoginResult> {
+  if (!isDeviceLimited()) return completeMockLogin();
+  const changesLeft = await getMockDeviceChangesLeft();
+  if (changesLeft <= 0 || !isMockDeviceId(deviceId)) {
+    return { status: "device-limit", prompt: await buildDeviceLimitPrompt(await currentLocale()) };
+  }
+  // Logout-এ মোছে না (A-B23), তাই মেয়াদ লম্বা
+  (await cookies()).set(MOCK_DEVICE_CHANGES_COOKIE, String(changesLeft - 1), {
+    ...cookieOptions,
+    maxAge: 60 * 60 * 24 * 365,
+  });
+  return completeMockLogin();
 }
 
 export async function mockLogout(): Promise<void> {

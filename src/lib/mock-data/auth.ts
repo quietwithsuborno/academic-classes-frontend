@@ -9,6 +9,7 @@
 // Google button চাপলে কোন mock account-এ login, তা নিচের MOCK_LOGIN_AS-এ:
 //   "user"    = নতুন account, কোনো কোর্স নেই (ফ্রি এনরোল বা কিনলে student হয়ে যায়)
 //   "student" = আগে থেকে কোর্স আছে (নমুনা enrolled/cart নিচে) → login-এর পর Dashboard
+// MOCK_DEVICE_LIMIT = true হলে student-এর Google login "তৃতীয় device" ধরা হয় → A-05 popup (`devices.ts`)।
 // UI থেকে বদলানোর পদ্ধতি পরে (A-4)।
 
 import { cookies } from "next/headers";
@@ -20,6 +21,9 @@ export const MOCK_ENROLLED_COOKIE = "mock_enrolled";
 
 /** Google button চাপলে এই mock account-এ login ("user" বা "student") */
 export const MOCK_LOGIN_AS: LoggedInStatus = "user";
+
+/** Student-এর login-এ device-এর সীমার popup (A-05) আসবে কি না; user-এ কখনো আসে না (A-B20) */
+export const MOCK_DEVICE_LIMIT = true;
 
 /** কোন mock account; নাম আর শুরুর data */
 export type MockAccount = LoggedInStatus;

@@ -25,6 +25,49 @@ export type AuthState =
   | { status: "visitor" }
   | { status: LoggedInStatus; user: AuthUser };
 
+// ---------- Device limit (A-05) ----------
+
+export type DeviceKind = "phone" | "laptop";
+
+/** Account-এর সাথে নিবন্ধিত device (spec A-B21: প্রতি device-এ একটা session); backend-এর data */
+export interface RegisteredDevice {
+  id: string;
+  kind: DeviceKind;
+  /** "Android", "Windows" — browser-এর তথ্য থেকে */
+  os: string;
+  browser: string;
+  /** ISO সময় */
+  lastUsedAt: string;
+}
+
+/** A-05 popup-এর একটা সারি: লেখা server-এ চালু ভাষায় তৈরি (D-32) */
+export interface DeviceLimitItem {
+  id: string;
+  kind: DeviceKind;
+  /** "Android ফোন · Chrome" */
+  name: string;
+  /** "শেষ ব্যবহার: আজ, সকাল ১০:২০" */
+  lastUsed: string;
+  /** "লগআউট করো" button-এর পড়ার নাম (কোন device, তা-সহ) */
+  logoutLabel: string;
+}
+
+/** তৃতীয় device-এ login আটকালে popup-এর data (A-B17, A-B22) */
+export interface DeviceLimitPrompt {
+  devices: DeviceLimitItem[];
+  /** পুরো সময়ে মোট কতবার device বদলানো যায় (২) */
+  changeLimit: number;
+  /** আর কতবার বাকি; ০ হলে "লগআউট করো" ধূসর (A-B24) */
+  changesLeft: number;
+  /** বাকির লাইন: "…তোমার বাকি আছে ২ বার" / "…তোমার বাকি নেই; WhatsApp-এ যোগাযোগ করো" */
+  changesText: string;
+}
+
+/** Google login-এর ফল: login হয়েছে, নাকি device-এর সীমায় আটকে A-05 popup */
+export type LoginResult =
+  | { status: LoggedInStatus; profilePending: boolean }
+  | { status: "device-limit"; prompt: DeviceLimitPrompt };
+
 // ---------- Navigation ----------
 
 /**

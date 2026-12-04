@@ -14,10 +14,12 @@ import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { LoaderCircleIcon, XIcon } from "lucide-react";
 import { routes } from "@/config/site";
-import { mockLogin } from "@/lib/mock-data/auth-actions";
+import { mockLogin, mockReplaceDevice } from "@/lib/mock-data/auth-actions";
 import { LogoImage } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
+import type { DeviceLimitPrompt, LoginResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { DeviceLimitView, type DeviceLimitLabels } from "./device-limit-view";
 import { requestAuthFocus, useAuthFocusTarget } from "./auth-focus";
 import { GoogleIcon } from "./google-icon";
 import { deferUntilProfileDone } from "./profile-gate";
@@ -28,6 +30,8 @@ export type LoginDialogLabels = {
   google: string;
   terms: ReactNode;
   close: string;
+  /** A-05 তৃতীয় device-এ login (একই popup-এর ভেতরে) */
+  deviceLimit: DeviceLimitLabels & { close: string };
 };
 
 /**
@@ -58,6 +62,10 @@ export function LoginDialogProvider({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  // Google-এর পরে student আগেই ২টা device-এ থাকলে: login-এর জায়গায় A-05 (A-B17)
+  const [deviceLimit, setDeviceLimit] = useState<DeviceLimitPrompt | null>(null);
+  // A-05-এর যে "লগআউট করো" চলছে (spinner)
+  const [pendingDeviceId, setPendingDeviceId] = useState<string | null>(null);
   const router = useRouter();
   const [isLoggingIn, startLogin] = useTransition();
 
@@ -75,28 +83,50 @@ export function LoginDialogProvider({
     optionsRef.current = options ?? null;
     pendingActionRef.current = null;
     profilePendingRef.current = false;
+    setDeviceLimit(null);
+    setPendingDeviceId(null);
     setOpen(true);
   };
 
   // Google button (mock, D-114): cookie বসে → popup বন্ধ। সাধারণ login-এ student → Dashboard, user →
   // একই page নতুন অবস্থায় (spec D-B17); কোনো কাজের জন্য খোলা হলে একই page + সেই কাজ (D-118)।
   // Backend এলে এখানে Google-এর OAuth শুরু হবে।
+  // Login-এর ফল নিয়ে পরের কাজ (Google button আর A-05-এর "লগআউট করো" দুটোরই)
+  const finishLogin = (result: LoginResult) => {
+    // Student আগেই ২টা device-এ: login হয়নি, popup খোলা থেকে A-05 দেখায় (A-B17)। Server বাকি ০ বলে
+    // আটকালেও এখানে আসে — নতুন data-য় ধূসর রূপ।
+    if (result.status === "device-limit") {
+      setDeviceLimit(result.prompt);
+      return;
+    }
+    const { status, profilePending } = result;
+    const options = optionsRef.current;
+    if (options) {
+      // popup বন্ধের পর (onCloseAutoFocus) চলবে, যাতে focus আগে খোলার button-এ ফেরে
+      pendingActionRef.current = options.afterLogin ?? null;
+      profilePendingRef.current = profilePending;
+      router.refresh();
+    } else {
+      returnFocusRef.current = null; // "লগইন" button আর থাকবে না…
+      requestAuthFocus("account"); // …তাই focus নতুন profile ছবিতে (A1-5)
+      if (status === "student") router.push(routes.dashboard);
+      else router.refresh();
+    }
+    setOpen(false);
+  };
+
   const continueWithGoogle = () => {
+    startLogin(async () => finishLogin(await mockLogin()));
+  };
+
+  // A-05 "লগআউট করো" (A-B19): সেই device বাদ, এই device-এ login — আলাদা নিশ্চিতকরণ নেই। তারপর Google-এর
+  // সফল login-এর মতোই (সাধারণ login-এ Dashboard; কোনো কাজের জন্য খোলা হলে একই page + সেই কাজ, D-118)।
+  const logoutDevice = (deviceId: string) => {
+    setPendingDeviceId(deviceId);
     startLogin(async () => {
-      const { status, profilePending } = await mockLogin();
-      const options = optionsRef.current;
-      if (options) {
-        // popup বন্ধের পর (onCloseAutoFocus) চলবে, যাতে focus আগে খোলার button-এ ফেরে
-        pendingActionRef.current = options.afterLogin ?? null;
-        profilePendingRef.current = profilePending;
-        router.refresh();
-      } else {
-        returnFocusRef.current = null; // "লগইন" button আর থাকবে না…
-        requestAuthFocus("account"); // …তাই focus নতুন profile ছবিতে (A1-5)
-        if (status === "student") router.push(routes.dashboard);
-        else router.refresh();
-      }
-      setOpen(false);
+      const result = await mockReplaceDevice(deviceId);
+      setPendingDeviceId(null);
+      finishLogin(result);
     });
   };
 
@@ -141,45 +171,60 @@ export function LoginDialogProvider({
             className={cn(
               // Mobile: দুই পাশে ১২px রেখে প্রায় পুরো চওড়া, padding ২২px; sm থেকে ৪৪০px, padding ৩২px।
               // নিচু screen-এ (বা keyboard খুললে) popup-এর ভেতরে scroll (A-B09)।
-              "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-2xl bg-card p-[22px] text-card-foreground shadow-[0_20px_50px_rgb(0_0_0/0.35)] outline-none sm:p-8 dark:border",
+              "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-2xl bg-card text-card-foreground shadow-[0_20px_50px_rgb(0_0_0/0.35)] outline-none dark:border",
+              // A-05 (wireframe 03/04): ৫০০px, padding phone-এ ২০px, sm থেকে ৩০px
+              deviceLimit ? "max-w-[500px] p-5 sm:p-[30px]" : "max-w-[440px] p-[22px] sm:p-8",
               "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none!"
             )}
           >
             <Dialog.Close
-              aria-label={labels.close}
+              aria-label={deviceLimit ? labels.deviceLimit.close : labels.close}
               className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full bg-muted text-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <XIcon aria-hidden="true" className="size-[18px]" strokeWidth={2.2} />
             </Dialog.Close>
 
-            <div className="flex flex-col items-center gap-2 text-center">
-              <LogoImage className="h-10" />
-              <Dialog.Title className="mt-1.5 text-2xl font-bold">{labels.title}</Dialog.Title>
-            </div>
+            {deviceLimit ? (
+              <DeviceLimitView
+                // বাকির সংখ্যা বদলালে (server আটকালে) নতুন করে বসে, focus আবার শিরোনামে
+                key={deviceLimit.changesLeft}
+                labels={labels.deviceLimit}
+                prompt={deviceLimit}
+                pendingDeviceId={pendingDeviceId}
+                onLogoutDevice={logoutDevice}
+              />
+            ) : (
+              <>
+                <div className="flex flex-col items-center gap-2 text-center">
+                  <LogoImage className="h-10" />
+                  <Dialog.Title className="mt-1.5 text-2xl font-bold">{labels.title}</Dialog.Title>
+                </div>
 
-            <Button
-              ref={googleButtonRef}
-              type="button"
-              variant="outline"
-              onClick={continueWithGoogle}
-              disabled={isLoggingIn}
-              aria-busy={isLoggingIn}
-              className="h-14 gap-3 rounded-[10px] border-[1.5px] border-foreground/80 bg-card text-[17px] font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-foreground/60 dark:bg-card"
-            >
-              {isLoggingIn ? (
-                <LoaderCircleIcon aria-hidden="true" className="size-[22px] shrink-0 animate-spin motion-reduce:animate-none!" />
-              ) : (
-                <GoogleIcon className="size-[22px] shrink-0" />
-              )}
-              {labels.google}
-            </Button>
+                <Button
+                  ref={googleButtonRef}
+                  type="button"
+                  variant="outline"
+                  onClick={continueWithGoogle}
+                  disabled={isLoggingIn}
+                  aria-busy={isLoggingIn}
+                  className="h-14 gap-3 rounded-[10px] border-[1.5px] border-foreground/80 bg-card text-[17px] font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-foreground/60 dark:bg-card"
+                >
+                  {isLoggingIn ? (
+                    <LoaderCircleIcon aria-hidden="true" className="size-[22px] shrink-0 animate-spin motion-reduce:animate-none!" />
+                  ) : (
+                    <GoogleIcon className="size-[22px] shrink-0" />
+                  )}
+                  {labels.google}
+                </Button>
 
-            <Dialog.Description
-              onClick={closeOnLink}
-              className="text-center text-[13px] leading-[1.6] text-muted-foreground [&_a]:rounded-sm [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-primary [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-primary"
-            >
-              {labels.terms}
-            </Dialog.Description>
+                <Dialog.Description
+                  onClick={closeOnLink}
+                  className="text-center text-[13px] leading-[1.6] text-muted-foreground [&_a]:rounded-sm [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-primary [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-primary"
+                >
+                  {labels.terms}
+                </Dialog.Description>
+              </>
+            )}
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
