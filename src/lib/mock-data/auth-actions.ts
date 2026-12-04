@@ -4,15 +4,7 @@ import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import type { LoginResult } from "@/lib/types";
-import {
-  MOCK_AUTH_COOKIE,
-  MOCK_CART_COOKIE,
-  MOCK_DEVICE_LIMIT,
-  MOCK_ENROLLED_COOKIE,
-  MOCK_LOGIN_AS,
-  getMockAccount,
-  mockAccountSeed,
-} from "./auth";
+import { MOCK_CART_COOKIE, MOCK_ENROLLED_COOKIE, getMockAccount, mockAccountSeed } from "./auth";
 import { getMockCourses } from "./courses";
 import {
   MOCK_DEVICE_CHANGES_COOKIE,
@@ -20,31 +12,26 @@ import {
   getMockDeviceChangesLeft,
   isMockDeviceId,
 } from "./devices";
-import { MOCK_PROFILE_COOKIE, mockProfileSeed } from "./profile";
+import {
+  clearMockAccountCookies,
+  getMockSettings,
+  mockCookieOptions as cookieOptions,
+  setMockAccountCookies,
+} from "./mock-session";
 
 // Mock login/logout আর account-এর কাজ (D-114, D-123): login popup, avatar menu, কেনার card থেকে ডাকা হয়।
 // Backend এলে: Google OAuth → আমাদের session (spec A-B21), cart আর enroll-এর API; এই function-গুলো তখন বদলাবে।
 
-const cookieOptions = { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true } as const;
-
-/** Mock account-এর cookie বসিয়ে login (Google-এর পরের ধাপ) */
+/** Google-এর পরের ধাপ: যে mock account বাছা (Mock panel বা `auth.ts`), তাতে login; নতুন account-এ A-04 (D-125) */
 async function completeMockLogin(): Promise<LoginResult> {
-  const store = await cookies();
-  const seed = mockAccountSeed[MOCK_LOGIN_AS];
-  store.set(MOCK_AUTH_COOKIE, MOCK_LOGIN_AS, cookieOptions);
-  store.set(MOCK_ENROLLED_COOKIE, seed.enrolled.join(","), cookieOptions);
-  store.set(MOCK_CART_COOKIE, seed.cart.join(","), cookieOptions);
-  // A-04-এর তথ্য: নতুন account-এ popup বাকি (D-125)
-  store.set(MOCK_PROFILE_COOKIE, JSON.stringify(mockProfileSeed[MOCK_LOGIN_AS]), cookieOptions);
-  return {
-    status: seed.enrolled.length > 0 ? "student" : "user",
-    profilePending: mockProfileSeed[MOCK_LOGIN_AS].popupPending,
-  };
+  const { loginAs } = await getMockSettings();
+  return setMockAccountCookies(loginAs, { profilePopup: true });
 }
 
-/** তৃতীয় device-এ login আটকাবে কি না: শুধু student (A-B20), আর `MOCK_DEVICE_LIMIT` চালু থাকলে */
-function isDeviceLimited(): boolean {
-  return MOCK_DEVICE_LIMIT && mockAccountSeed[MOCK_LOGIN_AS].enrolled.length > 0;
+/** তৃতীয় device-এ login আটকাবে কি না: শুধু student (A-B20), আর device-এর সীমা চালু থাকলে */
+async function isDeviceLimited(): Promise<boolean> {
+  const { loginAs, deviceLimit } = await getMockSettings();
+  return deviceLimit && mockAccountSeed[loginAs].enrolled.length > 0;
 }
 
 async function currentLocale() {
@@ -59,7 +46,7 @@ async function currentLocale() {
  * - student আগেই ২টা device-এ থাকলে: login হয় না, A-05 popup-এর data (A-B17)।
  */
 export async function mockLogin(): Promise<LoginResult> {
-  if (isDeviceLimited()) {
+  if (await isDeviceLimited()) {
     return { status: "device-limit", prompt: await buildDeviceLimitPrompt(await currentLocale()) };
   }
   return completeMockLogin();
@@ -71,7 +58,7 @@ export async function mockLogin(): Promise<LoginResult> {
  * ধূসর button-এ ভরসা না করে server-এও যাচাই)।
  */
 export async function mockReplaceDevice(deviceId: string): Promise<LoginResult> {
-  if (!isDeviceLimited()) return completeMockLogin();
+  if (!(await isDeviceLimited())) return completeMockLogin();
   const changesLeft = await getMockDeviceChangesLeft();
   if (changesLeft <= 0 || !isMockDeviceId(deviceId)) {
     return { status: "device-limit", prompt: await buildDeviceLimitPrompt(await currentLocale()) };
@@ -85,11 +72,7 @@ export async function mockReplaceDevice(deviceId: string): Promise<LoginResult> 
 }
 
 export async function mockLogout(): Promise<void> {
-  const store = await cookies();
-  store.delete(MOCK_AUTH_COOKIE);
-  store.delete(MOCK_ENROLLED_COOKIE);
-  store.delete(MOCK_CART_COOKIE);
-  store.delete(MOCK_PROFILE_COOKIE);
+  await clearMockAccountCookies();
 }
 
 /** Cart-এ যোগ (login ছাড়া কিছু করে না; আগে থেকে থাকলে বা enrolled হলে আবার যোগ হয় না) */

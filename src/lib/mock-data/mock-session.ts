@@ -1,0 +1,79 @@
+// Mock account-এর cookie বসানো/মোছা আর mock-এর setting (A-4, D-05): login popup, logout আর
+// development-এর Mock panel — সবাই এখান থেকে। ("use server" না: এখানকার function সরাসরি browser থেকে
+// ডাকা যায় না, শুধু server action-এর ভেতর থেকে।)
+//
+// Setting-এর cookie (logout-এ মোছে না; "সব mock data মুছে ফেলো"-তে মোছে):
+//   mock_login_as     = Google button চাপলে কোন account ("user"/"student"); না থাকলে `auth.ts`-এর MOCK_LOGIN_AS
+//   mock_device_limit = student-এর login-এ A-05 ("on"/"off"); না থাকলে `auth.ts`-এর MOCK_DEVICE_LIMIT
+// Backend এলে এই file পুরোটা বাদ যাবে।
+
+import { cookies } from "next/headers";
+import {
+  MOCK_AUTH_COOKIE,
+  MOCK_CART_COOKIE,
+  MOCK_DEVICE_LIMIT,
+  MOCK_ENROLLED_COOKIE,
+  MOCK_LOGIN_AS,
+  isMockAccount,
+  mockAccountSeed,
+  type MockAccount,
+} from "./auth";
+import { MOCK_DEVICE_CHANGES_COOKIE } from "./devices";
+import { MOCK_PROFILE_COOKIE, mockProfileSeed } from "./profile";
+
+export const mockCookieOptions = { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true } as const;
+
+export const MOCK_LOGIN_AS_COOKIE = "mock_login_as";
+export const MOCK_DEVICE_LIMIT_COOKIE = "mock_device_limit";
+
+/**
+ * Mock panel দেখানো আর তার server action চলবে কি না: `npm run dev`-এ সবসময়; production build-এ শুধু
+ * env `MOCK_PANEL=1` দিলে (যেমন client-কে demo দেখানোর deploy)। আসল site-এ থাকবে না।
+ */
+export function isMockPanelEnabled(): boolean {
+  return process.env.NODE_ENV === "development" || process.env.MOCK_PANEL === "1";
+}
+
+export type MockSettings = { loginAs: MockAccount; deviceLimit: boolean };
+
+export async function getMockSettings(): Promise<MockSettings> {
+  const store = await cookies();
+  const loginAs = store.get(MOCK_LOGIN_AS_COOKIE)?.value;
+  const deviceLimit = store.get(MOCK_DEVICE_LIMIT_COOKIE)?.value;
+  return {
+    loginAs: isMockAccount(loginAs) ? loginAs : MOCK_LOGIN_AS,
+    deviceLimit: deviceLimit === "on" ? true : deviceLimit === "off" ? false : MOCK_DEVICE_LIMIT,
+  };
+}
+
+/**
+ * Mock account-এ login-এর cookie: শুরুর cart/enrolled আর A-04-এর তথ্য। `profilePopup` = false হলে
+ * A-04 popup আসে না (Mock panel-এর সরাসরি বদল)।
+ */
+export async function setMockAccountCookies(account: MockAccount, { profilePopup }: { profilePopup: boolean }) {
+  const store = await cookies();
+  const seed = mockAccountSeed[account];
+  const profile = mockProfileSeed[account];
+  store.set(MOCK_AUTH_COOKIE, account, mockCookieOptions);
+  store.set(MOCK_ENROLLED_COOKIE, seed.enrolled.join(","), mockCookieOptions);
+  store.set(MOCK_CART_COOKIE, seed.cart.join(","), mockCookieOptions);
+  store.set(
+    MOCK_PROFILE_COOKIE,
+    JSON.stringify({ ...profile, popupPending: profilePopup && profile.popupPending }),
+    mockCookieOptions
+  );
+  return { status: seed.enrolled.length > 0 ? ("student" as const) : ("user" as const), profilePending: profilePopup && profile.popupPending };
+}
+
+/** Logout: account-এর cookie মোছে; device-এর বাকি আর setting থাকে (A-B23) */
+export async function clearMockAccountCookies() {
+  const store = await cookies();
+  for (const name of [MOCK_AUTH_COOKIE, MOCK_ENROLLED_COOKIE, MOCK_CART_COOKIE, MOCK_PROFILE_COOKIE]) store.delete(name);
+}
+
+/** সব mock data শুরু থেকে: account, device-এর বাকি, setting */
+export async function clearAllMockCookies() {
+  await clearMockAccountCookies();
+  const store = await cookies();
+  for (const name of [MOCK_DEVICE_CHANGES_COOKIE, MOCK_LOGIN_AS_COOKIE, MOCK_DEVICE_LIMIT_COOKIE]) store.delete(name);
+}

@@ -10,7 +10,7 @@
 //   "user"    = নতুন account, কোনো কোর্স নেই (ফ্রি এনরোল বা কিনলে student হয়ে যায়)
 //   "student" = আগে থেকে কোর্স আছে (নমুনা enrolled/cart নিচে) → login-এর পর Dashboard
 // MOCK_DEVICE_LIMIT = true হলে student-এর Google login "তৃতীয় device" ধরা হয় → A-05 popup (`devices.ts`)।
-// UI থেকে বদলানোর পদ্ধতি পরে (A-4)।
+// দুটোই শুধু শুরুর মান: development-এ বাঁ পাশের "Mock" panel থেকে বদলানো যায় (cookie, `mock-session.ts`, A-4)।
 
 import { cookies } from "next/headers";
 import type { AuthState, AuthUser, LoggedInStatus } from "@/lib/types";

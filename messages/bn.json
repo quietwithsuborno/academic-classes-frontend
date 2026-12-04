@@ -271,5 +271,27 @@
     "logoutDevice": "{device} থেকে লগআউট করো, এই ডিভাইসে লগইন হবে",
     "whatsapp": "WhatsApp-এ যোগাযোগ করো",
     "close": "বন্ধ করো, লগইন হবে না"
+  },
+  "MockPanel": {
+    "trigger": "Mock",
+    "triggerLabel": "Mock অবস্থা বদলানোর panel (শুধু development)",
+    "title": "Mock অবস্থা",
+    "note": "শুধু development-এ দেখা যায়, আসল site-এ থাকবে না।",
+    "now": "এখন: {state}",
+    "visitor": "Visitor",
+    "user": "User",
+    "student": "Student",
+    "userHint": "User = login, কোর্স নেই",
+    "switchTitle": "সরাসরি বদলাও",
+    "switchHint": "Popup ছাড়া (A-04, A-05 আসে না)",
+    "loginAsTitle": "Google button চাপলে",
+    "deviceTitle": "ডিভাইসের সীমা (A-05)",
+    "deviceHint": "শুধু student-এর login-এ",
+    "on": "চালু",
+    "off": "বন্ধ",
+    "changesLeft": "বাকি বদল: {count, number}",
+    "resetChanges": "আবার {limit, number} করো",
+    "resetAll": "সব mock data মুছে ফেলো",
+    "close": "বন্ধ করো"
   }
 }

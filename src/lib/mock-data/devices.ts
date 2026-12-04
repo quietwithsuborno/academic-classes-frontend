@@ -1,11 +1,11 @@
 // Mock device-এর সীমা (A-05, spec 5.6): backend আসা পর্যন্ত।
-// Student আগে থেকেই ২টা device-এ login করা — নিচের নমুনা দুটো। `auth.ts`-এর MOCK_DEVICE_LIMIT চালু থাকলে student-এর
+// Student আগে থেকেই ২টা device-এ login করা — নিচের নমুনা দুটো। device-এর সীমা চালু থাকলে (`auth.ts`-এর MOCK_DEVICE_LIMIT বা Mock panel) student-এর
 // প্রতিটা Google login-কে "তৃতীয় device" ধরা হয়, তাই login-এর জায়গায় A-05 popup আসে (A-B17)।
 //
 // বাকি কতবার device বদলানো যায় তা cookie `mock_device_changes`-এ (শুরু ২)। Logout-এ এটা মোছে না:
 // সাধারণ logout-এ device-এর জায়গা খালি হয় না, আর হিসাব account-এর পুরো সময়ের (A-B22, A-B23)।
 // তাই ২ বার "লগআউট করো"-এর পর তৃতীয় login-এ বাকি ০ — ধূসর অবস্থা (A-B24)। আবার ২ থেকে দেখতে:
-// browser-এর cookie মুছে দেওয়া (পরে A-4-এ UI থেকে)।
+// Mock panel-এর "আবার ২ করো" (A-4)।
 // Backend এলে: login-এর উত্তরেই চালু session-এর তালিকা আর বাকির সংখ্যা (A-B21)।
 
 import { cookies } from "next/headers";

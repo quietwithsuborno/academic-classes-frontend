@@ -1,0 +1,50 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { isMockAccount } from "./auth";
+import { DEVICE_CHANGE_LIMIT, MOCK_DEVICE_CHANGES_COOKIE } from "./devices";
+import {
+  MOCK_DEVICE_LIMIT_COOKIE,
+  MOCK_LOGIN_AS_COOKIE,
+  clearAllMockCookies,
+  clearMockAccountCookies,
+  isMockPanelEnabled,
+  mockCookieOptions,
+  setMockAccountCookies,
+} from "./mock-session";
+
+// Development-এর Mock panel-এর কাজ (A-4, D-05)। Server action বাইরে থেকেও ডাকা যায়, তাই প্রতিটাতে আগে
+// `isMockPanelEnabled()` — আসল site-এ এগুলো কিছুই করে না। Input-ও আবার যাচাই।
+
+const settingOptions = { ...mockCookieOptions, maxAge: 60 * 60 * 24 * 365 };
+
+/** Google button চাপলে কোন mock account-এ login */
+export async function mockSetLoginAs(account: string): Promise<void> {
+  if (!isMockPanelEnabled() || !isMockAccount(account)) return;
+  (await cookies()).set(MOCK_LOGIN_AS_COOKIE, account, settingOptions);
+}
+
+/** Student-এর login-এ A-05 (device-এর সীমা) চালু/বন্ধ */
+export async function mockSetDeviceLimit(on: boolean): Promise<void> {
+  if (!isMockPanelEnabled()) return;
+  (await cookies()).set(MOCK_DEVICE_LIMIT_COOKIE, on ? "on" : "off", settingOptions);
+}
+
+/** Device বদলানোর বাকি আবার শুরুর মানে (২) */
+export async function mockResetDeviceChanges(): Promise<void> {
+  if (!isMockPanelEnabled()) return;
+  (await cookies()).set(MOCK_DEVICE_CHANGES_COOKIE, String(DEVICE_CHANGE_LIMIT), settingOptions);
+}
+
+/** Popup ছাড়া সরাসরি অবস্থা বদল: visitor = logout; user/student = সেই account-এর শুরুর data (A-04, A-05 আসে না) */
+export async function mockSwitchAccount(target: string): Promise<void> {
+  if (!isMockPanelEnabled()) return;
+  if (target === "visitor") await clearMockAccountCookies();
+  else if (isMockAccount(target)) await setMockAccountCookies(target, { profilePopup: false });
+}
+
+/** সব mock data মুছে শুরু থেকে (visitor, শুরুর setting, বাকি ২) */
+export async function mockResetAll(): Promise<void> {
+  if (!isMockPanelEnabled()) return;
+  await clearAllMockCookies();
+}

@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { LoginDialogRoot } from "@/components/auth/login-dialog-root";
 import { ProfilePromptRoot } from "@/components/auth/profile-prompt-root";
+import { MockPanelRoot } from "@/components/dev/mock-panel-root";
 import { Footer } from "@/components/layout/footer";
 import { FooterGate } from "@/components/layout/footer-gate";
 import { Header } from "@/components/layout/header";
@@ -48,6 +49,8 @@ export default async function RootLayout({
               </FooterGate>
               {/* Login-এর পরের তথ্যের popup (A-04): শুধু popup বাকি থাকলে বসে */}
               <ProfilePromptRoot />
+              {/* Development-এর Mock panel (A-4): আসল site-এ কিছু render করে না */}
+              <MockPanelRoot />
             </LoginDialogRoot>
           </ThemeProvider>
         </NextIntlClientProvider>

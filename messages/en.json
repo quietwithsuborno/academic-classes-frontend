@@ -271,5 +271,27 @@
     "logoutDevice": "Log out of {device} and log in on this device",
     "whatsapp": "Contact us on WhatsApp",
     "close": "Close, don't log in"
+  },
+  "MockPanel": {
+    "trigger": "Mock",
+    "triggerLabel": "Mock state panel (development only)",
+    "title": "Mock state",
+    "note": "Only in development; not on the real site.",
+    "now": "Now: {state}",
+    "visitor": "Visitor",
+    "user": "User",
+    "student": "Student",
+    "userHint": "User = logged in, no course",
+    "switchTitle": "Switch directly",
+    "switchHint": "Without popups (no A-04, A-05)",
+    "loginAsTitle": "When Google is clicked",
+    "deviceTitle": "Device limit (A-05)",
+    "deviceHint": "Only on student login",
+    "on": "On",
+    "off": "Off",
+    "changesLeft": "Changes left: {count, number}",
+    "resetChanges": "Set back to {limit, number}",
+    "resetAll": "Clear all mock data",
+    "close": "Close"
   }
 }
