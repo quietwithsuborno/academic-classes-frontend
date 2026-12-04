@@ -20,6 +20,7 @@ import { SocialIcon } from "@/components/layout/social-icon";
 import { useVideoDialog, type VideoRequest } from "@/components/video/video-dialog";
 import { cn } from "@/lib/utils";
 import type { QuickActionKey } from "@/lib/types";
+import { setDockLoginVisible } from "./dock-login-state";
 
 export type FloatingDockAction = {
   key: QuickActionKey;
@@ -147,6 +148,14 @@ export function FloatingDock({
 
   const isLarge = size === "lg";
   const shown = trigger.type === "controlled" ? trigger.visible : visible;
+
+  // এই dock-এ "লগইন" থাকলে তার দেখা/লুকানো header-কে জানানো (D-126); dock চলে গেলে (page বদল) false
+  const hasLogin = actions.some((action) => action.key === "login");
+  useEffect(() => {
+    if (!hasLogin) return;
+    setDockLoginVisible(shown);
+    return () => setDockLoginVisible(false);
+  }, [hasLogin, shown]);
 
   return (
     <>

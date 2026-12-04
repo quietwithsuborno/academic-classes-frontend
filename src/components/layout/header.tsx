@@ -12,6 +12,7 @@ import { CartNavLink } from "./cart-nav-link";
 import { LanguageToggle } from "./language-toggle";
 import { Logo } from "./logo";
 import { ExtraNavLinks } from "./extra-nav-links";
+import { HeaderLoginButton } from "./header-login-button";
 import { MobileMenu } from "./mobile-menu";
 import { NavLink } from "./nav-link";
 import { ThemeToggle } from "./theme-toggle";
@@ -59,6 +60,14 @@ export async function Header() {
           title={t("menuTitle")}
           // Phone-এ student-এর profile ছবি নেই (জায়গা নেই, D-62), তাই লগআউট ☰-এ (D-117)
           logoutLabel={auth.status === "student" ? t("logout") : undefined}
+          // Phone-এ cart ☰-এ, সবার জন্য (D-127)
+          cart={{
+            href: routes.cart,
+            text: t("cart"),
+            label: cart.label,
+            countText: cart.countText,
+            opensLogin: !isLoggedIn,
+          }}
         />
         {/* Phone-এ ☰ + logo মাঝখানে; tablet (md, 768px) থেকে ☰ নেই, logo বাঁয়ে, পরে nav link (D-58) */}
         {/* Phone-এ logo একটু ছোট (৩২px উঁচু, ~৮৮px চওড়া), visitor আর student-এ একই মাপ (D-63);
@@ -97,8 +106,13 @@ export async function Header() {
           label={t("switchLanguage")}
         />
         <ThemeToggle label={t("toggleTheme")} />
-        {/* Phone/tablet-এ "লগইন" নেই (D-116), তাই logout-এর পর focus cart icon-এ */}
-        <CartLink label={t("cart")} isLoggedIn={isLoggedIn} cart={cart} focusAfterLogout />
+        {/* Cart: tablet থেকে header-এ; phone-এ ☰-এর ভেতরে, যাতে এখানে "লগইন"-এর জায়গা হয় (D-127) */}
+        <div className="hidden md:flex">
+          <CartLink label={t("cart")} isLoggedIn={isLoggedIn} cart={cart} />
+        </div>
+        {/* Visitor-এর "লগইন" phone/tablet-এও (D-126, আগের D-116 বদলানো): page খুলেই চোখে পড়ে; নিচের
+            ভাসমান "লগইন" এলে মিলিয়ে যায়। Logout-এর পর focus এখানে (desktop-এরটা তখন লুকানো) */}
+        {!isLoggedIn && <HeaderLoginButton>{t("login")}</HeaderLoginButton>}
         {/* Profile ছবি: user-এ সব মাপে; student-এ tablet থেকে (phone-এ ড্যাশবোর্ড icon আছে, D-117) */}
         {accountMenu && (
           <div className={auth.status === "student" ? "hidden md:flex" : "flex"}>{accountMenu}</div>
