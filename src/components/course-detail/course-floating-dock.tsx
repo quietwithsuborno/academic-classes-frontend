@@ -1,6 +1,7 @@
 "use client";
 
 import { FloatingDock, type FloatingDockAction } from "@/components/layout/floating-dock";
+import { routes } from "@/config/site";
 import { useCoursePurchase } from "./course-purchase-state";
 
 // P-03-এর mobile ভাসমান ৩ button + WhatsApp (C-B04, spec 3.4)। কোন button, সেটা server-এ ঠিক হয়
@@ -18,11 +19,20 @@ export function CourseFloatingDock({
   navLabel: string;
   whatsapp: { href: string; label: string };
 }) {
-  const { inCart, cardPassed } = useCoursePurchase();
+  const { inCart, cardPassed, buyNow, enrollFree } = useCoursePurchase();
+  // "এখনই কিনুন" আর "ফ্রি এনরোল": card-এর মতোই (visitor-এ আগে login) — চাপার কাজ এখানে বসে
+  const withBuyNow = (list: FloatingDockAction[]) =>
+    list.map((action) =>
+      action.key === "buyNow"
+        ? { ...action, href: null, onClick: () => buyNow(routes.cart) }
+        : action.key === "freeEnroll"
+          ? { ...action, href: null, onClick: enrollFree } // card-এর মতোই (D-121)
+          : action
+    );
   return (
     <FloatingDock
       trigger={{ type: "controlled", visible: cardPassed }}
-      actions={inCart && inCartActions ? inCartActions : actions}
+      actions={withBuyNow(inCart && inCartActions ? inCartActions : actions)}
       size="lg"
       navLabel={navLabel}
       whatsapp={whatsapp}

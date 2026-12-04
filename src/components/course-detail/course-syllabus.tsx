@@ -175,8 +175,11 @@ export function CourseSyllabus({ data }: { data: SyllabusData }) {
                           <button
                             type="button"
                             aria-haspopup="dialog"
-                            onClick={() =>
-                              playVideo({ videoId: freeVideoId, title: lecture.title, requiresLogin: true })
+                            onClick={(event) =>
+                              playVideo(
+                                { videoId: freeVideoId, title: lecture.title, requiresLogin: true },
+                                event.currentTarget
+                              )
                             }
                             className={actionButton}
                           >

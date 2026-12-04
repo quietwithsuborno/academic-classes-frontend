@@ -1,11 +1,28 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { useRouter } from "next/navigation";
+import { mockAddToCart, mockEnrollFree } from "@/lib/mock-data/auth-actions";
+import { useLoginDialog } from "@/components/auth/login-dialog";
 
 type CoursePurchaseState = {
   inCart: boolean;
-  /** Visitor-এ কিছু করে না (login popup A-03 পরে, developer-এর সিদ্ধান্ত P3-1) */
-  addToCart: () => void;
+  /** Login করা (user বা student) */
+  isLoggedIn: boolean;
+  /**
+   * Cart-এ যোগ; যোগ হওয়ার পর `onAdded` (যেমন নতুন "কার্ট দেখো" link-এ focus)।
+   * Visitor-এ আগে login popup, login হলে নিজে থেকে যোগ (A-B03, D-118)।
+   */
+  addToCart: (onAdded?: () => void) => void;
+  /** "এখনই কিনুন": cart-এ যোগ (server-এ সেভ হওয়া পর্যন্ত অপেক্ষা) → কেনার ধাপ; visitor-এ আগে login */
+  buyNow: (href: string) => void;
+  /** ফ্রি এনরোল (D-121): visitor-এ আগে login; তারপর enroll → page নতুন অবস্থায় (card "এনরোলড", header-এ ড্যাশবোর্ড) */
+  enrollFree: () => void;
+  /** এনরোল চলছে (button-এ অপেক্ষার চিহ্ন) */
+  isEnrolling: boolean;
+  /** এনরোলের পর একবার true দেয় — নতুন "ক্লাস শুরু করো" button focus নেয় (আগের button মুছে যায়) */
+  takeEnrollFocus: () => boolean;
   /** কেনার card-এর button screen-এর উপর দিয়ে বেরিয়ে গেছে — mobile-এর ভাসমান button তখন দেখা দেয় (C-B04) */
   cardPassed: boolean;
   setCardPassed: (passed: boolean) => void;
@@ -14,26 +31,83 @@ type CoursePurchaseState = {
 const CoursePurchaseContext = createContext<CoursePurchaseState | null>(null);
 
 // P-03-এর কেনার card আর mobile-এর ভাসমান button দুজনেরই যা জানা দরকার (spec 3.4, C-B04):
-// - Cart: card-এ "কার্টে যোগ করুন" চাপলে card-এ "কার্টে আছে ✓", ভাসমান ২য় button "কার্ট দেখো"।
-//   TODO(C-01): আসল cart store/API এলে এই mock state বাদ; header-এর cart-এর সংখ্যাও তখন বাড়বে।
+// - Cart: card-এ "কার্টে যোগ করুন" চাপলে card-এ "কার্টে আছে ✓", ভাসমান ২য় button "কার্ট দেখো",
+//   আর mock cart (cookie)-এ সেভ → header-এর সংখ্যা বাড়ে (D-123)। Backend এলে শুধু server action বদলাবে।
 // - Card পার হয়েছে কিনা: `PurchaseCardWatch` (card-এর ভেতরে) জানায়, ভাসমান button শোনে।
 export function CoursePurchaseProvider({
+  courseSlug,
   initialInCart,
-  canAddToCart,
+  isLoggedIn,
   children,
 }: {
+  courseSlug: string;
   initialInCart: boolean;
-  /** Login করা থাকলে true */
-  canAddToCart: boolean;
+  /** Login করা (user বা student) থাকলে true */
+  isLoggedIn: boolean;
   children: ReactNode;
 }) {
   const [inCart, setInCart] = useState(initialInCart);
   const [cardPassed, setCardPassed] = useState(false);
-  const addToCart = () => {
-    if (canAddToCart) setInCart(true);
+  const openLogin = useLoginDialog();
+  const router = useRouter();
+  const [, startSaving] = useTransition();
+
+  // Cart-এ যোগ (D-123): card সাথে সাথে বদলায় (optimistic), পেছনে server action cookie-তে সেভ করে,
+  // তারপর `router.refresh()` — header-এর cart-এর সংখ্যা বাড়ে (D-122)।
+  const addToCart = (onAdded?: () => void) => {
+    const add = () => {
+      // flushSync: button → link বদল সাথে সাথে DOM-এ, যাতে onAdded-এ নতুন link-এ focus দেওয়া যায় (D-108)
+      flushSync(() => setInCart(true));
+      onAdded?.();
+      startSaving(async () => {
+        await mockAddToCart(courseSlug);
+        router.refresh();
+      });
+    };
+    if (isLoggedIn) add();
+    else openLogin({ afterLogin: add });
   };
+
+  const [isEnrolling, startEnrolling] = useTransition();
+  const enrollFocusRef = useRef(false);
+  const enrollFree = () => {
+    const enroll = () =>
+      startEnrolling(async () => {
+        await mockEnrollFree(courseSlug);
+        enrollFocusRef.current = true;
+        router.refresh();
+      });
+    if (isLoggedIn) enroll();
+    else openLogin({ afterLogin: enroll });
+  };
+  const takeEnrollFocus = () => {
+    const pending = enrollFocusRef.current;
+    enrollFocusRef.current = false;
+    return pending;
+  };
+
+  const buyNow = (href: string) => {
+    const go = () =>
+      startSaving(async () => {
+        await mockAddToCart(courseSlug);
+        router.push(href);
+      });
+    if (isLoggedIn) go();
+    else openLogin({ afterLogin: go });
+  };
+
   return (
-    <CoursePurchaseContext.Provider value={{ inCart, addToCart, cardPassed, setCardPassed }}>
+    <CoursePurchaseContext.Provider value={{
+        inCart,
+        isLoggedIn,
+        addToCart,
+        buyNow,
+        enrollFree,
+        isEnrolling,
+        takeEnrollFocus,
+        cardPassed,
+        setCardPassed,
+      }}>
       {children}
     </CoursePurchaseContext.Provider>
   );

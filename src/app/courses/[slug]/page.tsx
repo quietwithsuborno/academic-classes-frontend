@@ -115,9 +115,10 @@ async function CourseDetailContent({ params }: Props) {
   const howToBuyVideo = howToBuyVideoId ? { videoId: howToBuyVideoId, title: t("video.howToBuyTitle") } : null;
 
   // ---------- অবস্থা (spec 3.4): enrolled > পেমেন্ট যাচাই বাকি > ফ্রি > পেইড (cart-এ থাকুক বা না থাকুক) ----------
-  const auth = getMockAuth();
-  const isLoggedIn = auth.status === "student";
-  const access = getMockCourseAccess(course.slug);
+  const auth = await getMockAuth();
+  // Login করা (user বা student, D-115) হলেই কিনতে/cart-এ নিতে পারে
+  const isLoggedIn = auth.status !== "visitor";
+  const access = await getMockCourseAccess(course.slug);
   const purchaseState = access.enrolled ? "enrolled" : access.paymentPending ? "pending" : isFree ? "free" : "paid";
   // শুরু করা থাকলে "ক্লাস চালিয়ে যাও" (শেষ দেখা লেকচার থেকে — লেকচার page এলে)
   const startLabelKey = access.watchedLectureIds.length > 0 ? "continueClass" : "startClass";
@@ -137,8 +138,7 @@ async function CourseDetailContent({ params }: Props) {
           ? { kind: "free", labels: { freeEnroll: t("freeEnroll") } }
           : {
               kind: "paid",
-              // Login না থাকলে আপাতত কিছু করে না (A-03; developer-এর সিদ্ধান্ত P3-1)
-              buyNowHref: isLoggedIn ? routes.cart : null,
+              buyNowHref: routes.cart,
               cartHref: routes.cart,
               howToBuyVideo,
               labels: {
@@ -282,7 +282,8 @@ async function CourseDetailContent({ params }: Props) {
   const priceText = formatPrice(course.price, locale);
   const buyNowAction: FloatingDockAction = {
     key: "buyNow",
-    href: isLoggedIn ? routes.cart : null,
+    // চাপলে কী হয় (cart-এ যোগ → কেনার ধাপ, visitor-এ আগে login) `CourseFloatingDock` বসায়
+    href: null,
     emphasis: "primary",
     label: tq("buyNow"),
     priceText,
@@ -298,6 +299,7 @@ async function CourseDetailContent({ params }: Props) {
           ]
         : purchaseState === "free"
           ? [
+              // চাপলে enroll (visitor-এ আগে login) — কাজটা `CourseFloatingDock` বসায় (D-121)
               { key: "freeEnroll", href: null, emphasis: "primary", label: tq("freeEnroll") },
               ...freeClassAction,
               { key: "courses", href: routes.courses, emphasis: "outline", label: tq("courses") },
@@ -527,12 +529,9 @@ async function CourseDetailContent({ params }: Props) {
       isLoggedIn={isLoggedIn}
       labels={{
         close: t("video.close"),
-        loginTitle: t("video.loginTitle"),
-        loginText: t("video.loginText"),
-        loginButton: t("video.loginButton"),
       }}
     >
-      <CoursePurchaseProvider initialInCart={access.inCart} canAddToCart={isLoggedIn}>
+      <CoursePurchaseProvider courseSlug={course.slug} initialInCart={access.inCart} isLoggedIn={isLoggedIn}>
         {/* overflow-x-clip: mobile-এ card-এর pink ঢেউ কিনারার বাইরে গেলে পাশের scroll তৈরি না হয়
             (clip, hidden না — hidden দিলে ভেতরের sticky কাজ করত না) */}
         {/* pb-28 (mobile): page-এর শেষ অংশ ভাসমান ৩ button-এর (~৯৮px) নিচে ঢাকা না পড়ে (P-03-এ footer নেই) */}

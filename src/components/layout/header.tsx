@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LayoutDashboardIcon, ShoppingCartIcon } from "lucide-react";
+import { AccountMenu } from "@/components/auth/account-menu";
+import { LoginButton } from "@/components/auth/login-dialog";
 import { Button } from "@/components/ui/button";
 import { mainNav, routes, siteConfig } from "@/config/site";
 import { isLocale, defaultLocale } from "@/i18n/config";
-import { getMockAuth } from "@/lib/mock-data/auth";
+import { formatNumber } from "@/lib/format";
+import { getMockAuth, getMockCartCount } from "@/lib/mock-data/auth";
+import { CartNavLink } from "./cart-nav-link";
 import { LanguageToggle } from "./language-toggle";
 import { Logo } from "./logo";
 import { ExtraNavLinks } from "./extra-nav-links";
@@ -22,7 +26,23 @@ export async function Header() {
   const locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
   const t = await getTranslations("Header");
   const th = await getTranslations("Hero"); // বই ও স্টেশনারি, ই-বুক-এর লেখা hero-র সাথে একই
-  const auth = getMockAuth();
+  const auth = await getMockAuth();
+  const isLoggedIn = auth.status !== "visitor";
+  // Cart-এর সংখ্যা (D-122): cookie থেকে, চালু ভাষার অঙ্কে
+  const cartCount = await getMockCartCount();
+  const cartCountText = formatNumber(cartCount, locale);
+  const cart = {
+    // countText: বাংলা অঙ্ক ("২টি"); count: English-এর plural ("1 course" / "2 courses")
+    label: cartCount > 0 ? t("cartCount", { count: cartCount, countText: cartCountText }) : t("cart"),
+    countText: cartCount > 0 ? cartCountText : null,
+  };
+  // Profile-এর ছবি + menu (user ও student); লেখা server-এ (D-32)
+  const accountMenu = isLoggedIn ? (
+    <AccountMenu
+      name={auth.user.name}
+      labels={{ trigger: t("accountMenu", { name: auth.user.name }), logout: t("logout") }}
+    />
+  ) : null;
 
   const navItems = mainNav.map((item) => ({
     href: item.href,
@@ -37,6 +57,8 @@ export async function Header() {
           items={navItems}
           openLabel={t("openMenu")}
           title={t("menuTitle")}
+          // Phone-এ student-এর profile ছবি নেই (জায়গা নেই, D-62), তাই লগআউট ☰-এ (D-117)
+          logoutLabel={auth.status === "student" ? t("logout") : undefined}
         />
         {/* Phone-এ ☰ + logo মাঝখানে; tablet (md, 768px) থেকে ☰ নেই, logo বাঁয়ে, পরে nav link (D-58) */}
         {/* Phone-এ logo একটু ছোট (৩২px উঁচু, ~৮৮px চওড়া), visitor আর student-এ একই মাপ (D-63);
@@ -75,7 +97,12 @@ export async function Header() {
           label={t("switchLanguage")}
         />
         <ThemeToggle label={t("toggleTheme")} />
-        <CartLink label={t("cart")} />
+        {/* Phone/tablet-এ "লগইন" নেই (D-116), তাই logout-এর পর focus cart icon-এ */}
+        <CartLink label={t("cart")} isLoggedIn={isLoggedIn} cart={cart} focusAfterLogout />
+        {/* Profile ছবি: user-এ সব মাপে; student-এ tablet থেকে (phone-এ ড্যাশবোর্ড icon আছে, D-117) */}
+        {accountMenu && (
+          <div className={auth.status === "student" ? "hidden md:flex" : "flex"}>{accountMenu}</div>
+        )}
       </div>
 
       {/* ---------- Desktop ---------- */}
@@ -107,30 +134,22 @@ export async function Header() {
             label={t("switchLanguage")}
           />
           <ThemeToggle label={t("toggleTheme")} />
-          <CartLink label={t("cart")} />
+          <CartLink label={t("cart")} isLoggedIn={isLoggedIn} cart={cart} />
 
-          {auth.status === "student" ? (
-            <>
-              <Button asChild className="h-11 px-[18px] text-base font-semibold">
-                <Link href={routes.dashboard}>
-                  <LayoutDashboardIcon className="size-[18px]" />
-                  {t("dashboard")}
-                </Link>
-              </Button>
-              {/* D-12: আপাতত শুধু দেখায়, click করলে কিছু হয় না */}
-              <span
-                role="img"
-                aria-label={`${t("profile")}: ${auth.user.name}`}
-                className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground"
-              >
-                {auth.user.name.charAt(0)}
-              </span>
-            </>
-          ) : (
-            // A-03 login popup পরে যুক্ত হবে; আপাতত click করলে কিছু হয় না
-            <Button type="button" className="h-11 px-[22px] text-base font-semibold">
-              {t("login")}
+          {/* Student: ড্যাশবোর্ড + profile ছবি; user (কোর্স নেই): শুধু profile ছবি (spec 18 Nov, D-B17) */}
+          {auth.status === "student" && (
+            <Button asChild className="h-11 px-[18px] text-base font-semibold">
+              <Link href={routes.dashboard}>
+                <LayoutDashboardIcon className="size-[18px]" />
+                {t("dashboard")}
+              </Link>
             </Button>
+          )}
+          {accountMenu ?? (
+            // A-03 login popup (A-1)
+            <LoginButton focusAfterLogout className="h-11 px-[22px] text-base font-semibold">
+              {t("login")}
+            </LoginButton>
           )}
         </div>
       </div>
@@ -138,12 +157,35 @@ export async function Header() {
   );
 }
 
-function CartLink({ label }: { label: string }) {
-  return (
-    <Button asChild variant="outline" className="size-11 shrink-0">
-      <Link href={routes.cart} aria-label={label}>
-        <ShoppingCartIcon className="size-[22px]" />
-      </Link>
-    </Button>
-  );
+// Login ছাড়া cart icon চাপলে cart page না, login popup (DEC-01)
+function CartLink({
+  label,
+  isLoggedIn,
+  cart,
+  focusAfterLogout = false,
+}: {
+  label: string;
+  isLoggedIn: boolean;
+  /** Login করা থাকলে: সংখ্যা-সহ পড়ার নাম আর badge-এর লেখা */
+  cart: { label: string; countText: string | null };
+  focusAfterLogout?: boolean;
+}) {
+  const icon = <ShoppingCartIcon aria-hidden="true" className="size-[22px]" />;
+
+  if (!isLoggedIn) {
+    return (
+      // Login-এর পর cart-এ (A-B03: যে কাজের জন্য login চাওয়া, সেটা চালিয়ে যাওয়া)
+      <LoginButton
+        variant="outline"
+        aria-label={label}
+        afterLoginHref={routes.cart}
+        focusAfterLogout={focusAfterLogout}
+        className="size-11 shrink-0"
+      >
+        {icon}
+      </LoginButton>
+    );
+  }
+
+  return <CartNavLink href={routes.cart} label={cart.label} countText={cart.countText} />;
 }

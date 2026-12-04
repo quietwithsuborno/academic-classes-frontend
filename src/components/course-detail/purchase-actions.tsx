@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { CheckIcon, ClockIcon, PlayIcon, ShoppingCartIcon } from "lucide-react";
+import { CheckIcon, ClockIcon, LoaderCircleIcon, PlayIcon, ShoppingCartIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { VideoButton, type VideoRequest } from "@/components/video/video-dialog";
 import { useCoursePurchase } from "./course-purchase-state";
 
@@ -11,8 +11,8 @@ import { useCoursePurchase } from "./course-purchase-state";
 export type PurchaseActionsData =
   | {
       kind: "paid";
-      /** Login না থাকলে null: আপাতত কিছু করে না (A-03) */
-      buyNowHref: string | null;
+      /** C-B07: কেনার ধাপ (checkout C-02-এর route নেই, তাই cart); visitor-এ আগে login */
+      buyNowHref: string;
       cartHref: string;
       howToBuyVideo: VideoRequest | null;
       labels: { buyNow: string; addToCart: string; inCart: string; viewCart: string; howToBuy: string };
@@ -31,12 +31,8 @@ export function PurchaseActions({ data }: { data: PurchaseActionsData }) {
     <div className="flex flex-col gap-3 pt-1">
       {data.kind === "paid" && <PaidActions data={data} />}
 
-      {/* ফ্রি course (UI-29): এক চাপে enroll — backend আর login (A-03) ছাড়া আপাতত কিছু করে না */}
-      {data.kind === "free" && (
-        <button type="button" className={primaryButton}>
-          {data.labels.freeEnroll}
-        </button>
-      )}
+      {/* ফ্রি course (UI-29, DEC-06, D-121): এক চাপে enroll → student; visitor-এ আগে login popup */}
+      {data.kind === "free" && <FreeEnrollButton label={data.labels.freeEnroll} />}
 
       {/* ম্যানুয়াল পেমেন্ট যাচাই বাকি (FR-PAY-05, 06): কেনার button নেই */}
       {data.kind === "pending" && (
@@ -56,39 +52,71 @@ export function PurchaseActions({ data }: { data: PurchaseActionsData }) {
 
       {/* Enrolled: "ক্লাস শুরু করো"/"ক্লাস চালিয়ে যাও"। লেকচার দেখার page-এর route এখনো নেই,
           তাই সিলেবাসের "দেখো"-র মতো আপাতত কিছু করে না (P3-3)। */}
-      {data.kind === "enrolled" && (
-        <>
-          <p className="flex items-center justify-center gap-2 text-[16px] font-semibold text-emerald-700 dark:text-emerald-400">
-            <CheckIcon aria-hidden="true" className="size-5" strokeWidth={2.5} />
-            {data.note}
-          </p>
-          <button type="button" className={primaryButton}>
-            <PlayIcon aria-hidden="true" className="size-5 fill-current" />
-            {data.startLabel}
-          </button>
-        </>
-      )}
+      {data.kind === "enrolled" && <EnrolledActions note={data.note} startLabel={data.startLabel} />}
     </div>
   );
 }
 
+function FreeEnrollButton({ label }: { label: string }) {
+  const { isLoggedIn, enrollFree, isEnrolling } = useCoursePurchase();
+  return (
+    <button
+      type="button"
+      aria-haspopup={isLoggedIn ? undefined : "dialog"}
+      aria-busy={isEnrolling}
+      disabled={isEnrolling}
+      onClick={enrollFree}
+      className={cn(primaryButton, "disabled:opacity-80")}
+    >
+      {isEnrolling && <LoaderCircleIcon aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" />}
+      {label}
+    </button>
+  );
+}
+
+/** Enrolled: "ক্লাস শুরু করো"/"ক্লাস চালিয়ে যাও" — লেকচার page-এর route এখনো নেই, তাই আপাতত কিছু করে না (P3-3) */
+function EnrolledActions({ note, startLabel }: { note: string; startLabel: string }) {
+  const { takeEnrollFocus } = useCoursePurchase();
+  const startRef = useRef<HTMLButtonElement>(null);
+  // এইমাত্র ফ্রি এনরোল হলে "ফ্রি এনরোল" button মুছে গেছে — focus নতুন button-এ (keyboard-এ জায়গা না হারায়)
+  useEffect(() => {
+    if (takeEnrollFocus()) startRef.current?.focus();
+  }, [takeEnrollFocus]);
+
+  return (
+    <>
+      <p
+        role="status"
+        className="flex items-center justify-center gap-2 text-[16px] font-semibold text-emerald-700 dark:text-emerald-400"
+      >
+        <CheckIcon aria-hidden="true" className="size-5" strokeWidth={2.5} />
+        {note}
+      </p>
+      <button ref={startRef} type="button" className={primaryButton}>
+        <PlayIcon aria-hidden="true" className="size-5 fill-current" />
+        {startLabel}
+      </button>
+    </>
+  );
+}
+
 function PaidActions({ data }: { data: Extract<PurchaseActionsData, { kind: "paid" }> }) {
-  const { inCart, addToCart } = useCoursePurchase();
+  const { inCart, isLoggedIn, addToCart, buyNow } = useCoursePurchase();
   // "কার্টে যোগ" চাপার পর button-টা link হয়ে যায়; focus যেন হারিয়ে না যায়, তাই নতুন link-এ ফেরানো
   const cartLinkRef = useRef<HTMLAnchorElement>(null);
 
   return (
     <>
-      {data.buyNowHref ? (
-        // C-B07: cart-এ যোগ করে কেনার ধাপে (checkout C-02-এর route এখনো নেই, তাই cart)
-        <Link href={data.buyNowHref} onClick={addToCart} className={primaryButton}>
-          {data.labels.buyNow}
-        </Link>
-      ) : (
-        <button type="button" className={primaryButton}>
-          {data.labels.buyNow}
-        </button>
-      )}
+      {/* C-B07: cart-এ যোগ করে কেনার ধাপে (checkout C-02-এর route এখনো নেই, তাই cart);
+          visitor-এ আগে login popup, login হলে একই কাজ (A-B03) */}
+      <button
+        type="button"
+        aria-haspopup={isLoggedIn ? undefined : "dialog"}
+        onClick={() => buyNow(data.buyNowHref)}
+        className={primaryButton}
+      >
+        {data.labels.buyNow}
+      </button>
 
       {inCart ? (
         // C-B06: "কার্টে আছে ✓ · কার্ট দেখো" → C-01
@@ -103,10 +131,8 @@ function PaidActions({ data }: { data: Extract<PurchaseActionsData, { kind: "pai
       ) : (
         <button
           type="button"
-          onClick={() => {
-            flushSync(addToCart);
-            cartLinkRef.current?.focus();
-          }}
+          aria-haspopup={isLoggedIn ? undefined : "dialog"}
+          onClick={() => addToCart(() => cartLinkRef.current?.focus())}
           className={outlineButton}
         >
           <ShoppingCartIcon aria-hidden="true" className="size-5" />

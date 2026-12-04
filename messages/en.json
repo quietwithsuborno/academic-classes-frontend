@@ -12,7 +12,10 @@
     "cart": "Cart",
     "login": "Login",
     "dashboard": "Dashboard",
-    "profile": "Profile"
+    "profile": "Profile",
+    "logout": "Log out",
+    "accountMenu": "Account menu: {name}",
+    "cartCount": "Cart, {count, plural, one {# course} other {# courses}}"
   },
   "Hero": {
     "sectionLabel": "Introduction",
@@ -207,10 +210,7 @@
       "overviewPlay": "Play the course overview video",
       "overviewTitle": "{title} — overview video",
       "howToBuyTitle": "How to buy — video guide",
-      "close": "Close",
-      "loginTitle": "Log in to watch free videos",
-      "loginText": "Log in or register to watch this course's free classes.",
-      "loginButton": "Log in"
+      "close": "Close"
     },
     "inCart": "In your cart",
     "viewCart": "View cart",
@@ -220,5 +220,11 @@
     "paymentPendingTitle": "Payment under review",
     "paymentPendingText": "We are checking your payment. The course usually unlocks within {hours} hours.",
     "paymentStatus": "See payment status"
+  },
+  "Login": {
+    "title": "Welcome!",
+    "google": "Continue with Google",
+    "terms": "By continuing, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>",
+    "close": "Close"
   }
 }

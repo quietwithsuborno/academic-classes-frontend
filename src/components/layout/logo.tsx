@@ -7,8 +7,6 @@ import { cn } from "@/lib/utils";
 // দুটোই HTML-এ থাকে, CSS (dark: class) ঠিক করে কোনটা দেখাবে,
 // তাই page খোলার সময় ভুল logo ঝলক দেয় না।
 export function Logo({ className }: { className?: string }) {
-  const { light, dark, width, height } = siteConfig.logo;
-
   return (
     <Link
       href={routes.home}
@@ -17,13 +15,24 @@ export function Logo({ className }: { className?: string }) {
         className
       )}
     >
+      <LogoImage className="h-10" />
+    </Link>
+  );
+}
+
+/** শুধু ছবি (link ছাড়া), যেমন login popup-এ; উচ্চতা `className`-এ (যেমন "h-10") */
+export function LogoImage({ className }: { className?: string }) {
+  const { light, dark, width, height } = siteConfig.logo;
+
+  return (
+    <>
       <Image
         src={light}
         alt={siteConfig.name}
         width={width}
         height={height}
         loading="eager"
-        className="h-10 w-auto max-w-full object-contain dark:hidden"
+        className={cn("w-auto max-w-full object-contain dark:hidden", className)}
       />
       <Image
         src={dark}
@@ -31,8 +40,8 @@ export function Logo({ className }: { className?: string }) {
         width={width}
         height={height}
         loading="eager"
-        className="hidden h-10 w-auto max-w-full object-contain dark:block"
+        className={cn("hidden w-auto max-w-full object-contain dark:block", className)}
       />
-    </Link>
+    </>
   );
 }

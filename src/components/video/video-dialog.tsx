@@ -1,8 +1,10 @@
 "use client";
 
-import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { Dialog } from "radix-ui";
-import { LogInIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
+import { useLoginDialog } from "@/components/auth/login-dialog";
+import { growFromOrigin, shrinkToOrigin } from "@/lib/grow-motion";
 import { YOUTUBE_IFRAME_ALLOW, youTubeEmbedUrl } from "@/lib/youtube";
 
 /** কোন ভিডিও চালাতে হবে; লেখা server-এ চালু ভাষায় তৈরি (D-32) */
@@ -17,12 +19,12 @@ export type VideoRequest = {
 
 export type VideoDialogLabels = {
   close: string;
-  loginTitle: string;
-  loginText: string;
-  loginButton: string;
 };
 
-const VideoDialogContext = createContext<((request: VideoRequest) => void) | null>(null);
+/** `origin`: যে button চাপা হলো — popup সেখান থেকে বড় হয়, বন্ধে সেখানে ফেরে (D-120) */
+export type OpenVideo = (request: VideoRequest, origin?: HTMLElement | null) => void;
+
+const VideoDialogContext = createContext<OpenVideo | null>(null);
 
 /** Page-এর যেকোনো জায়গা থেকে popup player খোলা (কেনার card, সিলেবাস, পরে ভাসমান button — P3-8) */
 export function useVideoDialog() {
@@ -36,9 +38,8 @@ export function useVideoDialog() {
 // popup-এর ভেতরে আটকে থাকে, বন্ধ হলে focus আগের button-এ ফেরে, পেছনের page scroll হয় না।
 // iframe শুধু popup খোলা থাকলে DOM-এ থাকে — বন্ধ করলে মুছে যায়, তাই ভিডিও/শব্দও থামে।
 //
-// Login: login দরকার এমন ভিডিওতে visitor চাপলে আগে login-এর বার্তা, তারপর ভিডিও (spec: "আগে
-// login/registration-এর popup, তারপর ভিডিও")। আসল login popup (A-03) এখনো নেই, তাই আপাতত
-// "লগইন করো" চাপলে mock হিসেবে logged-in ধরে সোজা ভিডিও চালায়; A-03 এলে এখানে সেটা খুলবে।
+// Login: login দরকার এমন ভিডিওতে visitor চাপলে আগে login popup (A-03), login হলে সেই ভিডিও নিজে
+// থেকে চালু (spec 3.2 "আগে login, তারপর ভিডিও"; A-B03, D-118)। আগের mock বার্তা (D-104) বাদ।
 export function VideoDialogProvider({
   isLoggedIn,
   labels,
@@ -49,60 +50,70 @@ export function VideoDialogProvider({
   children: ReactNode;
 }) {
   const [request, setRequest] = useState<VideoRequest | null>(null);
-  // TODO(A-03): আসল login হলে এই mock state বাদ, auth store থেকে পড়া
-  const [mockLoggedIn, setMockLoggedIn] = useState(isLoggedIn);
-  const needsLogin = Boolean(request?.requiresLogin) && !mockLoggedIn;
+  const openLogin = useLoginDialog();
 
   // Radix নিজে focus ফেরায় শুধু তার নিজের Dialog.Trigger-এ; আমাদের button-গুলো page-এর নানা জায়গায়,
-  // তাই খোলার মুহূর্তের button মনে রেখে বন্ধ হলে সেখানে focus ফেরানো (keyboard-এ জায়গা না হারায়)।
-  const returnFocusRef = useRef<HTMLElement | null>(null);
-  const openVideo = (next: VideoRequest) => {
-    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  // তাই খোলার button মনে রেখে বন্ধ হলে সেখানে focus ফেরানো (keyboard-এ জায়গা না হারায়)। একই button
+  // থেকে popup বড় হয়ে ওঠে আর বন্ধে সেখানে ফেরে (D-120)। Click-এ Safari button-এ focus দেয় না, তাই
+  // button নিজে আসে `origin`-এ; না এলে তখনকার focus-ওয়ালা element।
+  const originRef = useRef<HTMLElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const closingRef = useRef(false);
+
+  const showVideo = (next: VideoRequest, origin?: HTMLElement | null) => {
+    originRef.current = origin ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    closingRef.current = false;
     setRequest(next);
+  };
+  const openVideo: OpenVideo = (next, origin) => {
+    // Login popup বন্ধ হলে focus খোলার button-এ ফেরে, তারপর ভিডিও — তাই বন্ধের পরও focus ঠিক জায়গায়
+    if (next.requiresLogin && !isLoggedIn) openLogin({ afterLogin: () => showVideo(next, origin) });
+    else showVideo(next, origin);
+  };
+
+  // Popup DOM-এ বসার মুহূর্তেই (ref callback) আসল জায়গা মেপে button থেকে বড় হওয়া শুরু
+  const attachPanel = useCallback((node: HTMLDivElement | null) => {
+    panelRef.current = node;
+    if (node) growFromOrigin(node, backdropRef.current, originRef.current);
+  }, []);
+
+  // Esc, পেছনে চাপা বা ✕ — সব পথে আগে button-এ ফেরার animation, শেষ হলে popup মোছে
+  const close = () => {
+    const panel = panelRef.current;
+    if (closingRef.current) return;
+    if (!panel) {
+      setRequest(null);
+      return;
+    }
+    closingRef.current = true;
+    shrinkToOrigin(panel, backdropRef.current, originRef.current, () => {
+      closingRef.current = false;
+      setRequest(null);
+    });
   };
 
   return (
     <VideoDialogContext.Provider value={openVideo}>
       {children}
-      <Dialog.Root open={request !== null} onOpenChange={(open) => !open && setRequest(null)}>
+      <Dialog.Root open={request !== null} onOpenChange={(open) => !open && close()}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/80 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
+          {/* Animation সব `grow-motion.ts`-এ (Web Animations API); তাই এখানে CSS animation নেই — থাকলে Radix
+              বন্ধের সময় আবার অপেক্ষা করত */}
+          <Dialog.Overlay ref={backdropRef} className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md" />
           <Dialog.Content
+            ref={attachPanel}
             onCloseAutoFocus={(event) => {
-              const target = returnFocusRef.current;
+              const target = originRef.current;
               if (target?.isConnected) {
                 event.preventDefault();
                 target.focus();
               }
             }}
-            className="fixed top-1/2 left-1/2 z-50 flex w-[min(960px,calc(100%-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none"
+            // মাঝখানে বসানো `inset-0 m-auto` দিয়ে, translate দিয়ে না — animation-এর transform-এর সাথে যেন না মেশে
+            className="fixed inset-0 z-50 m-auto flex h-fit w-[min(960px,calc(100%-32px))] origin-top-left flex-col gap-3 outline-none will-change-transform"
           >
-            {request && needsLogin && (
-              <div className="mx-auto flex w-full max-w-[420px] flex-col items-center gap-3 rounded-xl border bg-card p-6 text-center text-card-foreground">
-                <Dialog.Close
-                  aria-label={labels.close}
-                  className="-mt-2 -mr-2 flex size-11 items-center justify-center self-end rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
-                >
-                  <XIcon aria-hidden="true" className="size-5" />
-                </Dialog.Close>
-                <span className="-mt-6 flex size-14 items-center justify-center rounded-full bg-secondary text-primary">
-                  <LogInIcon aria-hidden="true" className="size-7" />
-                </span>
-                <Dialog.Title className="text-xl font-bold">{labels.loginTitle}</Dialog.Title>
-                <Dialog.Description className="text-[15px] leading-relaxed text-muted-foreground">
-                  {labels.loginText}
-                </Dialog.Description>
-                <button
-                  type="button"
-                  onClick={() => setMockLoggedIn(true)}
-                  className="mt-1 flex h-12 w-full items-center justify-center rounded-md bg-primary text-base font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  {labels.loginButton}
-                </button>
-              </div>
-            )}
-
-            {request && !needsLogin && (
+            {request && (
               <>
                 <div className="flex items-center justify-between gap-3">
                   <Dialog.Title className="min-w-0 truncate text-base font-semibold text-white lg:text-lg">
@@ -117,7 +128,7 @@ export function VideoDialogProvider({
                 </div>
                 {/* ভিডিওর নিজের কোনো বর্ণনা নেই; screen reader-এর জন্য শিরোনামই যথেষ্ট */}
                 <Dialog.Description className="sr-only">{request.title}</Dialog.Description>
-                <div className="aspect-video overflow-hidden rounded-lg bg-black shadow-2xl">
+                <div className="aspect-video overflow-hidden rounded-xl bg-black shadow-2xl ring-1 ring-white/10">
                   <iframe
                     src={youTubeEmbedUrl(request.videoId)}
                     title={request.title}
@@ -147,7 +158,12 @@ export function VideoButton({
 }) {
   const open = useVideoDialog();
   return (
-    <button type="button" aria-haspopup="dialog" onClick={() => open(video)} className={className}>
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={(event) => open(video, event.currentTarget)}
+      className={className}
+    >
       {children}
     </button>
   );

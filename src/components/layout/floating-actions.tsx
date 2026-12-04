@@ -13,12 +13,14 @@ export async function FloatingActions({
   triggerId?: string | null;
 }) {
   const t = await getTranslations("QuickActions");
-  const auth = getMockAuth();
+  const auth = await getMockAuth();
 
   const actions: FloatingDockAction[] = quickActions[auth.status].map((action) => ({
     key: action.key,
     href: action.href,
     emphasis: action.emphasis,
+    opensLogin: action.opensLogin,
+    afterLoginHref: action.afterLoginHref,
     label: t(action.key),
   }));
 

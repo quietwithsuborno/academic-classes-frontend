@@ -15,6 +15,7 @@ import {
   VideoIcon,
   type LucideIcon,
 } from "lucide-react";
+import { useOpenLoginFor, type AfterLoginHref } from "@/components/auth/login-dialog";
 import { SocialIcon } from "@/components/layout/social-icon";
 import { useVideoDialog, type VideoRequest } from "@/components/video/video-dialog";
 import { cn } from "@/lib/utils";
@@ -22,8 +23,14 @@ import type { QuickActionKey } from "@/lib/types";
 
 export type FloatingDockAction = {
   key: QuickActionKey;
-  /** null = link না, button (লগইন → A-03 popup, পরে) */
+  /** null = link না, button */
   href: string | null;
+  /** true = চাপলে login popup (A-03); visitor-এর "লগইন", "কার্ট" (DEC-01), P-03-এর কেনার button */
+  opensLogin?: boolean;
+  /** Login-এর পর: string = সেই page, null = একই page-এ থাকা, না দিলে সাধারণ login (D-118) */
+  afterLoginHref?: AfterLoginHref;
+  /** শুধু client-এ বসানো (server থেকে function আসে না), যেমন P-03-এর "এখনই কিনুন" → cart-এ যোগ */
+  onClick?: () => void;
   emphasis: "primary" | "outline";
   label: string;
   /** থাকলে icon-এর জায়গায় বড় করে দাম (P-03-এর "৳দাম এখনই কিনুন", wireframe 06) */
@@ -81,6 +88,7 @@ export function FloatingDock({
 }) {
   // Server আর browser দুই জায়গায় শুরুতে লুকানো, তাই hydration mismatch নেই
   const [visible, setVisible] = useState(false);
+  const openLoginFor = useOpenLoginFor();
   // "scroll" ধরনের জন্য page-এর একদম উপরের অদৃশ্য ৪৮px-এর দাগ (নিচে render হয়)
   const topSentinel = useRef<HTMLDivElement>(null);
 
@@ -197,9 +205,16 @@ export function FloatingDock({
               </DockVideoButton>
             );
           }
-          // লগইন: A-03 popup পরে আসবে, তাই আপাতত button (header-এর লগইনের মতো, কাজ করে না)
+          // href ছাড়া = button: `opensLogin` হলে login popup; বাকিগুলো (যেমন ক্লাস শুরু) এখনো কিছু করে না
           return action.href === null ? (
-            <button key={action.key} type="button" aria-label={action.ariaLabel} className={className}>
+            <button
+              key={action.key}
+              type="button"
+              aria-label={action.ariaLabel}
+              aria-haspopup={action.opensLogin ? "dialog" : undefined}
+              onClick={action.onClick ?? (action.opensLogin ? () => openLoginFor(action.afterLoginHref) : undefined)}
+              className={className}
+            >
               {content}
             </button>
           ) : (
@@ -253,7 +268,12 @@ function DockVideoButton({
 }) {
   const openVideo = useVideoDialog();
   return (
-    <button type="button" aria-haspopup="dialog" onClick={() => openVideo(video)} className={className}>
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={(event) => openVideo(video, event.currentTarget)}
+      className={className}
+    >
       {children}
     </button>
   );

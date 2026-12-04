@@ -89,8 +89,14 @@ export const openQuestionConfig = {
 // Visitor-এর ৩য় button (কার্ট) পরে Admin বদলাতে পারবেন (CR-05)।
 export const quickActions: Record<AuthStatus, QuickAction[]> = {
   visitor: [
-    { key: "login", href: null, emphasis: "primary" }, // A-03 popup, পরে
+    { key: "login", href: null, emphasis: "primary", opensLogin: true }, // A-03 popup
     { key: "courses", href: routes.courses, emphasis: "outline" },
+    // login ছাড়া cart → popup (DEC-01), login-এর পর cart-এ (A-B03)
+    { key: "cart", href: null, emphasis: "outline", opensLogin: true, afterLoginHref: routes.cart },
+  ],
+  // UI-16 খোলা (login করা কিন্তু কোর্স নেই — কোন button): অস্থায়ীভাবে কোর্সসমূহ আর কার্ট (D-115)
+  user: [
+    { key: "courses", href: routes.courses, emphasis: "primary" },
     { key: "cart", href: routes.cart, emphasis: "outline" },
   ],
   student: [

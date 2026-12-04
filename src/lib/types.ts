@@ -8,12 +8,13 @@ export type { Locale };
 // ---------- Login অবস্থা ----------
 
 /**
- * কোন ধরনের user page দেখছে।
- * UI-16 (login করা কিন্তু enrolled নয়)-এর উত্তর এলে এখানে নতুন ধরন যোগ হবে।
+ * কোন ধরনের user page দেখছে (D-115, spec D-B17):
+ * visitor = login নেই; user = login করা, কোনো কোর্স নেই; student = অন্তত একটা কোর্স আছে।
  */
-export type AuthStatus = "visitor" | "student";
+export type AuthStatus = "visitor" | "user" | "student";
+export type LoggedInStatus = Exclude<AuthStatus, "visitor">;
 
-export interface StudentUser {
+export interface AuthUser {
   id: string;
   name: string;
   /** ছবি না থাকলে null; তখন নামের প্রথম অক্ষর দেখানো হবে */
@@ -22,7 +23,7 @@ export interface StudentUser {
 
 export type AuthState =
   | { status: "visitor" }
-  | { status: "student"; user: StudentUser };
+  | { status: LoggedInStatus; user: AuthUser };
 
 // ---------- Navigation ----------
 
@@ -57,8 +58,12 @@ export type QuickActionKey =
 
 export interface QuickAction {
   key: QuickActionKey;
-  /** null মানে link না, button (যেমন login popup A-03 খোলে) */
+  /** null মানে link না, button */
   href: string | null;
+  /** true = চাপলে login popup (A-03) খোলে */
+  opensLogin?: boolean;
+  /** Login-এর পর যে page-এ যাবে (যেমন cart); না দিলে সাধারণ login (D-118) */
+  afterLoginHref?: string;
   /** primary = গাঢ় রঙের (প্রথম button), outline = বাকি দুটো */
   emphasis: "primary" | "outline";
 }

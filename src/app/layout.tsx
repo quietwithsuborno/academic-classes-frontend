@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hind_Siliguri } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
+import { LoginDialogRoot } from "@/components/auth/login-dialog-root";
 import { Footer } from "@/components/layout/footer";
 import { FooterGate } from "@/components/layout/footer-gate";
 import { Header } from "@/components/layout/header";
@@ -35,13 +36,16 @@ export default async function RootLayout({
       <body className={`${hindSiliguri.variable} font-sans antialiased`}>
         <NextIntlClientProvider>
           <ThemeProvider>
-            {/* সব page-এ একই header (D-18) */}
-            <Header />
-            {children}
-            {/* সব page-এ একই footer (D-47); শুধু course details-এ নেই (FooterGate, D-88) */}
-            <FooterGate>
-              <Footer />
-            </FooterGate>
+            {/* Login popup সব page-এ একটাই (A-03); header আর page-এর button এটা খোলে */}
+            <LoginDialogRoot>
+              {/* সব page-এ একই header (D-18) */}
+              <Header />
+              {children}
+              {/* সব page-এ একই footer (D-47); শুধু course details-এ নেই (FooterGate, D-88) */}
+              <FooterGate>
+                <Footer />
+              </FooterGate>
+            </LoginDialogRoot>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>
