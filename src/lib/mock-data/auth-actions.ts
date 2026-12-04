@@ -11,20 +11,29 @@ import {
   mockAccountSeed,
 } from "./auth";
 import { getMockCourses } from "./courses";
+import { MOCK_PROFILE_COOKIE, mockProfileSeed } from "./profile";
 
 // Mock login/logout আর account-এর কাজ (D-114, D-123): login popup, avatar menu, কেনার card থেকে ডাকা হয়।
 // Backend এলে: Google OAuth → আমাদের session (spec A-B21), cart আর enroll-এর API; এই function-গুলো তখন বদলাবে।
 
 const cookieOptions = { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true } as const;
 
-/** Login করে কোন ধরনের account হলো তা ফেরত দেয় (student হলে client Dashboard-এ পাঠায়, D-B17) */
-export async function mockLogin(): Promise<LoggedInStatus> {
+/**
+ * Login করে ফেরত দেয়: কোন ধরনের account (student হলে client Dashboard-এ পাঠায়, D-B17), আর A-04 তথ্যের
+ * popup আসবে কি না (তাহলে login-এর আগে চাওয়া কাজ popup-এর পরে চলে, D-124)
+ */
+export async function mockLogin(): Promise<{ status: LoggedInStatus; profilePending: boolean }> {
   const store = await cookies();
   const seed = mockAccountSeed[MOCK_LOGIN_AS];
   store.set(MOCK_AUTH_COOKIE, MOCK_LOGIN_AS, cookieOptions);
   store.set(MOCK_ENROLLED_COOKIE, seed.enrolled.join(","), cookieOptions);
   store.set(MOCK_CART_COOKIE, seed.cart.join(","), cookieOptions);
-  return seed.enrolled.length > 0 ? "student" : "user";
+  // A-04-এর তথ্য: নতুন account-এ popup বাকি (D-125)
+  store.set(MOCK_PROFILE_COOKIE, JSON.stringify(mockProfileSeed[MOCK_LOGIN_AS]), cookieOptions);
+  return {
+    status: seed.enrolled.length > 0 ? "student" : "user",
+    profilePending: mockProfileSeed[MOCK_LOGIN_AS].popupPending,
+  };
 }
 
 export async function mockLogout(): Promise<void> {
@@ -32,6 +41,7 @@ export async function mockLogout(): Promise<void> {
   store.delete(MOCK_AUTH_COOKIE);
   store.delete(MOCK_ENROLLED_COOKIE);
   store.delete(MOCK_CART_COOKIE);
+  store.delete(MOCK_PROFILE_COOKIE);
 }
 
 /** Cart-এ যোগ (login ছাড়া কিছু করে না; আগে থেকে থাকলে বা enrolled হলে আবার যোগ হয় না) */

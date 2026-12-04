@@ -3,6 +3,7 @@
 //   mock_auth     = কোন mock account-এ login ("user" বা "student"); না থাকলে visitor
 //   mock_cart     = cart-এ থাকা course-এর slug, কমা দিয়ে
 //   mock_enrolled = enrolled course-এর slug (কেনা বা ফ্রি এনরোল), কমা দিয়ে
+//   mock_profile  = A-04-এর তথ্য আর popup বাকি কি না (JSON) — `profile.ts`
 // অবস্থা হিসাব হয় data থেকে (spec D-B17): login করা + অন্তত একটা enrolled course = student, নাহলে user।
 //
 // Google button চাপলে কোন mock account-এ login, তা নিচের MOCK_LOGIN_AS-এ:
@@ -23,7 +24,7 @@ export const MOCK_LOGIN_AS: LoggedInStatus = "user";
 /** কোন mock account; নাম আর শুরুর data */
 export type MockAccount = LoggedInStatus;
 
-const mockUsers: Record<MockAccount, AuthUser> = {
+export const mockUsers: Record<MockAccount, AuthUser> = {
   user: { id: "usr_001", name: "তানিয়া ইসলাম", avatarUrl: null },
   student: { id: "stu_001", name: "রাফি আহমেদ", avatarUrl: null },
 };

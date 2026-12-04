@@ -3,6 +3,7 @@ import { Hind_Siliguri } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { LoginDialogRoot } from "@/components/auth/login-dialog-root";
+import { ProfilePromptRoot } from "@/components/auth/profile-prompt-root";
 import { Footer } from "@/components/layout/footer";
 import { FooterGate } from "@/components/layout/footer-gate";
 import { Header } from "@/components/layout/header";
@@ -45,6 +46,8 @@ export default async function RootLayout({
               <FooterGate>
                 <Footer />
               </FooterGate>
+              {/* Login-এর পরের তথ্যের popup (A-04): শুধু popup বাকি থাকলে বসে */}
+              <ProfilePromptRoot />
             </LoginDialogRoot>
           </ThemeProvider>
         </NextIntlClientProvider>

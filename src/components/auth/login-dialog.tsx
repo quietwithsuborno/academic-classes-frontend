@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { requestAuthFocus, useAuthFocusTarget } from "./auth-focus";
 import { GoogleIcon } from "./google-icon";
+import { deferUntilProfileDone } from "./profile-gate";
 
 /** Popup-এর সব লেখা server-এ চালু ভাষায় তৈরি (D-32); `terms`-এ শর্তাবলি ও গোপনীয়তা নীতির link */
 export type LoginDialogLabels = {
@@ -66,11 +67,14 @@ export function LoginDialogProvider({
   // যে কাজের জন্য খোলা (না থাকলে null = সাধারণ login), আর login সফল হলে চালানোর কাজ
   const optionsRef = useRef<LoginOptions | null>(null);
   const pendingActionRef = useRef<(() => void) | null>(null);
+  // Login-এর পরে A-04 তথ্যের popup আসবে কি না — তাহলে কাজ সেই popup-এর পরে (D-124)
+  const profilePendingRef = useRef(false);
 
   const openLogin = (options?: LoginOptions) => {
     returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     optionsRef.current = options ?? null;
     pendingActionRef.current = null;
+    profilePendingRef.current = false;
     setOpen(true);
   };
 
@@ -79,11 +83,12 @@ export function LoginDialogProvider({
   // Backend এলে এখানে Google-এর OAuth শুরু হবে।
   const continueWithGoogle = () => {
     startLogin(async () => {
-      const status = await mockLogin();
+      const { status, profilePending } = await mockLogin();
       const options = optionsRef.current;
       if (options) {
         // popup বন্ধের পর (onCloseAutoFocus) চলবে, যাতে focus আগে খোলার button-এ ফেরে
         pendingActionRef.current = options.afterLogin ?? null;
+        profilePendingRef.current = profilePending;
         router.refresh();
       } else {
         returnFocusRef.current = null; // "লগইন" button আর থাকবে না…
@@ -125,9 +130,13 @@ export function LoginDialogProvider({
               if (target?.isConnected) target.focus();
               // Login-এর পরের কাজ (শুধু সফল login-এ বসানো থাকে; Esc/× দিলে null)
               const action = pendingActionRef.current;
+              const wasContextual = optionsRef.current !== null;
               pendingActionRef.current = null;
               optionsRef.current = null;
-              action?.();
+              // A-04 তথ্যের popup আসছে: কাজ আর ফেরার button সেই popup-এর জন্য রেখে দেওয়া (D-124)
+              if (wasContextual && profilePendingRef.current) deferUntilProfileDone(action, target ?? null);
+              else action?.();
+              profilePendingRef.current = false;
             }}
             className={cn(
               // Mobile: দুই পাশে ১২px রেখে প্রায় পুরো চওড়া, padding ২২px; sm থেকে ৪৪০px, padding ৩২px।

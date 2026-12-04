@@ -226,5 +226,34 @@
     "google": "Continue with Google",
     "terms": "By continuing, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>",
     "close": "Close"
+  },
+  "ProfilePrompt": {
+    "title": "Tell us a little about yourself",
+    "close": "Close",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Your full name",
+    "mobile": "Mobile number",
+    "guardianMobile": "Guardian's mobile number",
+    "mobilePlaceholder": "01XXXXXXXXX",
+    "address": "Address",
+    "addressPlaceholder": "District, upazila / area",
+    "grade": "Class",
+    "group": "Group",
+    "institution": {
+      "school": "School name",
+      "college": "College name",
+      "any": "School / college name"
+    },
+    "institutionPlaceholder": {
+      "school": "Your school's name",
+      "college": "Your college's name",
+      "any": "Your school/college name"
+    },
+    "save": "Save",
+    "errors": {
+      "mobile": "Enter a valid number: 11 digits, starting with 01",
+      "nameShort": "Name must be at least 2 characters",
+      "addressShort": "Address must be at least 3 characters"
+    }
   }
 }

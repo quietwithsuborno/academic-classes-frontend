@@ -226,5 +226,34 @@
     "google": "Google দিয়ে চালিয়ে যাও",
     "terms": "চালিয়ে গেলে তুমি আমাদের <terms>শর্তাবলি</terms> ও <privacy>গোপনীয়তা নীতি</privacy> মেনে নিচ্ছ",
     "close": "বন্ধ করো"
+  },
+  "ProfilePrompt": {
+    "title": "তোমার সম্পর্কে একটু জানাও",
+    "close": "বন্ধ করো",
+    "fullName": "পূর্ণ নাম",
+    "fullNamePlaceholder": "তোমার পূর্ণ নাম",
+    "mobile": "মোবাইল নম্বর",
+    "guardianMobile": "অভিভাবকের মোবাইল নম্বর",
+    "mobilePlaceholder": "01XXXXXXXXX",
+    "address": "ঠিকানা",
+    "addressPlaceholder": "জেলা, উপজেলা / এলাকা",
+    "grade": "শ্রেণি",
+    "group": "বিভাগ",
+    "institution": {
+      "school": "স্কুলের নাম",
+      "college": "কলেজের নাম",
+      "any": "স্কুল / কলেজের নাম"
+    },
+    "institutionPlaceholder": {
+      "school": "তোমার স্কুলের নাম",
+      "college": "তোমার কলেজের নাম",
+      "any": "তোমার স্কুল/কলেজের নাম"
+    },
+    "save": "সেভ করো",
+    "errors": {
+      "mobile": "সঠিক নম্বর দাও: ১১ সংখ্যা, 01 দিয়ে শুরু",
+      "nameShort": "নাম কমপক্ষে ২ অক্ষরের দাও",
+      "addressShort": "ঠিকানা কমপক্ষে ৩ অক্ষরের দাও"
+    }
   }
 }

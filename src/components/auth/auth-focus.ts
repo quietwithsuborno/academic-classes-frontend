@@ -29,3 +29,12 @@ export function useAuthFocusTarget<T extends HTMLElement>(target: AuthFocusTarge
   }, [target]);
   return ref;
 }
+
+/**
+ * এখনই দেখা যাওয়া profile ছবির button-এ focus (popup বন্ধের পর যখন ফেরার জায়গা নেই, যেমন A-04-এর পরে)।
+ * ছবির button-এ `data-auth-target="account"` থাকে (account-menu)।
+ */
+export function focusAccountButton() {
+  const buttons = document.querySelectorAll<HTMLElement>('[data-auth-target="account"]');
+  Array.from(buttons).find((button) => button.getClientRects().length > 0)?.focus();
+}

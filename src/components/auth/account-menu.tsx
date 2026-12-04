@@ -26,6 +26,7 @@ export function AccountMenu({
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
         ref={triggerRef}
+        data-auth-target="account"
         aria-label={labels.trigger}
         className={cn(
           // ৪৪px চাপার জায়গা, ভেতরে ৪০px গোল ছবি (আগের মাপ, D-12)

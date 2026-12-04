@@ -115,7 +115,37 @@ export interface Grade {
   iconUrl: string | null;
   /** ছোট সংখ্যা আগে দেখায় */
   sortOrder: number;
+  /** A-04-এর শেষ ঘর "স্কুলের নাম" না "কলেজের নাম" (A-B14, A-B15) */
+  institution: "school" | "college";
+  /** বিভাগ (বিজ্ঞান/মানবিক/ব্যবসায় শিক্ষা) বাছতে হয় কি না, যেমন এসএসসি-এইচএসসি হ্যাঁ, ৬ষ্ঠ–৮ম না (A-B14) */
+  hasGroups: boolean;
 }
+
+/** বিভাগ: Admin-এর তালিকা থেকে, শ্রেণির মতোই (A-B15) */
+export interface StudentGroup {
+  id: string;
+  slug: string;
+  name: LocalizedText;
+  sortOrder: number;
+}
+
+// ---------- Student-এর তথ্য (A-04, spec 5.5) ----------
+
+/** A-04 popup-এর ঘরগুলো; সব ঐচ্ছিক, না দিলে null। নম্বর English সংখ্যায় (A-B16) */
+export interface StudentProfile {
+  fullName: string | null;
+  mobile: string | null;
+  guardianMobile: string | null;
+  address: string | null;
+  /** Grade.slug */
+  gradeSlug: string | null;
+  /** StudentGroup.slug; শুধু বিভাগওয়ালা শ্রেণিতে */
+  groupSlug: string | null;
+  /** স্কুল বা কলেজের নাম */
+  institutionName: string | null;
+}
+
+export type ProfileField = keyof StudentProfile;
 
 // ---------- কোর্স (Spec 2.3, 2.5) ----------
 
