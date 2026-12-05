@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
@@ -23,6 +23,13 @@ const hindSiliguri = Hind_Siliguri({
 export const metadata: Metadata = {
   title: "Academic Classes",
   description: "এসএসসি ও এইচএসসি শিক্ষার্থীদের জন্য অনলাইন কোর্স",
+};
+
+// viewport-fit=cover: iPhone-এ page পুরো screen জুড়ে বসে, আর CSS-এর env(safe-area-inset-*) আসল মাপ পায়
+// (না দিলে সব inset ০)। নিচের home indicator / landscape-এর notch-এর জায়গা ছাড়ে dock, WhatsApp,
+// footer আর body-র padding (H-4, D-133)।
+export const viewport: Viewport = {
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({

@@ -172,7 +172,10 @@ export function FloatingDock({
       <nav
         aria-label={navLabel}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-30 grid gap-2.5 px-3.5 pt-4 pb-[18px] lg:hidden",
+          "fixed inset-x-0 bottom-0 z-30 grid gap-2.5 pt-4 lg:hidden",
+          // iPhone safe area (D-133): নিচে home indicator-এর জায়গা, landscape-এ পাশে notch-এর জায়গা।
+          // অন্য সব device-এ env() = ০, তাই আগের মতোই ১৮px নিচে আর ১৪px পাশে।
+          "pb-[calc(18px+env(safe-area-inset-bottom))] pl-[max(14px,env(safe-area-inset-left))] pr-[max(14px,env(safe-area-inset-right))]",
           // Button-এর পেছনের page ঝাপসা (D-57): আধা-স্বচ্ছ পটভূমি + backdrop blur।
           // উপরের ১৬px-এ mask দিয়ে ঝাপসা ধীরে মিলিয়ে যায়, তাই কঠিন দাগ বা "বার" মনে হয় না।
           // ৮৫% ঘন পটভূমি + ১৬px blur: নিচের লেখা পড়া যায় না, শুধু ঝাপসা রঙের আভা।
@@ -239,6 +242,7 @@ export function FloatingDock({
         Mobile: শুরুতে নিচ থেকে ২০px উপরে; ৩ button উঠলে তাদের উপরে সরে যায়
         (visitor: নিচ থেকে ৯২px, student: ৯৬px — wireframe 03/04)। সরা transform দিয়ে (D-39)।
         Desktop: সবসময় ডান-নিচে।
+        iPhone safe area (D-133): bottom-এ inset যোগ; dock-ও সমান উঁচু হয়, তাই উপরে সরার মাপ (72/76px) একই।
       */}
       <a
         href={whatsapp.href}
@@ -246,11 +250,11 @@ export function FloatingDock({
         rel="noopener noreferrer"
         aria-label={whatsapp.label}
         className={cn(
-          "fixed right-4 bottom-5 z-30 flex size-[58px] items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_6px_16px_rgb(0_0_0/0.30)]",
+          "fixed right-[max(16px,env(safe-area-inset-right))] bottom-[calc(20px+env(safe-area-inset-bottom))] z-30 flex size-[58px] items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_6px_16px_rgb(0_0_0/0.30)]",
           "transition-[translate] duration-300 ease-out motion-reduce:transition-none",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
           shown && (isLarge ? "-translate-y-[76px]" : "-translate-y-[72px]"),
-          "lg:right-7 lg:bottom-7 lg:size-[60px] lg:translate-y-0"
+          "lg:right-[max(28px,env(safe-area-inset-right))] lg:bottom-[calc(28px+env(safe-area-inset-bottom))] lg:size-[60px] lg:translate-y-0"
         )}
       >
         {/* ঢেউ (D-56): ৩ সেকেন্ড পর পর একটা সবুজ বৃত্ত বাইরে ছড়িয়ে মিলিয়ে যায়।

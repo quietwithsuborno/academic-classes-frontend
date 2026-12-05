@@ -10,7 +10,10 @@ export function BackToTop({ label }: { label: string }) {
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     // Keyboard/screen reader user-এর focus-ও উপরে আনা (header-এর প্রথম link, মানে logo);
     // নইলে পরের Tab আবার footer থেকে শুরু হতো। preventScroll: মসৃণ ওঠায় বাধা না দিতে।
-    document.querySelector<HTMLElement>("header a")?.focus({ preventScroll: true });
+    // Header-এ phone আর desktop-এর আলাদা সারি, একটা সবসময় লুকানো (display: none) — লুকানো link-এ focus()
+    // চুপচাপ কিছু করে না, তাই দেখা যায় এমন প্রথমটা (H-2-এ পাওয়া bug: desktop-এ focus footer-এই থেকে যেত)।
+    const links = document.querySelectorAll<HTMLElement>("header a");
+    [...links].find((link) => link.getClientRects().length > 0)?.focus({ preventScroll: true });
   }
 
   return (

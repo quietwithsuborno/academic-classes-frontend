@@ -145,9 +145,19 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* iPhone landscape-এ notch-এর পাশের জায়গা ছেড়ে দেওয়া (viewport-fit=cover, D-133)। অন্য সব জায়গায় ০। */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
   html {
     @apply font-sans;
+  }
+  /* Keyboard focus-এর সাধারণ চিহ্ন: ২px pink outline (accessibility নিয়ম, D-132)। যেসব link/button-এ নিজের
+     focus class নেই (header-এর link, filter chip, footer-এর link…), সেখানে browser-এর পাতলা default ring-এর
+     বদলে এটা। Base layer-এ, তাই component-এর নিজের class (shadcn-এর ring, `outline-none`) সবসময় জেতে। */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 }
 /* ---------- Page-এর ভেতরে মসৃণ scroll (D-28) ---------- */

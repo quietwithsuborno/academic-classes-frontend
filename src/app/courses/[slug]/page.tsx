@@ -534,8 +534,9 @@ async function CourseDetailContent({ params }: Props) {
       <CoursePurchaseProvider courseSlug={course.slug} initialInCart={access.inCart} isLoggedIn={isLoggedIn}>
         {/* overflow-x-clip: mobile-এ card-এর pink ঢেউ কিনারার বাইরে গেলে পাশের scroll তৈরি না হয়
             (clip, hidden না — hidden দিলে ভেতরের sticky কাজ করত না) */}
-        {/* pb-28 (mobile): page-এর শেষ অংশ ভাসমান ৩ button-এর (~৯৮px) নিচে ঢাকা না পড়ে (P-03-এ footer নেই) */}
-        <main className="overflow-x-clip pb-28 lg:pb-16">
+        {/* pb-28 (mobile): page-এর শেষ অংশ ভাসমান ৩ button-এর (~৯৮px) নিচে ঢাকা না পড়ে (P-03-এ footer নেই)।
+            iPhone-এ dock safe area-র মাপে উঁচু হয়, তাই এখানেও সেটা যোগ (D-133)। */}
+        <main className="overflow-x-clip pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-16">
           {/* Desktop-এ ৩টা জায়গা grid-এ বাঁধা: নাম (১ম কলাম, ১ম সারি), tab (১ম কলাম, ২য় সারি),
               কেনার card (২য় কলাম, দুই সারি জুড়ে)। Card দুই সারি জুড়ে থাকায় sticky হয়ে tab-এর অংশ শেষ
               হওয়া পর্যন্ত পাশে থাকে, তারপর থামে (C-B03, C-B20)। আটকানোর হিসাব `StickyPurchaseFrame`-এ (D-85)। `grid-rows-[auto_1fr]`: card-এর

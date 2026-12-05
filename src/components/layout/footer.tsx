@@ -40,7 +40,7 @@ export async function Footer() {
   return (
     <footer className="border-t">
       {/* Mobile-এ নিচে ১০৪px ফাঁকা: ভাসমান ৩ button আর WhatsApp যেন © না ঢাকে (B-05) */}
-      <div className="mx-auto max-w-[1200px] px-4 pt-7 pb-[104px] lg:px-6 lg:pt-11 lg:pb-7">
+      <div className="mx-auto max-w-[1200px] px-4 pt-7 pb-[calc(104px+env(safe-area-inset-bottom))] lg:px-6 lg:pt-11 lg:pb-[calc(28px+env(safe-area-inset-bottom))]">
         <div className="grid grid-cols-2 gap-x-4 gap-y-6 text-[15px] md:grid-cols-3 md:gap-x-8 lg:grid-cols-4 lg:gap-9">
           {/* ১. Logo ও পরিচিতি: mobile-এ পাশাপাশি, desktop-এ একটার নিচে আরেকটা */}
           <div className="col-span-2 flex items-start gap-3 md:col-span-1 md:row-span-2 md:flex-col lg:row-auto">

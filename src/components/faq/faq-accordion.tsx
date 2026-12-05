@@ -43,7 +43,7 @@ export function FaqAccordion({ items }: { items: FaqAccordionItem[] }) {
             </AccordionPrimitive.Trigger>
           </AccordionPrimitive.Header>
           {/* খোলা/বন্ধের উচ্চতা animation: tw-animate-css-এর accordion keyframe (D-39-এর ব্যতিক্রম, journal দেখুন) */}
-          <AccordionPrimitive.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down motion-reduce:animate-none">
+          <AccordionPrimitive.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down motion-reduce:animate-none!">
             <p className="px-3.5 pb-3.5 text-sm leading-relaxed text-muted-foreground lg:px-[18px] lg:pb-[18px] lg:text-[15px]">
               {item.answer}
             </p>
