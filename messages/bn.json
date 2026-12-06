@@ -293,5 +293,124 @@
     "resetChanges": "আবার {limit, number} করো",
     "resetAll": "সব mock data মুছে ফেলো",
     "close": "বন্ধ করো"
+  },
+  "NotFound": {
+    "title": "এই পেজটি পাওয়া যায়নি",
+    "description": "লিংকটি ভুল, অথবা পেজটি এখনো তৈরি হয়নি।",
+    "home": "হোম পেজে যান",
+    "courses": "কোর্সসমূহ দেখুন"
+  },
+  "Portal": {
+    "studentMenu": "শিক্ষার্থীর মেনু",
+    "otherLinks": "অন্যান্য",
+    "nav": {
+      "dashboard": "ড্যাশবোর্ড",
+      "courses": "আমার কোর্স",
+      "routine": "রুটিন",
+      "exams": "পরীক্ষা",
+      "homework": "হোমওয়ার্ক",
+      "results": "রেজাল্ট",
+      "leaderboard": "লিডারবোর্ড"
+    },
+    "tab": {
+      "home": "হোম",
+      "more": "আরো"
+    },
+    "homeworkBadge": "{countText}টি বাকি",
+    "notifications": "নোটিফিকেশন",
+    "notificationsCount": "নোটিফিকেশন, {countText}টি নতুন",
+    "profileMenu": "প্রোফাইল মেনু: {name}",
+    "myProfile": "আমার প্রোফাইল",
+    "logout": "লগআউট",
+    "moreTitle": "আরো",
+    "moreDescription": "আরো পেজ, ডার্ক মোড আর লগআউট",
+    "darkMode": "ডার্ক মোড",
+    "whatsapp": "WhatsApp-এ যোগাযোগ করুন"
+  },
+  "Dashboard": {
+    "pageTitle": "ড্যাশবোর্ড",
+    "greeting": {
+      "morning": "শুভ সকাল, {name}",
+      "noon": "শুভ দুপুর, {name}",
+      "afternoon": "শুভ বিকাল, {name}",
+      "evening": "শুভ সন্ধ্যা, {name}"
+    },
+    "completeProfile": "তোমার তথ্য পূরণ করো",
+    "summaryLabel": "সারাংশ",
+    "summary": {
+      "activeCourses": "আমার চলমান কোর্স",
+      "activeCoursesShort": "আমার কোর্স",
+      "homework": "হোমওয়ার্ক বাকি",
+      "practice": "প্র্যাকটিস এক্সাম বাকি",
+      "average": "গড় নম্বর",
+      "leaderboard": "লিডারবোর্ড",
+      "leaderboardRank": "{totalText} জনের মধ্যে {rankText}তম",
+      "noData": "তথ্য নেই"
+    },
+    "notices": {
+      "title": "নোটিশ",
+      "newCount": "{countText} নতুন",
+      "all": "সব নোটিশ",
+      "empty": "এখন কোনো নোটিশ নেই",
+      "unread": "নতুন",
+      "admin": "Admin"
+    },
+    "now": {
+      "title": "এখন চলছে",
+      "liveClass": "লাইভ ক্লাস",
+      "liveExam": "লাইভ এক্সাম",
+      "startedAgo": "শুরু হয়েছে {time}",
+      "endsAt": "শেষ হবে {time}-এ",
+      "endsAtShort": "শেষ {time}-এ",
+      "joinClass": "ক্লাসে ঢোকো",
+      "takeExam": "পরীক্ষা দাও",
+      "examMeta": "{questionsText}টি প্রশ্ন · {minutesText} মিনিট"
+    },
+    "upcoming": {
+      "title": "আসন্ন ক্লাস ও পরীক্ষা",
+      "fullRoutine": "পুরো রুটিন",
+      "today": "আজ",
+      "tomorrow": "আগামীকাল"
+    },
+    "continue": {
+      "title": "চালিয়ে যাও",
+      "chapter": "অধ্যায় {numberText}",
+      "progress": "কোর্সের {percent}",
+      "resumeFrom": "{time} থেকে",
+      "fromStart": "শুরু থেকে",
+      "start": "দেখা শুরু করো",
+      "startLabel": "দেখা শুরু করো: {lecture}, {course}",
+      "allCourses": "সব কোর্স দেখো",
+      "progressLabel": "কোর্সের অগ্রগতি"
+    },
+    "activity": {
+      "title": "সাম্প্রতিক কার্যক্রম",
+      "result": "{exam} রেজাল্ট প্রকাশিত",
+      "resultDetail": "তুমি পেয়েছ {score}/{total}",
+      "homeworkComment": "হোমওয়ার্কে শিক্ষকের মন্তব্য",
+      "lectureComplete": "{lecture} শেষ করেছ",
+      "view": "দেখো"
+    }
+  },
+  "MyCourses": {
+    "pageTitle": "আমার কোর্স",
+    "total": "মোট {countText}টি কোর্সে ভর্তি হয়েছ",
+    "tabsLabel": "কোর্সের ধরন",
+    "active": "চলমান",
+    "old": "পুরোনো",
+    "progress": "অগ্রগতি",
+    "continue": "চালিয়ে যাও",
+    "details": "বিস্তারিত দেখো",
+    "watchLectures": "লেকচার দেখো",
+    "watchExpired": "দেখার সময় শেষ",
+    "endedOn": "শেষ হয়েছে {date}",
+    "emptyActive": "কোনো চলমান কোর্স নেই",
+    "emptyOld": "কোনো পুরোনো কোর্স নেই",
+    "scrollHint": "কোর্সগুলো, পাশে scroll করো",
+    "moreTitle": "এই শ্রেণির আরো কোর্স",
+    "seeAll": "সব কোর্স দেখুন",
+    "seeAllShort": "সব দেখুন",
+    "view": "দেখুন",
+    "free": "ফ্রি"
   }
 }

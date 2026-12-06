@@ -246,3 +246,17 @@
     }
   }
 }
+
+/* ---------- Dashboard-এর "বাকি আছে" card-এর ঘুরন্ত border (D-B22, D-137) ---------- */
+/* Card-এর পেছনে একটা বড় বর্গ, তাতে conic gradient (একটা গাঢ় pink অংশ); বর্গটা ঘোরে, card-এর ২px কিনারা দিয়ে
+   শুধু border-এর মতো দেখা যায়। শুধু transform (rotate), তাই GPU-তে চলে (D-39)। Reduce motion-এ লুকানো →
+   তখন card-এর নিজের pink পটভূমি = স্থির মোটা border। */
+@theme inline {
+  --animate-border-spin: border-spin 2.4s linear infinite;
+
+  @keyframes border-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

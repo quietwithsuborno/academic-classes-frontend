@@ -13,6 +13,8 @@
 // দুটোই শুধু শুরুর মান: development-এ বাঁ পাশের "Mock" panel থেকে বদলানো যায় (cookie, `mock-session.ts`, A-4)।
 
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { routes } from "@/config/site";
 import type { AuthState, AuthUser, LoggedInStatus } from "@/lib/types";
 
 export const MOCK_AUTH_COOKIE = "mock_auth";
@@ -33,10 +35,16 @@ export const mockUsers: Record<MockAccount, AuthUser> = {
   student: { id: "stu_001", name: "রাফি আহমেদ", avatarUrl: null },
 };
 
-/** Login-এর সময় account-এর শুরুর data (student-এর নমুনা: একটা কেনা course, একটা cart-এ) */
+/**
+ * Login-এর সময় account-এর শুরুর data। Student-এর নমুনা: ৩টা চলমান কোর্স (Dashboard-এর "চালিয়ে যাও" আর
+ * আমার কোর্স-এ একাধিক card দেখাতে, wireframe-এর মতো), একটা cart-এ। পুরোনো কোর্স আলাদা (`enrolled-courses.ts`)।
+ */
 export const mockAccountSeed: Record<MockAccount, { enrolled: string[]; cart: string[] }> = {
   user: { enrolled: [], cart: [] },
-  student: { enrolled: ["ssc-physics-full-course"], cart: ["hsc-physics-1st-paper"] },
+  student: {
+    enrolled: ["ssc-physics-full-course", "ssc-general-math", "ssc-english-grammar"],
+    cart: ["hsc-physics-1st-paper"],
+  },
 };
 
 export function isMockAccount(value: unknown): value is MockAccount {
@@ -69,4 +77,15 @@ export async function getMockAuth(): Promise<AuthState> {
 /** Header-এর cart-এর সংখ্যা (visitor-এ ০); backend এলে `/cart` */
 export async function getMockCartCount(): Promise<number> {
   return (await getMockAccount())?.cart.length ?? 0;
+}
+
+/**
+ * Student portal-এর পাহারা (D-B17 #2, D-135): student না হলে (visitor বা কোর্স নেই এমন user) কোর্সের তালিকায়
+ * (P-02) পাঠায়। শুধু button লুকানো যথেষ্ট না, তাই server-এ — portal-এর layout আর প্রতিটা page নিজে ডাকে
+ * (layout নতুন page-এ গেলে আবার চলে না, Next.js-এর authentication guide)। Backend এলে session যাচাই।
+ */
+export async function requireStudent(): Promise<AuthUser> {
+  const auth = await getMockAuth();
+  if (auth.status !== "student") redirect(routes.courses);
+  return auth.user;
 }

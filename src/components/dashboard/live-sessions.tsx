@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { SectionHeading } from "./section-heading";
+
+export type LiveSessionCard = {
+  id: string;
+  kind: "class" | "exam";
+  tag: string;
+  title: string;
+  /** desktop: "কোর্স · শিক্ষক" বা "কোর্স · ২৫টি প্রশ্ন · ৩০ মিনিট"; mobile-এ শুধু কোর্স (আসন্ন) */
+  meta: string;
+  courseName: string;
+  /** এখন চলছে: "শুরু হয়েছে ৫ মিনিট আগে" / mobile-এ ছোট রূপ; আসন্ন: "আগামীকাল · রাত ৯:০০" */
+  time: string;
+  timeShort: string;
+  /** শুধু এখন চলছে-তে: "ক্লাসে ঢোকো" / "পরীক্ষা দাও" */
+  action?: { href: string; label: string };
+};
+
+// "এখন চলছে" (D-B06): মোটা pink border, button-সহ; "আসন্ন ক্লাস ও পরীক্ষা" (D-B23): পাতলা border, button নেই,
+// ডানে "পুরো রুটিন →"। দুটোতেই card পাশাপাশি (mobile-এও, D-B21); একটাই থাকলে পুরো চওড়া। ফাঁকা হলে section নেই।
+export function LiveSessions({
+  id,
+  title,
+  sessions,
+  variant,
+  link,
+  className,
+}: {
+  id: string;
+  title: string;
+  sessions: LiveSessionCard[];
+  variant: "now" | "upcoming";
+  link?: { href: string; label: string };
+  className?: string;
+}) {
+  if (sessions.length === 0) return null;
+  const isNow = variant === "now";
+
+  return (
+    <section aria-labelledby={id} className={cn("flex flex-col gap-2 lg:gap-3", className)}>
+      <SectionHeading id={id} title={title} link={link} />
+      <ul className="grid grid-cols-2 gap-2 lg:gap-3.5">
+        {sessions.map((session) => (
+          <li key={session.id} className={cn("min-w-0", sessions.length === 1 && "col-span-2")}>
+            <article
+              className={cn(
+                "flex h-full flex-col gap-1 rounded-xl bg-card p-2.5 md:p-4 lg:gap-1.5",
+                isNow ? "border-2 border-primary" : "border"
+              )}
+            >
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span
+                  className={cn(
+                    "rounded px-2 text-xs leading-5",
+                    isNow ? "bg-primary font-semibold text-primary-foreground" : "bg-muted text-foreground"
+                  )}
+                >
+                  {isNow && <span aria-hidden="true">● </span>}
+                  {session.tag}
+                </span>
+                <span
+                  className={cn(
+                    "hidden md:inline",
+                    isNow ? "text-[13px] text-muted-foreground" : "text-sm font-bold"
+                  )}
+                >
+                  {session.time}
+                </span>
+              </div>
+              {/* আসন্ন-তে mobile-এ দিন-সময় নামের আগে (wireframe 02) */}
+              {!isNow && <span className="text-[13px] leading-snug font-bold md:hidden">{session.timeShort}</span>}
+              <h3 className="text-sm leading-snug font-bold md:text-[17px]">{session.title}</h3>
+              {isNow && <span className="text-xs leading-snug text-muted-foreground md:hidden">{session.timeShort}</span>}
+              <span className="hidden text-sm text-muted-foreground md:block">{session.meta}</span>
+              {!isNow && <span className="truncate text-xs text-muted-foreground md:hidden">{session.courseName}</span>}
+              {session.action && (
+                <Link
+                  href={session.action.href}
+                  className="mt-auto flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:mt-1.5 md:h-11 md:self-start md:text-base"
+                >
+                  {session.action.label}
+                </Link>
+              )}
+            </article>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

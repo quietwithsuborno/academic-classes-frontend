@@ -1,7 +1,7 @@
 // Site-এর সব setting এক জায়গায়: route, logo, link, খোলা প্রশ্নের অস্থায়ী মান।
 // কোনো link বা নম্বর বদলাতে হলে শুধু এই file বদলালেই হবে।
 
-import type { AuthStatus, CourseDetailDisplay, LocalizedText, NavItem, QuickAction } from "@/lib/types";
+import type { AuthStatus, CourseDetailDisplay, LocalizedText, NavItem, PortalNavKey, QuickAction } from "@/lib/types";
 
 // ---------- Route (Screen Inventory-র ID সহ) ----------
 // এই page-গুলো এখনো বানানো হয়নি; click করলে আপাতত 404 আসবে, এটা স্বাভাবিক।
@@ -15,6 +15,22 @@ export const routes = {
   cart: "/cart", //                              C-01
   dashboard: "/dashboard", //                    D-01
   enrolledCourses: "/dashboard/courses", //      D-02
+  // Student portal-এর বাকি page (D-B02): design/বানানো বাকি, তাই আপাতত 404 (D-140)
+  courseLearn: (slug: string) => `/dashboard/courses/${slug}`, // D-09 কোর্সের ভেতরের page
+  courseSubjects: (slug: string) => `/dashboard/courses/${slug}/subjects`, // D-11 বিষয়ের তালিকা
+  lecture: (slug: string, lectureId: string, startAt = 0) =>
+    `/dashboard/courses/${slug}/lectures/${lectureId}${startAt > 0 ? `?t=${startAt}` : ""}`, // D-10
+  routine: "/dashboard/routine", //              D-03
+  exams: "/dashboard/exams", //                  D-04
+  practiceExams: "/dashboard/exams?tab=practice", // D-04-এর প্র্যাকটিস tab (D-B22)
+  liveExams: "/dashboard/exams?tab=live", //     D-04-এর লাইভ tab ("পরীক্ষা দাও", D-B06)
+  homework: "/dashboard/homework", //            হোমওয়ার্ক
+  results: "/dashboard/results", //              D-06
+  leaderboard: "/dashboard/leaderboard", //      D-07
+  notices: "/dashboard/notices", //              সব নোটিশ (CR-13)
+  notice: (id: string) => `/dashboard/notices/${id}`, // একটা নোটিশ পুরোটা (D-B18)
+  notifications: "/dashboard/notifications", //  ঘণ্টার তালিকা (D-B14)
+  profile: "/dashboard/profile", //              আমার প্রোফাইল (design পরে)
   privacyPolicy: "/privacy-policy", //           নীতিমালা (footer)
   refundPolicy: "/refund-policy", //             নীতিমালা (footer)
   terms: "/terms", //                            নীতিমালা (footer)
@@ -140,6 +156,35 @@ export const courseDetailSettings = {
    */
   howToBuyVideoUrl: "https://www.youtube.com/watch?v=YE7VzlLtp-4" as string | null,
 } satisfies { display: CourseDetailDisplay } & Record<string, unknown>;
+
+// ---------- Student portal (D-01, D-02) ----------
+// Desktop sidebar-এর ক্রম (D-B02); mobile-এর নিচের tab bar আর "আরো" sheet এখান থেকেই বাছাই করে (D-B15)।
+export const portalNav: { key: PortalNavKey; href: string }[] = [
+  { key: "dashboard", href: routes.dashboard },
+  { key: "courses", href: routes.enrolledCourses },
+  { key: "routine", href: routes.routine },
+  { key: "exams", href: routes.exams },
+  { key: "homework", href: routes.homework },
+  { key: "results", href: routes.results },
+  { key: "leaderboard", href: routes.leaderboard },
+];
+/** Mobile tab bar-এর মাঝের তিনটা (হোম আর "আরো"-র মাঝে); বাকিগুলো "আরো" sheet-এ (D-B15) */
+export const portalTabKeys: PortalNavKey[] = ["homework", "exams", "routine"];
+export const portalMoreKeys: PortalNavKey[] = ["courses", "results", "leaderboard"];
+
+// Spec-এর সংখ্যাগুলো এক জায়গায়; পরে Admin বদলাতে চাইলে এখান থেকে।
+export const dashboardSettings = {
+  /** নোটিশ box-এ সবচেয়ে নতুন কয়টা (D-B18) */
+  noticeLimit: 3,
+  /** "আসন্ন ক্লাস ও পরীক্ষা"-য় সবচেয়ে কাছের কয়টা (D-B23) */
+  upcomingLimit: 2,
+  /** "চালিয়ে যাও"-তে প্রথম কয়টা কোর্স, বেশি হলে "সব কোর্স দেখো →" (D-B04) */
+  continueLimit: 3,
+  /** "সাম্প্রতিক কার্যক্রম"-এ সর্বশেষ কয়টা (D-B10) */
+  activityLimit: 5,
+  /** আমার কোর্স-এর "এই শ্রেণির আরো কোর্স"-এ কয়টা (MC-B08: desktop-এ ৪টি এক সারিতে) */
+  moreCoursesLimit: 4,
+} as const;
 
 // Home-এ কোর্সসমূহ section-এ কয়টা card (Spec 2.3): mobile-এ ২, desktop-এ ৪
 export const HOME_COURSE_LIMIT = 4;

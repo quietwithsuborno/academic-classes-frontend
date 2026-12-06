@@ -1,21 +1,28 @@
 "use client";
 
+import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
-import { LogOutIcon } from "lucide-react";
+import { ChevronDownIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { requestAuthFocus, useAuthFocusTarget } from "./auth-focus";
 import { useMockLogout } from "./use-mock-logout";
 
 // Header-এর profile-এর ছবি (user ও student, spec 18 Nov): চাপলে ছোট menu — নাম আর "লগআউট"।
-// Spec-এ "আমার প্রোফাইল"-ও আছে, কিন্তু সেই page (dashboard-এর ভেতরে) এখনো নেই, তাই পরে।
+// Student portal-এ (D-B13) menu-তে "আমার প্রোফাইল"-ও (`profile`), আর desktop-এ ছবির পাশে নাম ও ▾ (`showName`)।
 // Radix DropdownMenu: ↑↓ দিয়ে চলা, Esc-এ বন্ধ, বন্ধ হলে focus ছবিতে ফেরে।
 export function AccountMenu({
   name,
   labels,
+  profile,
+  showName = false,
   className,
 }: {
   name: string;
   labels: { trigger: string; logout: string };
+  /** "আমার প্রোফাইল" link (portal-এ); না দিলে নেই */
+  profile?: { href: string; label: string };
+  /** ছবির পাশে নাম আর ▾, গোল-কোণা বাক্সে (portal-এর desktop বার, wireframe D-01) */
+  showName?: boolean;
   className?: string;
 }) {
   const { logout, isPending } = useMockLogout();
@@ -31,15 +38,33 @@ export function AccountMenu({
         className={cn(
           // ৪৪px চাপার জায়গা, ভেতরে ৪০px গোল ছবি (আগের মাপ, D-12)
           "group flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          showName &&
+            "w-auto max-w-56 gap-2 border bg-background pr-2.5 pl-1 transition-colors hover:border-primary/60 data-[state=open]:border-primary",
           className
         )}
       >
         <span
           aria-hidden="true"
-          className="grid size-10 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground transition-shadow group-hover:ring-2 group-hover:ring-primary/40 group-data-[state=open]:ring-2 group-data-[state=open]:ring-primary"
+          className={cn(
+            "grid size-10 shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground transition-shadow",
+            showName
+              ? "size-[34px] text-sm"
+              : "group-hover:ring-2 group-hover:ring-primary/40 group-data-[state=open]:ring-2 group-data-[state=open]:ring-primary"
+          )}
         >
           {name.charAt(0)}
         </span>
+        {showName && (
+          <>
+            <span aria-hidden="true" className="truncate text-[15px] font-medium">
+              {name}
+            </span>
+            <ChevronDownIcon
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+            />
+          </>
+        )}
       </DropdownMenu.Trigger>
 
       <DropdownMenu.Portal>
@@ -50,13 +75,21 @@ export function AccountMenu({
         >
           <DropdownMenu.Label className="truncate px-3 py-2 text-sm font-semibold">{name}</DropdownMenu.Label>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
+          {profile && (
+            <DropdownMenu.Item asChild className={itemClass}>
+              <Link href={profile.href}>
+                <UserRoundIcon aria-hidden="true" className="size-[18px]" />
+                {profile.label}
+              </Link>
+            </DropdownMenu.Item>
+          )}
           <DropdownMenu.Item
             disabled={isPending}
             onSelect={() => {
               requestAuthFocus("login"); // ছবি আর থাকবে না; focus "লগইন"-এ
               logout();
             }}
-            className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md px-3 text-[15px] outline-none data-[disabled]:opacity-60 data-[highlighted]:bg-secondary data-[highlighted]:text-secondary-foreground"
+            className={itemClass}
           >
             <LogOutIcon aria-hidden="true" className="size-[18px]" />
             {labels.logout}
@@ -66,3 +99,6 @@ export function AccountMenu({
     </DropdownMenu.Root>
   );
 }
+
+const itemClass =
+  "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md px-3 text-[15px] outline-none data-[disabled]:opacity-60 data-[highlighted]:bg-secondary data-[highlighted]:text-secondary-foreground";

@@ -29,3 +29,19 @@ export function formatDecimal(value: number, locale: Locale, digits = 1): string
 export function formatPrice(value: number, locale: Locale): string {
   return `৳ ${formatNumber(value, locale)}`;
 }
+
+/** ভিডিওর অবস্থান: ৭৫০ সেকেন্ড → "১২:৩০" (এক ঘণ্টার বেশি হলে "১:০২:০৫") */
+export function formatPlaybackTime(totalSeconds: number, locale: Locale): string {
+  const pad = (value: number) => new Intl.NumberFormat(numberLocales[locale], { minimumIntegerDigits: 2 }).format(value);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return hours > 0
+    ? `${formatNumber(hours, locale)}:${pad(minutes)}:${pad(seconds)}`
+    : `${pad(minutes)}:${pad(seconds)}`;
+}
+
+/** শতাংশ: ৩৫% / 35% */
+export function formatPercent(value: number, locale: Locale): string {
+  return `${formatNumber(value, locale)}%`;
+}

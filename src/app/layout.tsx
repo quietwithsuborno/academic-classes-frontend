@@ -5,9 +5,6 @@ import { getLocale } from "next-intl/server";
 import { LoginDialogRoot } from "@/components/auth/login-dialog-root";
 import { ProfilePromptRoot } from "@/components/auth/profile-prompt-root";
 import { MockPanelRoot } from "@/components/dev/mock-panel-root";
-import { Footer } from "@/components/layout/footer";
-import { FooterGate } from "@/components/layout/footer-gate";
-import { Header } from "@/components/layout/header";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import "./globals.css";
 
@@ -47,13 +44,9 @@ export default async function RootLayout({
           <ThemeProvider>
             {/* Login popup সব page-এ একটাই (A-03); header আর page-এর button এটা খোলে */}
             <LoginDialogRoot>
-              {/* সব page-এ একই header (D-18) */}
-              <Header />
+              {/* Header/footer route group-এর layout-এ: public page-এ `(public)/layout.tsx` (D-18, D-47),
+                  Student portal-এ নিজের উপরের বার আর menu `dashboard/layout.tsx` (D-134) */}
               {children}
-              {/* সব page-এ একই footer (D-47); শুধু course details-এ নেই (FooterGate, D-88) */}
-              <FooterGate>
-                <Footer />
-              </FooterGate>
               {/* Login-এর পরের তথ্যের popup (A-04): শুধু popup বাকি থাকলে বসে */}
               <ProfilePromptRoot />
               {/* Development-এর Mock panel (A-4): আসল site-এ কিছু render করে না */}

@@ -392,3 +392,79 @@ export interface CourseAccess {
   /** Enrolled হলে দেখা শেষ লেকচারগুলো (সিলেবাসে ✓) */
   watchedLectureIds: string[];
 }
+
+// ---------- Student portal: আমার কোর্স (D-02) আর Dashboard (D-01) ----------
+// সব student-এর নিজের data (backend-এ `/me/...` API); course-এর নাম/ছবি আসে `Course` থেকে, slug দিয়ে।
+
+/** Student যে কোর্সে ভর্তি (কেনা বা ফ্রি শুরু করা) — MC-B02, MC-B05 */
+export interface EnrolledCourse {
+  courseSlug: string;
+  /** active = চলমান tab; old = পুরোনো tab (কোর্স আর active নয়, যেমন বছর শেষ; UI-64) */
+  status: "active" | "old";
+  /** দেখা লেকচারের শতাংশ (০–১০০) */
+  progressPercent: number;
+  /** শেষ কবে খোলা (ISO) — ক্রম: সবচেয়ে সম্প্রতি আগে (MC-B02, D-B04) */
+  lastOpenedAt: string;
+  /** পুরোনো কোর্স কবে শেষ হয়েছে (ISO); active-এ null */
+  endedAt: string | null;
+  /** পুরোনো কোর্স এখনো দেখা যায় কি না — Admin প্রতি কোর্সে ঠিক করেন (MC-B05, OI-01); active-এ true */
+  canWatch: boolean;
+}
+
+/** Dashboard-এর "চালিয়ে যাও": প্রতি চলমান কোর্সে শেষ দেখা লেকচার (D-B04, FR-LEC-05) */
+export interface ContinueWatchingItem {
+  courseSlug: string;
+  chapterNumber: number;
+  lectureId: string;
+  lectureTitle: LocalizedText;
+  /** কোর্সের অগ্রগতি (০–১০০) */
+  progressPercent: number;
+  /** লেকচারের কোন সেকেন্ড থেকে চলবে (০ = শুরু থেকে) */
+  resumeAtSeconds: number;
+}
+
+/** সারাংশ card-এর সংখ্যা (D-B11, D-B20, D-B22); তথ্য না থাকলে null → "–" */
+export interface DashboardSummary {
+  activeCourseCount: number;
+  homeworkPending: number;
+  practiceExamsPending: number;
+  averageScorePercent: number | null;
+  leaderboard: { rank: number; total: number } | null;
+}
+
+/** Admin বা শিক্ষকের হাতে লেখা নোটিশ (D-B18, CR-13) */
+export interface Notice {
+  id: string;
+  title: LocalizedText;
+  /** কে দিয়েছেন: শিক্ষক (কোন কোর্সে) বা Admin */
+  author: { kind: "teacher"; teacherName: LocalizedText; courseSlug: string } | { kind: "admin" };
+  publishedAt: string;
+  read: boolean;
+}
+
+/** লাইভ ক্লাস বা লাইভ পরীক্ষা — "এখন চলছে" আর "আসন্ন" দুই জায়গাতেই (D-B06, D-B23) */
+export type LiveSession = {
+  id: string;
+  courseSlug: string;
+  title: LocalizedText;
+  startsAt: string;
+  endsAt: string;
+} & (
+  | { kind: "class"; teacherName: LocalizedText }
+  | { kind: "exam"; questionCount: number; durationMinutes: number }
+);
+
+/** "সাম্প্রতিক কার্যক্রম": student-এর নিজের অগ্রগতি (D-B10) */
+export type DashboardActivity = {
+  id: string;
+  at: string;
+  courseSlug: string;
+} & (
+  | { kind: "result"; examTitle: LocalizedText; score: number; total: number }
+  /** শিক্ষকের মন্তব্য তাঁর নিজের ভাষায় (রিভিউর মতো, D-40) */
+  | { kind: "homework-comment"; comment: string }
+  | { kind: "lecture-complete"; lectureTitle: LocalizedText }
+);
+
+/** Student portal-এর menu-র page (D-B02); লেখা `Portal.nav.<key>` */
+export type PortalNavKey = "dashboard" | "courses" | "routine" | "exams" | "homework" | "results" | "leaderboard";

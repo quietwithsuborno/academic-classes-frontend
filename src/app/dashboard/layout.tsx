@@ -1,0 +1,75 @@
+import { connection } from "next/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { PortalSidebar } from "@/components/portal/portal-sidebar";
+import { PortalTabBar } from "@/components/portal/portal-tab-bar";
+import { PortalTopbar } from "@/components/portal/portal-topbar";
+import { PortalWhatsApp } from "@/components/portal/portal-whatsapp";
+import { portalMoreKeys, portalNav, portalTabKeys, routes, siteConfig } from "@/config/site";
+import { defaultLocale, isLocale } from "@/i18n/config";
+import { formatNumber } from "@/lib/format";
+import { requireStudent } from "@/lib/mock-data/auth";
+import { getMockDashboardSummary, getMockUnreadNotificationCount } from "@/lib/mock-data/dashboard";
+
+// Student portal-এর shell (D-0): উপরের বার, desktop-এ বাম sidebar, mobile/tablet-এ নিচের ভাসমান tab bar,
+// desktop-এ WhatsApp। Public site-এর header/footer/ভাসমান button নেই (`(public)` group-এর বাইরে, D-134)।
+// শুধু student (D-B17): এখানে আর প্রতিটা page-এ `requireStudent()` (D-135)।
+// Visitor-কে redirect করার সময় dev-এর instant-validation "Could not validate `instant`" log দিত; পুরো portal
+// cookie-নির্ভর (login অবস্থা), তাই root-এর মতো এখানেও validation বন্ধ (D-09, D-142)।
+export const instant = false;
+
+export default async function PortalLayout({ children }: { children: React.ReactNode }) {
+  const user = await requireStudent();
+  // সারাংশের mock data এখনকার সময় পড়ে, তাই আগে connection() (D-96)
+  await connection();
+  const rawLocale = await getLocale();
+  const locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
+  const t = await getTranslations("Portal");
+  const thero = await getTranslations("Hero");
+
+  const [summary, unreadCount] = await Promise.all([getMockDashboardSummary(), getMockUnreadNotificationCount()]);
+  const nav = portalNav.map((item) => ({ ...item, label: t(`nav.${item.key}`) }));
+  const pick = (keys: string[]) => nav.filter((item) => keys.includes(item.key));
+  const homework = summary.homeworkPending;
+
+  return (
+    <>
+      <PortalTopbar user={user} locale={locale} unreadCount={unreadCount} />
+      <div className="lg:flex">
+        <PortalSidebar items={nav} label={t("studentMenu")} />
+        {/* নিচে tab bar-এর জন্য ১০০px ফাঁকা + safe area (D-B16); desktop-এ সাধারণ padding */}
+        <main className="min-w-0 flex-1 px-4 pt-3.5 pb-[calc(100px+env(safe-area-inset-bottom))] md:px-6 md:pt-5 lg:px-8 lg:pt-7 lg:pb-12">
+          <div className="mx-auto max-w-[1180px]">{children}</div>
+        </main>
+      </div>
+      <PortalTabBar
+        label={t("studentMenu")}
+        home={{ href: routes.dashboard, label: t("tab.home") }}
+        tabs={pick(portalTabKeys)}
+        homeworkBadge={
+          homework > 0
+            ? {
+                text: formatNumber(homework, locale),
+                label: t("homeworkBadge", { count: homework, countText: formatNumber(homework, locale) }),
+              }
+            : null
+        }
+        more={{
+          label: t("tab.more"),
+          title: t("moreTitle"),
+          description: t("moreDescription"),
+          pages: pick(portalMoreKeys),
+          books: {
+            href: siteConfig.externalLinks.booksAndStationery,
+            label: thero("booksAndStationery"),
+            externalLabel: thero("booksExternalLabel"),
+          },
+          ebook: { href: routes.ebooks, label: thero("ebook") },
+          profile: { href: routes.profile, label: t("myProfile") },
+          darkMode: t("darkMode"),
+          logout: t("logout"),
+        }}
+      />
+      <PortalWhatsApp label={t("whatsapp")} />
+    </>
+  );
+}

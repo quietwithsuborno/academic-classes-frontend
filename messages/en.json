@@ -293,5 +293,124 @@
     "resetChanges": "Set back to {limit, number}",
     "resetAll": "Clear all mock data",
     "close": "Close"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The link is wrong, or this page isn't ready yet.",
+    "home": "Go to home",
+    "courses": "Browse courses"
+  },
+  "Portal": {
+    "studentMenu": "Student menu",
+    "otherLinks": "Other links",
+    "nav": {
+      "dashboard": "Dashboard",
+      "courses": "My Courses",
+      "routine": "Routine",
+      "exams": "Exams",
+      "homework": "Homework",
+      "results": "Results",
+      "leaderboard": "Leaderboard"
+    },
+    "tab": {
+      "home": "Home",
+      "more": "More"
+    },
+    "homeworkBadge": "{count} pending",
+    "notifications": "Notifications",
+    "notificationsCount": "Notifications, {count} new",
+    "profileMenu": "Profile menu: {name}",
+    "myProfile": "My Profile",
+    "logout": "Log out",
+    "moreTitle": "More",
+    "moreDescription": "More pages, dark mode and log out",
+    "darkMode": "Dark mode",
+    "whatsapp": "Contact us on WhatsApp"
+  },
+  "Dashboard": {
+    "pageTitle": "Dashboard",
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "noon": "Good afternoon, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "completeProfile": "Complete your profile",
+    "summaryLabel": "Summary",
+    "summary": {
+      "activeCourses": "My active courses",
+      "activeCoursesShort": "My courses",
+      "homework": "Homework due",
+      "practice": "Practice exams due",
+      "average": "Average score",
+      "leaderboard": "Leaderboard",
+      "leaderboardRank": "Rank {rankText} of {totalText}",
+      "noData": "No data"
+    },
+    "notices": {
+      "title": "Notices",
+      "newCount": "{countText} new",
+      "all": "All notices",
+      "empty": "No notices right now",
+      "unread": "New",
+      "admin": "Admin"
+    },
+    "now": {
+      "title": "Happening now",
+      "liveClass": "Live class",
+      "liveExam": "Live exam",
+      "startedAgo": "Started {time}",
+      "endsAt": "Ends at {time}",
+      "endsAtShort": "Ends {time}",
+      "joinClass": "Join class",
+      "takeExam": "Take exam",
+      "examMeta": "{questionsText} questions · {minutesText} min"
+    },
+    "upcoming": {
+      "title": "Upcoming classes and exams",
+      "fullRoutine": "Full routine",
+      "today": "Today",
+      "tomorrow": "Tomorrow"
+    },
+    "continue": {
+      "title": "Continue watching",
+      "chapter": "Chapter {numberText}",
+      "progress": "{percent} of course",
+      "resumeFrom": "from {time}",
+      "fromStart": "from the start",
+      "start": "Start watching",
+      "startLabel": "Start watching: {lecture}, {course}",
+      "allCourses": "See all courses",
+      "progressLabel": "Course progress"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "result": "{exam} result published",
+      "resultDetail": "You scored {score}/{total}",
+      "homeworkComment": "Teacher commented on your homework",
+      "lectureComplete": "Completed {lecture}",
+      "view": "View"
+    }
+  },
+  "MyCourses": {
+    "pageTitle": "My Courses",
+    "total": "Enrolled in {count, plural, one {# course} other {# courses}}",
+    "tabsLabel": "Course type",
+    "active": "Active",
+    "old": "Past",
+    "progress": "Progress",
+    "continue": "Continue",
+    "details": "View details",
+    "watchLectures": "Watch lectures",
+    "watchExpired": "Access ended",
+    "endedOn": "Ended {date}",
+    "emptyActive": "No active courses",
+    "emptyOld": "No past courses",
+    "scrollHint": "Courses, scroll sideways",
+    "moreTitle": "More courses in your class",
+    "seeAll": "See all courses",
+    "seeAllShort": "See all",
+    "view": "View",
+    "free": "Free"
   }
 }

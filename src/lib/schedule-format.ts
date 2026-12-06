@@ -69,3 +69,39 @@ export function isPast(iso: string): boolean {
 export function daysAgo(iso: string): number {
   return Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
 }
+
+/** "জুন ২০২৬" / "June 2026" — পুরোনো কোর্স কবে শেষ (MC-B05) */
+export function formatMonthYear(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), { month: "long", year: "numeric", timeZone: TIME_ZONE }).format(
+    new Date(iso)
+  );
+}
+
+/** দিনের কোন ভাগ, বাংলাদেশের সময়ে — Dashboard-এর স্বাগতম (D-B03): ৪–১১ সকাল, ১২–২ দুপুর, ৩–৫ বিকাল, বাকি সন্ধ্যা */
+export type DayPart = "morning" | "noon" | "afternoon" | "evening";
+
+export function currentDayPart(): DayPart {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: TIME_ZONE }).format(new Date())
+  );
+  if (hour >= 4 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 15) return "noon";
+  if (hour >= 15 && hour < 18) return "afternoon";
+  return "evening";
+}
+
+/** লাইভ ক্লাস/পরীক্ষার দিন: "আজ" / "আগামীকাল" / "শনিবার, ২১ নভেম্বর" (D-B23); `short`-এ শুধু বার (mobile) */
+export function formatSessionDay(
+  iso: string,
+  locale: Locale,
+  labels: { today: string; tomorrow: string },
+  short = false
+): string {
+  const days = daysFromToday(iso);
+  if (days === 0) return labels.today;
+  if (days === 1) return labels.tomorrow;
+  if (short) {
+    return new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", timeZone: TIME_ZONE }).format(new Date(iso));
+  }
+  return formatWeekdayDate(iso, locale);
+}
