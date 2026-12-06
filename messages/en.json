@@ -412,5 +412,39 @@
     "seeAllShort": "See all",
     "view": "View",
     "free": "Free"
+  },
+  "Routine": {
+    "pageTitle": "Routine",
+    "download": "Download routine",
+    "downloadLabel": "Download the {course} routine (PDF)",
+    "coursesGroup": "Which course's routine",
+    "noticesTitle": "Routine notices",
+    "newNotice": "New",
+    "admin": "Admin",
+    "tableLabel": "{course} class routine",
+    "columns": {
+      "time": "Time",
+      "subject": "Subject",
+      "chapter": "Chapter",
+      "topic": "Topic",
+      "duration": "Duration",
+      "mentor": "Mentor",
+      "action": "Action"
+    },
+    "kind": {
+      "live-class": "Live class",
+      "live-exam": "Live exam"
+    },
+    "today": "Today · {date}",
+    "minutes": "{countText} min",
+    "joinClass": "Join class",
+    "takeExam": "Take exam",
+    "showAll": "See full routine",
+    "showLess": "Show less",
+    "pastTitle": "Earlier classes and exams",
+    "noUpcoming": "No upcoming classes",
+    "seePast": "See earlier classes",
+    "recordedOnly": "Your courses are recorded, so there is no routine",
+    "goToCourses": "Go to my courses"
   }
 }

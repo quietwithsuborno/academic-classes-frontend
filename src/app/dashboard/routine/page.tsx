@@ -1,0 +1,182 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { CalendarXIcon } from "lucide-react";
+import { RoutineNotices } from "@/components/routine/routine-notices";
+import { RoutineRow, routineGridClass, type RoutineRowData } from "@/components/routine/routine-row";
+import { RoutineTable } from "@/components/routine/routine-table";
+import { RoutineView, type RoutineCourseTab } from "@/components/routine/routine-view";
+import { routes, siteConfig } from "@/config/site";
+import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
+import { formatNumber } from "@/lib/format";
+import { localize } from "@/lib/localized";
+import { requireStudent } from "@/lib/mock-data/auth";
+import { getMockCourses } from "@/lib/mock-data/courses";
+import { getMockStudentRoutines, routineEntryEnd } from "@/lib/mock-data/routine";
+import { dayKey, daysFromToday, formatClock, formatWeekdayDate, isPast } from "@/lib/schedule-format";
+import { formatRelativeShort } from "@/lib/time-ago";
+import type { RoutineEntry } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Routine");
+  return { title: `${t("pageTitle")} | ${siteConfig.name}` };
+}
+
+// Portal-এর page-এর ভেতরের navigation-ও cookie-নির্ভর আর blocking (D-142)
+export const instant = false;
+
+type Day = { key: string; heading: string; rows: RoutineRowData[] };
+
+// D-03 রুটিন (spec 8, wireframe 01/02): student-এর লাইভ কোর্সগুলোর ক্লাস ও পরীক্ষা, কোর্স ধরে আলাদা (RT-B02),
+// দিন ধরে সাজানো; শুরুতে আজ ও সামনের, নিচের button-এ আগেরগুলো (RT-B07)। কোন সারি "এখন চলছে", কোনটা আগের —
+// সব হিসাব এখানে, server-এ (বাংলাদেশের সময়ে); client শুধু chip আর খোলা/বন্ধ।
+export default async function RoutinePage() {
+  await requireStudent();
+  // সারির সময় এখনকার সময় থেকে (D-96)
+  await connection();
+  const rawLocale = await getLocale();
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
+  const t = await getTranslations("Routine");
+
+  const routines = await getMockStudentRoutines();
+  const courseNames = new Map(getMockCourses().map((course) => [course.slug, localize(course.title, locale)]));
+
+  // লাইভ/তারিখের কোনো কোর্স নেই (RT-B06)
+  if (routines.length === 0) {
+    return (
+      <div className="flex flex-col gap-3 lg:gap-[18px]">
+        <h1 className="text-[22px] font-bold lg:text-[28px]">{t("pageTitle")}</h1>
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-4 py-10 text-center">
+          <CalendarXIcon aria-hidden="true" className="size-8 text-muted-foreground" />
+          <p className="text-muted-foreground">{t("recordedOnly")}</p>
+          <Link
+            href={routes.enrolledCourses}
+            className="flex min-h-11 items-center rounded-lg border-[1.5px] border-primary px-4 text-sm font-semibold text-primary transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {t("goToCourses")}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const isRunning = (entry: RoutineEntry) => isPast(entry.startsAt) && !isPast(routineEntryEnd(entry));
+  const toRow = (entry: RoutineEntry, past: boolean): RoutineRowData => ({
+    id: entry.id,
+    time: formatClock(entry.startsAt, locale),
+    subject: localize(entry.subject, locale),
+    kindLabel: t(`kind.${entry.kind}`),
+    chapter: localize(entry.chapter, locale),
+    topic: localize(entry.topic, locale),
+    duration: t("minutes", { countText: formatNumber(entry.durationMinutes, locale) }),
+    mentor: localize(entry.mentorName, locale),
+    // চাপলে website-এর ভেতরেই লাইভ ক্লাস (D-09) বা পরীক্ষা (D-04-এর লাইভ tab)
+    action: isRunning(entry)
+      ? entry.kind === "live-class"
+        ? { href: routes.courseLearn(entry.courseSlug), label: t("joinClass") }
+        : { href: routes.liveExams, label: t("takeExam") }
+      : null,
+    past,
+  });
+  const groupByDay = (entries: RoutineEntry[], past: boolean): Day[] => {
+    const days: Day[] = [];
+    for (const entry of entries) {
+      const key = dayKey(entry.startsAt);
+      let day = days.find((item) => item.key === key);
+      if (!day) {
+        const date = formatWeekdayDate(entry.startsAt, locale);
+        day = { key, heading: daysFromToday(entry.startsAt) === 0 ? t("today", { date }) : date, rows: [] };
+        days.push(day);
+      }
+      day.rows.push(toRow(entry, past));
+    }
+    return days;
+  };
+  const renderDays = (days: Day[]) =>
+    days.map((day) => (
+      <div key={day.key} role="rowgroup" className="flex flex-col gap-2">
+        <h2 className={cn("mt-2 text-[15px] font-bold lg:text-base", day.rows[0]?.past && "text-muted-foreground")}>
+          {day.heading}
+        </h2>
+        {day.rows.map((row) => (
+          <RoutineRow key={row.id} row={row} />
+        ))}
+      </div>
+    ));
+
+  const header = (
+    <div
+      role="row"
+      className={cn("sr-only border-b px-4 pb-2 text-[13px] font-semibold text-muted-foreground xl:not-sr-only xl:grid", routineGridClass)}
+    >
+      {(["time", "subject", "chapter", "topic", "duration", "mentor"] as const).map((key) => (
+        <span key={key} role="columnheader">
+          {t(`columns.${key}`)}
+        </span>
+      ))}
+      <span role="columnheader">
+        <span className="sr-only">{t("columns.action")}</span>
+      </span>
+    </div>
+  );
+  const tableLabels = {
+    showAll: t("showAll"),
+    showLess: t("showLess"),
+    seePast: t("seePast"),
+    noUpcoming: t("noUpcoming"),
+    pastTitle: t("pastTitle"),
+  };
+
+  const courses = routines.map((routine) => {
+    const name = courseNames.get(routine.courseSlug) ?? routine.courseSlug;
+    // আজ ও সামনের: যা শেষ হয়নি (চলমানটাও); আগের: শেষ হয়ে গেছে, নতুনটা আগে
+    const upcoming = routine.entries.filter((entry) => !isPast(routineEntryEnd(entry)));
+    const past = routine.entries.filter((entry) => isPast(routineEntryEnd(entry))).reverse();
+    const notices = [...routine.notices]
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+      .map((notice) => ({
+        id: notice.id,
+        text: localize(notice.text, locale),
+        meta: `${t("admin")} · ${formatRelativeShort(notice.publishedAt, locale)}`,
+        unread: !notice.read,
+      }));
+    const tab: RoutineCourseTab = {
+      slug: routine.courseSlug,
+      name,
+      download: { href: routine.pdfUrl, label: t("downloadLabel", { course: name }) },
+      panel: (
+        <div className="flex flex-col gap-3 lg:gap-[18px]">
+          <RoutineNotices
+            id={`routine-notices-${routine.courseSlug}`}
+            title={t("noticesTitle")}
+            newLabel={t("newNotice")}
+            notices={notices}
+          />
+          <RoutineTable
+            label={t("tableLabel", { course: name })}
+            header={header}
+            past={past.length > 0 ? renderDays(groupByDay(past, true)) : null}
+            hasUpcoming={upcoming.length > 0}
+            labels={tableLabels}
+          >
+            {renderDays(groupByDay(upcoming, false))}
+          </RoutineTable>
+        </div>
+      ),
+    };
+    // শুরুতে যে কোর্সের ক্লাস সবচেয়ে কাছে (RT-B02); সামনে কিছু না থাকলে শেষে
+    return { tab, nextAt: upcoming[0]?.startsAt ?? "9999" };
+  });
+  courses.sort((a, b) => a.nextAt.localeCompare(b.nextAt));
+
+  return (
+    <RoutineView
+      title={t("pageTitle")}
+      downloadText={t("download")}
+      groupLabel={t("coursesGroup")}
+      courses={courses.map((course) => course.tab)}
+    />
+  );
+}

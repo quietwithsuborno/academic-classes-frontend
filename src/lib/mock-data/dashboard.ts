@@ -5,23 +5,17 @@
 // সময়গুলো এখনকার সময় থেকে বানানো (যাতে "এখন চলছে" সবসময় চলমান দেখায়), তাই শুধু page-এর
 // `await connection()`-এর পরে ডাকতে হবে (D-96)।
 
-import { dayKey } from "@/lib/schedule-format";
 import type { DashboardActivity, DashboardSummary, LiveSession, Notice } from "@/lib/types";
 import { getMockAccount } from "./auth";
 import { getMockEnrolledCourses } from "./enrolled-courses";
+import { getMockStudentRoutines, routineEntryEnd } from "./routine";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
 
 /** নমুনা student account-এর বাড়তি data আছে কি না; ফ্রি এনরোল করে student হওয়া নতুন account-এ এগুলো ফাঁকা */
 async function isSeedStudent() {
   return (await getMockAccount())?.account === "student";
-}
-
-/** বাংলাদেশের সময়ে আজ থেকে `daysAhead` দিন পরের "HH:MM" (ISO) */
-function dhakaTime(now: number, daysAhead: number, clock: string) {
-  return new Date(`${dayKey(now + daysAhead * DAY)}T${clock}:00+06:00`).toISOString();
 }
 
 export async function getMockDashboardSummary(): Promise<DashboardSummary> {
@@ -81,58 +75,24 @@ export async function getMockNotices(limit: number): Promise<Notice[]> {
  * "আসন্ন" = এখনো শুরু হয়নি (D-B06, D-B23)। রুটিনের data থেকেই আসবে (D-03)।
  */
 export async function getMockLiveSessions(): Promise<LiveSession[]> {
-  if (!(await isSeedStudent())) return [];
+  // রুটিন (D-03) থেকে: যা এখনো শেষ হয়নি, সব কোর্স মিলিয়ে সময়ের ক্রমে (D-143)
+  const routines = await getMockStudentRoutines();
   const now = Date.now();
-  const sessions: LiveSession[] = [
-    {
-      id: "live_class_now",
-      kind: "class",
-      courseSlug: "ssc-physics-full-course",
-      title: { bn: "পদার্থবিজ্ঞান · গতির সমীকরণ", en: "Physics · Equations of motion" },
-      teacherName: { bn: "সাকিব হাসান", en: "Sakib Hasan" },
-      startsAt: new Date(now - 5 * MINUTE).toISOString(),
-      endsAt: new Date(now + 55 * MINUTE).toISOString(),
-    },
-    {
-      id: "live_exam_now",
-      kind: "exam",
-      courseSlug: "ssc-general-math",
-      title: { bn: "বীজগাণিতিক রাশি MCQ পরীক্ষা", en: "Algebraic expressions MCQ exam" },
-      questionCount: 25,
-      durationMinutes: 30,
-      startsAt: new Date(now - 10 * MINUTE).toISOString(),
-      endsAt: new Date(now + 20 * MINUTE).toISOString(),
-    },
-    {
-      id: "live_class_next",
-      kind: "class",
-      courseSlug: "ssc-physics-full-course",
-      title: { bn: "পদার্থবিজ্ঞান · পড়ন্ত বস্তু", en: "Physics · Falling bodies" },
-      teacherName: { bn: "সাকিব হাসান", en: "Sakib Hasan" },
-      startsAt: dhakaTime(now, 1, "21:00"),
-      endsAt: dhakaTime(now, 1, "22:00"),
-    },
-    {
-      id: "live_exam_next",
-      kind: "exam",
-      courseSlug: "ssc-general-math",
-      title: { bn: "সূচক ও লগারিদম MCQ পরীক্ষা", en: "Exponents and logarithms MCQ exam" },
-      questionCount: 30,
-      durationMinutes: 40,
-      startsAt: dhakaTime(now, 3, "08:00"),
-      endsAt: dhakaTime(now, 3, "08:40"),
-    },
-    {
-      id: "live_class_later",
-      kind: "class",
-      courseSlug: "ssc-general-math",
-      title: { bn: "গণিত · সমান্তর ধারা", en: "Math · Arithmetic progression" },
-      teacherName: { bn: "নুসরাত জাহান", en: "Nusrat Jahan" },
-      startsAt: dhakaTime(now, 4, "19:00"),
-      endsAt: dhakaTime(now, 4, "20:00"),
-    },
-  ];
-  return sessions.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  return routines
+    .flatMap((routine) => routine.entries)
+    .filter((entry) => Date.parse(routineEntryEnd(entry)) > now)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+    .map((entry): LiveSession => {
+      const base = { id: entry.id, courseSlug: entry.courseSlug, startsAt: entry.startsAt, endsAt: routineEntryEnd(entry) };
+      return entry.kind === "live-class"
+        ? {
+            ...base,
+            kind: "class",
+            title: { bn: `${entry.subject.bn} · ${entry.topic.bn}`, en: `${entry.subject.en ?? entry.subject.bn} · ${entry.topic.en ?? entry.topic.bn}` },
+            teacherName: entry.mentorName,
+          }
+        : { ...base, kind: "exam", title: entry.topic, questionCount: entry.questionCount, durationMinutes: entry.durationMinutes };
+    });
 }
 
 /** সাম্প্রতিক কার্যক্রম, নতুন আগে (D-B10) */

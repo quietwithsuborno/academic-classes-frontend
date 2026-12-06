@@ -468,3 +468,37 @@ export type DashboardActivity = {
 
 /** Student portal-এর menu-র page (D-B02); লেখা `Portal.nav.<key>` */
 export type PortalNavKey = "dashboard" | "courses" | "routine" | "exams" | "homework" | "results" | "leaderboard";
+
+/**
+ * Student portal-এর রুটিন (D-03, RT-B01): Admin backend-এ লেখেন, প্রতি লাইনে তারিখ-সময়, বিষয়, অধ্যায়, টপিক,
+ * সময়কাল, মেন্টর, ধরন। শুধু লাইভ/তারিখ ধরে চলা কোর্সের (RT-B02)। Backend এলে `/me/routines`।
+ */
+export type RoutineEntry = {
+  id: string;
+  courseSlug: string;
+  /** শুরুর সময় (ISO) */
+  startsAt: string;
+  /** ক্লাস বা পরীক্ষা কতক্ষণ (RT-B03 "সময়কাল") */
+  durationMinutes: number;
+  subject: LocalizedText;
+  /** "অধ্যায় ৩", মডেল টেস্টে "অধ্যায় ১–৩" */
+  chapter: LocalizedText;
+  topic: LocalizedText;
+  mentorName: LocalizedText;
+} & ({ kind: "live-class" } | { kind: "live-exam"; questionCount: number });
+
+/** "রুটিনের নোটিশ" (RT-B05): রুটিনে জরুরি বদল, Admin লেখেন, কোর্স ধরে */
+export interface RoutineNotice {
+  id: string;
+  text: LocalizedText;
+  publishedAt: string;
+  read: boolean;
+}
+
+export interface StudentCourseRoutine {
+  courseSlug: string;
+  /** "রুটিন ডাউনলোড"-এর PDF (RT-B05): backend চাপার সময় data থেকে বানিয়ে দেবে; mock-এ নমুনা file */
+  pdfUrl: string;
+  notices: RoutineNotice[];
+  entries: RoutineEntry[];
+}

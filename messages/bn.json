@@ -412,5 +412,39 @@
     "seeAllShort": "সব দেখুন",
     "view": "দেখুন",
     "free": "ফ্রি"
+  },
+  "Routine": {
+    "pageTitle": "রুটিন",
+    "download": "রুটিন ডাউনলোড",
+    "downloadLabel": "{course}-এর রুটিন ডাউনলোড (PDF)",
+    "coursesGroup": "কোন কোর্সের রুটিন",
+    "noticesTitle": "রুটিনের নোটিশ",
+    "newNotice": "নতুন",
+    "admin": "Admin",
+    "tableLabel": "{course}-এর ক্লাস রুটিন",
+    "columns": {
+      "time": "সময়",
+      "subject": "বিষয়",
+      "chapter": "অধ্যায়",
+      "topic": "টপিক",
+      "duration": "সময়কাল",
+      "mentor": "মেন্টর",
+      "action": "কাজ"
+    },
+    "kind": {
+      "live-class": "লাইভ ক্লাস",
+      "live-exam": "লাইভ এক্সাম"
+    },
+    "today": "আজ · {date}",
+    "minutes": "{countText} মিনিট",
+    "joinClass": "ক্লাসে ঢোকো",
+    "takeExam": "পরীক্ষা দাও",
+    "showAll": "পুরো রুটিন দেখো",
+    "showLess": "কম দেখো",
+    "pastTitle": "আগের ক্লাস ও পরীক্ষা",
+    "noUpcoming": "সামনে কোনো ক্লাস নেই",
+    "seePast": "আগের ক্লাসগুলো দেখো",
+    "recordedOnly": "তোমার কোর্সগুলো রেকর্ডেড, তাই রুটিন নেই",
+    "goToCourses": "আমার কোর্সে যাও"
   }
 }
