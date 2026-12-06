@@ -22,7 +22,7 @@ export function PortalSidebar({ items, label }: { items: PortalNavLink[]; label:
   const pathname = usePathname();
 
   return (
-    <nav aria-label={label} className="hidden w-[230px] shrink-0 border-r px-3.5 py-5 lg:block">
+    <nav aria-label={label} className="hidden w-[230px] shrink-0 border-r px-3.5 py-5 lg:block print:hidden">
       <ul className="sticky top-[93px] flex flex-col gap-1">
         {items.map((item) => {
           const active = isPortalLinkActive(pathname, item.href);

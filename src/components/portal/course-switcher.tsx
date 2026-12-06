@@ -1,30 +1,29 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { DownloadIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type RoutineCourseTab = {
+export type CourseSwitcherItem = {
   slug: string;
   name: string;
-  download: { href: string; label: string };
-  /** Server-এ তৈরি: নোটিশ আর টেবিল */
+  /** শিরোনামের ডানে, বাছাই করা কোর্সের (যেমন রুটিনের "রুটিন ডাউনলোড"); server-এ তৈরি */
+  action?: ReactNode;
+  /** Server-এ তৈরি সেই কোর্সের অংশ */
   panel: ReactNode;
 };
 
-// রুটিন page-এর উপরের অংশ আর কোর্স বদল (RT-B02, RT-B05): শিরোনাম + ডানে গাঢ় "রুটিন ডাউনলোড" (বাছাই করা
-// কোর্সের), নিচে কোর্সের chip (`aria-pressed`, একটাই কোর্স হলে নেই; mobile-এ পাশে scroll), তারপর সেই কোর্সের
-// নোটিশ ও টেবিল। সব কোর্সের panel HTML-এ আছে, না-বাছাগুলো `hidden` — chip বদলাতে server-এ যেতে হয় না।
-export function RoutineView({
+// Portal-এর "কোর্স ধরে আলাদা" page-এর উপরের অংশ (রুটিন RT-B02, রেজাল্ট RS-B01; পরে পরীক্ষা): শিরোনাম (ডানে বাছাই করা
+// কোর্সের action), নিচে কোর্সের chip (`aria-pressed`; একটাই কোর্স হলে chip নেই; mobile-এ পাশে scroll), তারপর
+// সেই কোর্সের panel। সব panel HTML-এ আছে, না-বাছাগুলো `hidden` — chip বদলাতে server-এ যেতে হয় না। প্রথম কোর্স
+// শুরুতে বাছাই করা; ক্রম page ঠিক করে।
+export function CourseSwitcher({
   title,
-  downloadText,
   groupLabel,
   courses,
 }: {
   title: string;
-  downloadText: string;
   groupLabel: string;
-  courses: RoutineCourseTab[];
+  courses: CourseSwitcherItem[];
 }) {
   const [selected, setSelected] = useState(courses[0]?.slug);
   const current = courses.find((course) => course.slug === selected) ?? courses[0];
@@ -33,22 +32,14 @@ export function RoutineView({
     <div className="flex flex-col gap-3 lg:gap-[18px]">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-[22px] font-bold lg:text-[28px]">{title}</h1>
-        <a
-          href={current.download.href}
-          download
-          aria-label={current.download.label}
-          className="flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-[0_4px_12px_rgb(0_0_0/0.22)] transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          <DownloadIcon aria-hidden="true" className="size-[18px]" />
-          {downloadText}
-        </a>
+        {current.action}
       </div>
 
       {courses.length > 1 && (
         <div
           role="group"
           aria-label={groupLabel}
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
         >
           {courses.map((course) => {
             const active = course.slug === current.slug;

@@ -446,5 +446,75 @@
     "seePast": "See earlier classes",
     "recordedOnly": "Your courses are recorded, so there is no routine",
     "goToCourses": "Go to my courses"
+  },
+  "Results": {
+    "pageTitle": "Results",
+    "coursesGroup": "Which course's results",
+    "summary": {
+      "attempted": "Exams taken",
+      "average": "Average score",
+      "leaderboard": "On the leaderboard",
+      "rank": "#{rankText}"
+    },
+    "tableLabel": "{course} live exam results",
+    "columns": {
+      "date": "Date",
+      "exam": "Exam",
+      "score": "Score",
+      "rank": "Rank",
+      "action": "Action"
+    },
+    "format": {
+      "mcq": "MCQ",
+      "cq": "CQ",
+      "mcq-cq": "MCQ + CQ"
+    },
+    "status": {
+      "new": "New",
+      "reviewing": "Being marked",
+      "absent": "Missed"
+    },
+    "resultIn": "Result in {minText}–{maxText} days",
+    "outOf": "{score}/{total}",
+    "rankLabel": "Rank",
+    "rankLink": "Rank {rank}/{participants} — see leaderboard",
+    "marksheet": "View marksheet",
+    "marksheetLater": "Marksheet later",
+    "solution": "View solutions",
+    "practice": "Take as practice",
+    "empty": "You haven't taken a live exam in this course yet",
+    "noCourses": "Your courses have no live exams, so there are no results",
+    "goToExams": "Go to exams",
+    "noValue": "None"
+  },
+  "Marksheet": {
+    "pageTitle": "Marksheet",
+    "back": "Results",
+    "title": "Marksheet · {exam}",
+    "examDate": "Exam: {date}",
+    "pdf": "Download PDF",
+    "pdfLabel": "Save or print the marksheet as PDF",
+    "mcqTitle": "MCQ part",
+    "cqTitle": "CQ part",
+    "count": "Count",
+    "marks": "Marks",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "skipped": "Not answered",
+    "mcqTotal": "MCQ total",
+    "countText": "{countText}",
+    "questionsText": "{countText} questions",
+    "negative": "{value} deducted for each wrong answer",
+    "noNegative": "No marks deducted for wrong answers",
+    "question": "Question {numberText}",
+    "cqTotal": "CQ total",
+    "teacherComment": "Teacher's comment:",
+    "annotated": "View marked script",
+    "totalTitle": "Total marks",
+    "split": "MCQ {mcq} + CQ {cq}",
+    "rank": "Rank",
+    "rankValue": "{rank} / {participants}",
+    "highest": "Highest in this exam",
+    "published": "Result published"
   }
 }

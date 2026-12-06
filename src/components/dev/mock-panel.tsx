@@ -110,7 +110,7 @@ export function MockPanel({
       <Popover.Trigger
         aria-label={labels.triggerLabel}
         className={cn(
-          "fixed top-1/2 left-0 z-40 flex h-[76px] w-7 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-r-lg bg-foreground text-background opacity-70 shadow-md transition-opacity hover:opacity-100 data-[state=open]:opacity-100 motion-reduce:transition-none",
+          "fixed top-1/2 left-0 z-40 flex h-[76px] w-7 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-r-lg bg-foreground text-background opacity-70 shadow-md transition-opacity hover:opacity-100 data-[state=open]:opacity-100 motion-reduce:transition-none print:hidden",
           focusRing
         )}
       >

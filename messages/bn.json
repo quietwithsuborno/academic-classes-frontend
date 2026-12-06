@@ -446,5 +446,75 @@
     "seePast": "আগের ক্লাসগুলো দেখো",
     "recordedOnly": "তোমার কোর্সগুলো রেকর্ডেড, তাই রুটিন নেই",
     "goToCourses": "আমার কোর্সে যাও"
+  },
+  "Results": {
+    "pageTitle": "রেজাল্ট",
+    "coursesGroup": "কোন কোর্সের রেজাল্ট",
+    "summary": {
+      "attempted": "পরীক্ষা দিয়েছ",
+      "average": "গড় নম্বর",
+      "leaderboard": "লিডারবোর্ডে",
+      "rank": "{rankText}তম"
+    },
+    "tableLabel": "{course}-এর লাইভ পরীক্ষার রেজাল্ট",
+    "columns": {
+      "date": "তারিখ",
+      "exam": "পরীক্ষা",
+      "score": "নম্বর",
+      "rank": "মেধাক্রম",
+      "action": "কাজ"
+    },
+    "format": {
+      "mcq": "MCQ",
+      "cq": "CQ",
+      "mcq-cq": "MCQ + CQ"
+    },
+    "status": {
+      "new": "নতুন",
+      "reviewing": "খাতা দেখা চলছে",
+      "absent": "অংশ নাওনি"
+    },
+    "resultIn": "রেজাল্ট {minText}–{maxText} দিনের মধ্যে",
+    "outOf": "{score}/{total}",
+    "rankLabel": "মেধাক্রম",
+    "rankLink": "মেধাক্রম {rank}/{participants} — লিডারবোর্ডে দেখো",
+    "marksheet": "মার্কশিট দেখো",
+    "marksheetLater": "মার্কশিট পরে",
+    "solution": "সমাধান দেখো",
+    "practice": "প্র্যাকটিস হিসেবে দাও",
+    "empty": "এই কোর্সে এখনো কোনো লাইভ পরীক্ষা দাওনি",
+    "noCourses": "তোমার কোর্সগুলোতে লাইভ পরীক্ষা নেই, তাই রেজাল্টও নেই",
+    "goToExams": "পরীক্ষার page-এ যাও",
+    "noValue": "নেই"
+  },
+  "Marksheet": {
+    "pageTitle": "মার্কশিট",
+    "back": "রেজাল্ট",
+    "title": "মার্কশিট · {exam}",
+    "examDate": "পরীক্ষা: {date}",
+    "pdf": "PDF ডাউনলোড",
+    "pdfLabel": "মার্কশিট PDF হিসেবে সেভ বা প্রিন্ট করো",
+    "mcqTitle": "MCQ অংশ",
+    "cqTitle": "CQ অংশ",
+    "count": "সংখ্যা",
+    "marks": "নম্বর",
+    "correct": "সঠিক",
+    "wrong": "ভুল",
+    "skipped": "উত্তর দাওনি",
+    "mcqTotal": "MCQ মোট",
+    "countText": "{countText}টি",
+    "questionsText": "{countText}টি প্রশ্ন",
+    "negative": "প্রতিটি ভুলে {value} কাটা",
+    "noNegative": "ভুলে নম্বর কাটা হয় না",
+    "question": "প্রশ্ন {numberText}",
+    "cqTotal": "CQ মোট",
+    "teacherComment": "শিক্ষকের মন্তব্য:",
+    "annotated": "দাগানো খাতা দেখো",
+    "totalTitle": "মোট নম্বর",
+    "split": "MCQ {mcq} + CQ {cq}",
+    "rank": "মেধাক্রম",
+    "rankValue": "{rank} / {participants} জন",
+    "highest": "এই পরীক্ষায় সর্বোচ্চ",
+    "published": "রেজাল্ট প্রকাশ"
   }
 }

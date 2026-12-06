@@ -53,7 +53,7 @@ export function PortalTabBar({ label, home, tabs, homeworkBadge, more }: Props) 
       <nav
         aria-label={label}
         className={cn(
-          "fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-[60] flex h-[58px] rounded-[22px] border bg-background px-1 shadow-[0_8px_24px_rgb(0_0_0/0.18),0_2px_6px_rgb(0_0_0/0.08)] lg:hidden",
+          "fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-[60] flex h-[58px] rounded-[22px] border bg-background px-1 shadow-[0_8px_24px_rgb(0_0_0/0.18),0_2px_6px_rgb(0_0_0/0.08)] lg:hidden print:hidden",
           "md:inset-x-auto md:left-1/2 md:w-[560px] md:-translate-x-1/2",
           "dark:shadow-[0_8px_24px_rgb(0_0_0/0.6)]"
         )}

@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CalendarXIcon } from "lucide-react";
+import { CalendarXIcon, DownloadIcon } from "lucide-react";
+import { CourseSwitcher, type CourseSwitcherItem } from "@/components/portal/course-switcher";
 import { RoutineNotices } from "@/components/routine/routine-notices";
 import { RoutineRow, routineGridClass, type RoutineRowData } from "@/components/routine/routine-row";
 import { RoutineTable } from "@/components/routine/routine-table";
-import { RoutineView, type RoutineCourseTab } from "@/components/routine/routine-view";
 import { routes, siteConfig } from "@/config/site";
 import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 import { formatNumber } from "@/lib/format";
@@ -142,10 +142,21 @@ export default async function RoutinePage() {
         meta: `${t("admin")} · ${formatRelativeShort(notice.publishedAt, locale)}`,
         unread: !notice.read,
       }));
-    const tab: RoutineCourseTab = {
+    const tab: CourseSwitcherItem = {
       slug: routine.courseSlug,
       name,
-      download: { href: routine.pdfUrl, label: t("downloadLabel", { course: name }) },
+      // বাছাই করা কোর্সের রুটিনের PDF (RT-B05, D-144); গাঢ় ভরা, ছায়াসহ
+      action: (
+        <a
+          href={routine.pdfUrl}
+          download
+          aria-label={t("downloadLabel", { course: name })}
+          className="flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-[0_4px_12px_rgb(0_0_0/0.22)] transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <DownloadIcon aria-hidden="true" className="size-[18px]" />
+          {t("download")}
+        </a>
+      ),
       panel: (
         <div className="flex flex-col gap-3 lg:gap-[18px]">
           <RoutineNotices
@@ -172,9 +183,8 @@ export default async function RoutinePage() {
   courses.sort((a, b) => a.nextAt.localeCompare(b.nextAt));
 
   return (
-    <RoutineView
+    <CourseSwitcher
       title={t("pageTitle")}
-      downloadText={t("download")}
       groupLabel={t("coursesGroup")}
       courses={courses.map((course) => course.tab)}
     />

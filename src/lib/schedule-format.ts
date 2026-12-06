@@ -105,3 +105,10 @@ export function formatSessionDay(
   }
   return formatWeekdayDate(iso, locale);
 }
+
+/** "১৮ নভেম্বর" / "November 18" (রেজাল্টের তারিখ) */
+export function formatDayMonth(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long", timeZone: TIME_ZONE }).format(
+    new Date(iso)
+  );
+}

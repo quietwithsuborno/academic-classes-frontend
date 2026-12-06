@@ -26,7 +26,11 @@ export const routes = {
   liveExams: "/dashboard/exams?tab=live", //     D-04-এর লাইভ tab ("পরীক্ষা দাও", D-B06)
   homework: "/dashboard/homework", //            হোমওয়ার্ক
   results: "/dashboard/results", //              D-06
+  marksheet: (examId: string) => `/dashboard/results/${examId}`, // D-06 মার্কশিট
+  solution: (examId: string) => `/dashboard/results/${examId}/solution`, // সমাধান (RS-B07, D-08-এর সাথে পরে design)
+  answerScript: (examId: string) => `/dashboard/results/${examId}/script`, // দাগানো খাতা (design পরে)
   leaderboard: "/dashboard/leaderboard", //      D-07
+  examLeaderboard: (examId: string) => `/dashboard/leaderboard?exam=${examId}`, // D-07, সেই পরীক্ষা বাছাই করা
   notices: "/dashboard/notices", //              সব নোটিশ (CR-13)
   notice: (id: string) => `/dashboard/notices/${id}`, // একটা নোটিশ পুরোটা (D-B18)
   notifications: "/dashboard/notifications", //  ঘণ্টার তালিকা (D-B14)

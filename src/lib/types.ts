@@ -502,3 +502,76 @@ export interface StudentCourseRoutine {
   notices: RoutineNotice[];
   entries: RoutineEntry[];
 }
+
+/** লাইভ পরীক্ষার ধরন: শুধু MCQ, শুধু CQ (লিখিত), নাকি দুটো মিলিয়ে */
+export type ExamFormat = "mcq" | "cq" | "mcq-cq";
+
+/**
+ * রেজাল্টের তালিকার একটা লাইভ পরীক্ষা (D-06, RS-B03)। প্র্যাকটিস আর হোমওয়ার্ক এখানে নেই (RS-B02)।
+ * MCQ + CQ-তে খাতা দেখা শেষ না হলে কোনো নম্বর আসে না (RS-B04)। Backend এলে `/me/results?course=`।
+ */
+export type LiveExamResult = {
+  examId: string;
+  courseSlug: string;
+  title: LocalizedText;
+  format: ExamFormat;
+  /** পরীক্ষা কবে হয়েছিল (ISO) */
+  examDate: string;
+} & (
+  | {
+      status: "published";
+      score: number;
+      totalMarks: number;
+      rank: number;
+      participants: number;
+      /** নতুন প্রকাশ, student এখনো দেখেনি → "নতুন" tag ও highlight */
+      isNew: boolean;
+    }
+  /** খাতা দেখা চলছে: "রেজাল্ট [১–২] দিনের মধ্যে" */
+  | { status: "reviewing"; resultInDays: { min: number; max: number } }
+  /** অংশ নাওনি: নম্বর ও মেধাক্রম "—", প্র্যাকটিস হিসেবে দেওয়া যায় (UI-67) */
+  | { status: "absent" }
+);
+
+/** কোর্সের রেজাল্টের সারাংশ (RS-B01): লিডারবোর্ডে কততম (না থাকলে null) */
+export interface CourseResultSummary {
+  courseSlug: string;
+  leaderboardRank: number | null;
+}
+
+/** মার্কশিট (RS-B05): শুধু প্রকাশিত পরীক্ষার। যে অংশ পরীক্ষায় নেই সেটা null। */
+export interface Marksheet {
+  examId: string;
+  courseSlug: string;
+  title: LocalizedText;
+  format: ExamFormat;
+  examDate: string;
+  publishedAt: string;
+  studentName: string;
+  score: number;
+  totalMarks: number;
+  rank: number;
+  participants: number;
+  highestScore: number;
+  mcq: {
+    questionCount: number;
+    correct: number;
+    wrong: number;
+    skipped: number;
+    /** প্রতিটি সঠিকে নম্বর */
+    markPerCorrect: number;
+    /** প্রতিটি ভুলে কাটা (Admin-এর setting, FR-EXM-03); ০ হলে কাটা নেই */
+    negativePerWrong: number;
+    score: number;
+    totalMarks: number;
+  } | null;
+  cq: {
+    questions: { number: number; score: number; totalMarks: number }[];
+    score: number;
+    totalMarks: number;
+    /** শিক্ষকের নিজের ভাষায় (D-40) */
+    teacherComment: string | null;
+    /** শিক্ষকের দাগানো খাতা আছে কি না */
+    hasAnnotatedScript: boolean;
+  } | null;
+}

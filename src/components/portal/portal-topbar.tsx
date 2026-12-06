@@ -42,7 +42,7 @@ export async function PortalTopbar({
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background">
+    <header className="sticky top-0 z-40 border-b bg-background print:hidden">
       {/* ---------- Mobile / tablet ---------- */}
       <div className="flex items-center gap-2 px-3 py-2.5 md:px-6 lg:hidden">
         <Logo className="flex-1 justify-start [&_img]:h-8 md:[&_img]:h-10" />

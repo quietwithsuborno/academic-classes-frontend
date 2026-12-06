@@ -11,7 +11,7 @@ export function PortalWhatsApp({ label }: { label: string }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="fixed right-[max(28px,env(safe-area-inset-right))] bottom-[calc(28px+env(safe-area-inset-bottom))] z-30 hidden size-[60px] items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_6px_16px_rgb(0_0_0/0.30)] transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none lg:flex"
+      className="fixed right-[max(28px,env(safe-area-inset-right))] bottom-[calc(28px+env(safe-area-inset-bottom))] z-30 hidden size-[60px] items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_6px_16px_rgb(0_0_0/0.30)] transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none lg:flex print:hidden"
     >
       <SocialIcon name="whatsapp" tone="current" className="size-7" />
     </a>
