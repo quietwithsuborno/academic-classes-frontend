@@ -20,12 +20,15 @@ export function CourseSwitcher({
   title,
   groupLabel,
   courses,
+  initialSlug,
 }: {
   title: string;
   groupLabel: string;
   courses: CourseSwitcherItem[];
+  /** শুরুতে বাছাই করা কোর্স; না দিলে প্রথমটা */
+  initialSlug?: string;
 }) {
-  const [selected, setSelected] = useState(courses[0]?.slug);
+  const [selected, setSelected] = useState(initialSlug ?? courses[0]?.slug);
   const current = courses.find((course) => course.slug === selected) ?? courses[0];
 
   return (

@@ -8,6 +8,8 @@
 import type { DashboardActivity, DashboardSummary, LiveSession, Notice } from "@/lib/types";
 import { getMockAccount } from "./auth";
 import { getMockEnrolledCourses } from "./enrolled-courses";
+import { mockCoursePosition } from "./leaderboard";
+import { liveCourseSlugs } from "./live-exams";
 import { getMockStudentRoutines, routineEntryEnd } from "./routine";
 
 const MINUTE = 60_000;
@@ -28,7 +30,8 @@ export async function getMockDashboardSummary(): Promise<DashboardSummary> {
     homeworkPending: 2,
     practiceExamsPending: 1,
     averageScorePercent: 72,
-    leaderboard: { rank: 12, total: 340 },
+    // প্রথম লাইভ কোর্সের লিডারবোর্ডে (D-07)
+    leaderboard: mockCoursePosition(liveCourseSlugs[0]),
   };
 }
 

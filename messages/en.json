@@ -516,5 +516,48 @@
     "rankValue": "{rank} / {participants}",
     "highest": "Highest in this exam",
     "published": "Result published"
+  },
+  "Leaderboard": {
+    "pageTitle": "Leaderboard",
+    "coursesGroup": "Which course's leaderboard",
+    "basis": "Ranked by",
+    "wholeCourse": "Whole course",
+    "byExam": "By exam",
+    "chooseExam": "Choose an exam",
+    "examOption": "{exam} · {date}",
+    "position": "Your position",
+    "rank": "#{rankText}",
+    "among": "of {totalText} students",
+    "stats": {
+      "total": "Total marks",
+      "taken": "Exams taken",
+      "takenValue": "{taken}/{total}",
+      "average": "Average score",
+      "score": "Marks",
+      "minutes": "Time taken",
+      "minutesValue": "{minutesText} min",
+      "highest": "Highest in this exam"
+    },
+    "notYet": "Take one live exam to join the leaderboard",
+    "absent": "You did not take this exam",
+    "table": "Ranking",
+    "columns": {
+      "rank": "Rank",
+      "name": "Name",
+      "taken": "Exams taken",
+      "total": "Total marks",
+      "average": "Average",
+      "score": "Marks",
+      "minutes": "Time taken"
+    },
+    "outOf": "{score}/{total}",
+    "minutesShort": "{minutesText} min",
+    "courseSub": "Exams: {takenText} · Average {average}",
+    "examSub": "Time {minutesText} min",
+    "you": "You · {name}",
+    "more": "Show more",
+    "empty": "No exam results have been published in this course yet",
+    "noCourses": "Your courses have no live exams, so there is no leaderboard",
+    "goToExams": "Go to exams"
   }
 }

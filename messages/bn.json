@@ -516,5 +516,48 @@
     "rankValue": "{rank} / {participants} জন",
     "highest": "এই পরীক্ষায় সর্বোচ্চ",
     "published": "রেজাল্ট প্রকাশ"
+  },
+  "Leaderboard": {
+    "pageTitle": "লিডারবোর্ড",
+    "coursesGroup": "কোন কোর্সের লিডারবোর্ড",
+    "basis": "কীসের ভিত্তিতে",
+    "wholeCourse": "পুরো কোর্স",
+    "byExam": "পরীক্ষা অনুযায়ী",
+    "chooseExam": "পরীক্ষা বাছো",
+    "examOption": "{exam} · {date}",
+    "position": "তোমার অবস্থান",
+    "rank": "{rankText}তম",
+    "among": "{totalText} জনের মধ্যে",
+    "stats": {
+      "total": "মোট নম্বর",
+      "taken": "পরীক্ষা দিয়েছ",
+      "takenValue": "{taken}/{total}টি",
+      "average": "গড় নম্বর",
+      "score": "নম্বর",
+      "minutes": "সময় লেগেছে",
+      "minutesValue": "{minutesText} মিনিট",
+      "highest": "এই পরীক্ষায় সর্বোচ্চ"
+    },
+    "notYet": "একটা লাইভ পরীক্ষা দিলেই তুমি লিডারবোর্ডে আসবে",
+    "absent": "তুমি এই পরীক্ষায় অংশ নাওনি",
+    "table": "মেধাক্রম",
+    "columns": {
+      "rank": "মেধাক্রম",
+      "name": "নাম",
+      "taken": "পরীক্ষা দিয়েছে",
+      "total": "মোট নম্বর",
+      "average": "গড়",
+      "score": "নম্বর",
+      "minutes": "সময় লেগেছে"
+    },
+    "outOf": "{score}/{total}",
+    "minutesShort": "{minutesText} মি.",
+    "courseSub": "{takenText}টি পরীক্ষা · গড় {average}",
+    "examSub": "সময় {minutesText} মি.",
+    "you": "তুমি · {name}",
+    "more": "আরো দেখো",
+    "empty": "এই কোর্সে এখনো কোনো পরীক্ষার রেজাল্ট প্রকাশ হয়নি",
+    "noCourses": "তোমার কোর্সগুলোতে লাইভ পরীক্ষা নেই, তাই লিডারবোর্ডও নেই",
+    "goToExams": "পরীক্ষার page-এ যাও"
   }
 }

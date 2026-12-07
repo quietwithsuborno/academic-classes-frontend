@@ -575,3 +575,38 @@ export interface Marksheet {
     hasAnnotatedScript: boolean;
   } | null;
 }
+
+// ---------- D-07 লিডারবোর্ড ----------
+
+/** লিডারবোর্ডের এক সারি। সমান হলে একই rank (LB-B04)। */
+export interface LeaderboardEntry {
+  studentId: string;
+  name: string;
+  rank: number;
+  /** পুরো কোর্স: মোট নম্বর; পরীক্ষা অনুযায়ী: ওই পরীক্ষার নম্বর */
+  score: number;
+  /** পুরো কোর্স: কয়টা পরীক্ষা দিয়েছে আর গড় % */
+  examsTaken?: number;
+  averagePercent?: number;
+  /** পরীক্ষা অনুযায়ী: কত মিনিট লেগেছে */
+  minutes?: number;
+}
+
+export interface ExamLeaderboard {
+  examId: string;
+  title: LocalizedText;
+  examDate: string;
+  totalMarks: number;
+  highestScore: number;
+  entries: LeaderboardEntry[];
+}
+
+/** একটা কোর্সের লিডারবোর্ড (LB-B01–B03): পুরো কোর্স আর প্রকাশিত পরীক্ষাগুলো, নতুনটা আগে */
+export interface CourseLeaderboard {
+  courseSlug: string;
+  /** এই login করা student; তার সারি না থাকলে অংশ নেয়নি */
+  studentId: string;
+  publishedExamCount: number;
+  entries: LeaderboardEntry[];
+  exams: ExamLeaderboard[];
+}
