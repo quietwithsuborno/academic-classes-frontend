@@ -64,6 +64,7 @@ export default async function ResultsPage() {
       date: formatDayMonth(result.examDate, locale),
       title: localize(result.title, locale),
       formatLabel: t(`format.${result.format}`),
+      mcqScore: null,
       secondary: { label: t("solution"), href: routes.solution(result.examId) },
     };
     if (result.status === "published") {
@@ -90,9 +91,15 @@ export default async function ResultsPage() {
         ...base,
         badge: { label: t("status.reviewing"), tone: "reviewing" },
         score: null,
-        note: t("resultIn", { minText: n(result.resultInDays.min), maxText: n(result.resultInDays.max) }),
+        // MCQ-এর নম্বর সাথে সাথে, CQ-এর রেজাল্ট খাতা দেখার পরে (D-159)
+        mcqScore:
+          result.mcqScore && t("mcqScore", { score: n(result.mcqScore.score), total: n(result.mcqScore.total) }),
+        note: t(result.mcqScore ? "cqResultIn" : "resultIn", {
+          minText: n(result.resultInDays.min),
+          maxText: n(result.resultInDays.max),
+        }),
         rank: null,
-        // MCQ অংশের নম্বরও এখন না (RS-B04); মার্কশিট প্রকাশের পরে
+        // মার্কশিট আর মেধাক্রম পুরো রেজাল্ট প্রকাশের পরে
         primary: { label: t("marksheetLater"), href: null, tone: "filled" },
       };
     }

@@ -14,7 +14,9 @@ export type ResultRowData = {
   badge: { label: string; tone: "new" | "reviewing" | "absent" } | null;
   /** প্রকাশিত: "২২/২৫" আর "৮৮%"; নইলে null */
   score: { main: string; percent: string } | null;
-  /** খাতা দেখা চলছে: "রেজাল্ট ১–২ দিনের মধ্যে" */
+  /** খাতা দেখা চলছে, MCQ আছে: "MCQ ২০/২৫" */
+  mcqScore: string | null;
+  /** খাতা দেখা চলছে: "CQ-এর রেজাল্ট ১–২ দিনের মধ্যে" */
   note: string | null;
   /** মেধাক্রম "৫/১২০" — চাপলে D-07, সেই পরীক্ষা বাছাই করা */
   rank: { text: string; href: string; label: string } | null;
@@ -119,7 +121,8 @@ export function ResultList({ rows, labels }: { rows: ResultRowData[]; labels: La
               <Tags row={row} />
             </span>
             {row.note ? (
-              <span role="cell" className="col-span-2 text-sm text-muted-foreground">
+              <span role="cell" aria-colspan={2} className="col-span-2 flex flex-col text-sm text-muted-foreground">
+                {row.mcqScore && <span className="text-lg leading-tight font-bold text-foreground">{row.mcqScore}</span>}
                 {row.note}
               </span>
             ) : (
@@ -169,6 +172,7 @@ export function ResultList({ rows, labels }: { rows: ResultRowData[]; labels: La
                   <Tags row={row} />
                   {row.note && <span className="text-[13px] text-muted-foreground">{row.note}</span>}
                 </div>
+                {row.mcqScore && <span className="shrink-0 text-lg leading-tight font-bold">{row.mcqScore}</span>}
                 {!row.note && (
                   <span className="flex shrink-0 flex-col items-end">
                     {row.score ? (

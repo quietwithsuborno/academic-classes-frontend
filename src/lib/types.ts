@@ -485,7 +485,17 @@ export type RoutineEntry = {
   chapter: LocalizedText;
   topic: LocalizedText;
   mentorName: LocalizedText;
-} & ({ kind: "live-class" } | { kind: "live-exam"; questionCount: number });
+} & (
+  | { kind: "live-class" }
+  | {
+      kind: "live-exam";
+      questionCount: number;
+      /** পরীক্ষার window কত মিনিট খোলা (EX-B03); না দিলে পরীক্ষার সময়ের সমান */
+      windowMinutes?: number;
+      /** Student জমা দিয়ে থাকলে (ISO); তখন "পরীক্ষা দাও" আর আসে না */
+      submittedAt?: string;
+    }
+);
 
 /** "রুটিনের নোটিশ" (RT-B05): রুটিনে জরুরি বদল, Admin লেখেন, কোর্স ধরে */
 export interface RoutineNotice {
@@ -527,8 +537,8 @@ export type LiveExamResult = {
       /** নতুন প্রকাশ, student এখনো দেখেনি → "নতুন" tag ও highlight */
       isNew: boolean;
     }
-  /** খাতা দেখা চলছে: "রেজাল্ট [১–২] দিনের মধ্যে" */
-  | { status: "reviewing"; resultInDays: { min: number; max: number } }
+  /** খাতা দেখা চলছে: MCQ-এর নম্বর সাথে সাথে (শুধু CQ হলে null), CQ-এর রেজাল্ট [১–২] দিনের মধ্যে (D-159) */
+  | { status: "reviewing"; mcqScore: { score: number; total: number } | null; resultInDays: { min: number; max: number } }
   /** অংশ নাওনি: নম্বর ও মেধাক্রম "—", প্র্যাকটিস হিসেবে দেওয়া যায় (UI-67) */
   | { status: "absent" }
 );
@@ -573,6 +583,108 @@ export interface Marksheet {
     teacherComment: string | null;
     /** শিক্ষকের দাগানো খাতা আছে কি না */
     hasAnnotatedScript: boolean;
+  } | null;
+}
+
+// ---------- D-04 পরীক্ষা ----------
+
+/** কোর্সের একটা বিষয়: D-04 ও D-05-এর filter (EX-B01, HW-B01) */
+export interface CourseSubject {
+  id: string;
+  name: LocalizedText;
+}
+
+/** Admin-এর exam setting (EX-B02) */
+export interface ExamSetup {
+  format: ExamFormat;
+  mcqCount: number;
+  cqCount: number;
+  totalMarks: number;
+  durationMinutes: number;
+  /** প্রতিটি ভুলে কাটা; ০ হলে "নেগেটিভ নেই" */
+  negativePerWrong: number;
+}
+
+/** লাইভ পরীক্ষা যার window শেষ হয়নি: চলছে বা আসন্ন (EX-B03, EX-B04)। Backend এলে `/me/live-exams`। */
+export interface LiveExam {
+  examId: string;
+  courseSlug: string;
+  subjectId: string;
+  title: LocalizedText;
+  startsAt: string;
+  endsAt: string;
+  setup: ExamSetup;
+  /** জমা দিলে; MCQ-এর নম্বর সাথে সাথে, CQ থাকলে বাকিটা `cqResultInDays`-এর মধ্যে */
+  submission: {
+    submittedAt: string;
+    mcqScore: { score: number; total: number } | null;
+    cqResultInDays: { min: number; max: number } | null;
+  } | null;
+}
+
+/** কোর্স থেকে দেওয়া প্র্যাকটিস পরীক্ষা, লেকচার ধরে (EX-B05); `bestScore` null = এখনো দেয়নি */
+export interface PracticeExam {
+  id: string;
+  courseSlug: string;
+  subjectId: string;
+  chapterNumber: number;
+  chapterTitle: LocalizedText;
+  lectureNumber: number;
+  lectureTitle: LocalizedText;
+  questionCount: number;
+  bestScore: number | null;
+}
+
+export type Difficulty = "easy" | "medium" | "hard";
+
+/** Question Bank-এর প্রশ্নের ধরন (FR-QB-05) */
+export type QuestionKind = "creative" | "mcq" | "short" | "knowledge" | "comprehension" | "math";
+
+/** "নিজে প্র্যাকটিস করো"-র বাছাই (Smart Filter): বিষয় → অধ্যায় → টপিক */
+export interface QuestionBankSubject extends CourseSubject {
+  courseSlug: string;
+  chapters: { id: string; number: number; title: LocalizedText; topics: { id: string; title: LocalizedText }[] }[];
+  /** "বোর্ড পরীক্ষার কাঠামো"-য় মোট কয়টি প্রশ্ন; Admin প্রতি বিষয়ে ঠিক করেন */
+  boardQuestionCount: number;
+}
+
+/** Student নিজে বেছে যে প্র্যাকটিস দিয়েছে (EX-B05 #৪) */
+export interface SelfPractice {
+  id: string;
+  courseSlug: string;
+  subjectId: string;
+  chapterNumbers: number[];
+  /** "board" = বোর্ড পরীক্ষার কাঠামো */
+  questions: "board" | { kind: QuestionKind; count: number }[];
+  difficulties: Difficulty[];
+  takenAt: string;
+  /** শুধু MCQ হলে নম্বর; নইলে null */
+  score: { score: number; total: number } | null;
+}
+
+// ---------- D-05 হোমওয়ার্ক ----------
+
+export interface HomeworkFile {
+  name: string;
+  sizeBytes: number;
+}
+
+/** একটা হোমওয়ার্ক আর student-এর জমা (HW-B03, HW-B05)। Backend এলে `/me/homework`। */
+export interface Homework {
+  id: string;
+  courseSlug: string;
+  subjectId: string;
+  title: LocalizedText;
+  totalMarks: number;
+  dueAt: string;
+  /** শিক্ষকের দেওয়া প্রশ্ন/নির্দেশ: লেখা, PDF বা দুটোই */
+  question: { text: LocalizedText | null; pdfUrl: string | null };
+  /** null আর সময় পার = "জমা দাওনি" */
+  submission: {
+    submittedAt: string;
+    files: HomeworkFile[];
+    /** খাতা দেখা শেষ হলে; null = দেখা হচ্ছে। মন্তব্য শিক্ষকের নিজের ভাষায় (D-40) */
+    review: { score: number; comment: string | null; hasAnnotatedScript: boolean } | null;
   } | null;
 }
 

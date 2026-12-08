@@ -73,7 +73,7 @@ export default async function RoutinePage() {
     duration: t("minutes", { countText: formatNumber(entry.durationMinutes, locale) }),
     mentor: localize(entry.mentorName, locale),
     // চাপলে website-এর ভেতরেই লাইভ ক্লাস (D-09) বা পরীক্ষা (D-04-এর লাইভ tab)
-    action: isRunning(entry)
+    action: isRunning(entry) && !(entry.kind === "live-exam" && entry.submittedAt)
       ? entry.kind === "live-class"
         ? { href: routes.courseLearn(entry.courseSlug), label: t("joinClass") }
         : { href: routes.liveExams, label: t("takeExam") }

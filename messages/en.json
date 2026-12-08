@@ -475,6 +475,8 @@
       "absent": "Missed"
     },
     "resultIn": "Result in {minText}–{maxText} days",
+    "cqResultIn": "CQ result in {minText}–{maxText} days",
+    "mcqScore": "MCQ {score}/{total}",
     "outOf": "{score}/{total}",
     "rankLabel": "Rank",
     "rankLink": "Rank {rank}/{participants} — see leaderboard",
@@ -559,5 +561,172 @@
     "empty": "No exam results have been published in this course yet",
     "noCourses": "Your courses have no live exams, so there is no leaderboard",
     "goToExams": "Go to exams"
+  },
+  "Exams": {
+    "pageTitle": "Exams",
+    "tabs": "Exam type",
+    "tab": {
+      "practice": "Practice",
+      "live": "Live",
+      "upcoming": "Upcoming"
+    },
+    "filter": {
+      "course": "Course",
+      "subject": "Subject",
+      "allSubjects": "All subjects"
+    },
+    "format": {
+      "mcq": "MCQ",
+      "cq": "CQ",
+      "mcq-cq": "MCQ + CQ"
+    },
+    "facts": {
+      "mcq": "{count} questions",
+      "cq": "{count} CQ",
+      "mcqCq": "{mcq} MCQ + {cq} CQ",
+      "marks": "{marks} marks",
+      "minutes": "{minutes} minutes",
+      "negative": "-{mark} per wrong answer",
+      "noNegative": "No negative marking"
+    },
+    "outOf": "{score}/{total}",
+    "today": "Today · {date}",
+    "tomorrow": "Tomorrow · {date}",
+    "routine": "Full exam routine",
+    "more": "Show more",
+    "startsNote": "\"Take exam\" appears when it starts",
+    "noLive": "No exam is running right now",
+    "seeUpcoming": "See upcoming exams",
+    "noUpcoming": "No upcoming exams",
+    "live": {
+      "tag": "Live",
+      "minutesLeft": "{minutes} min left",
+      "hoursLeft": "{hours} hr {minutes} min left",
+      "take": "Take exam",
+      "submitted": "Submitted",
+      "submittedAt": "Submitted at {time}",
+      "mcqResult": "MCQ result",
+      "got": "You got {score}/{total}",
+      "cqNote": "The CQ result comes after marking (within {min}–{max} days). Your total will show then.",
+      "seeResult": "View result"
+    },
+    "practice": {
+      "pending": "Practice exams due",
+      "start": "Start",
+      "chapter": "Chapter {number}",
+      "lecture": "Lecture {number}: {title}",
+      "pendingMeta": "{count} MCQ · No time limit · Take it as often as you like",
+      "meta": "Practice exam · {count} MCQ",
+      "done": "Completed practice exams",
+      "doneHint": "Practice exams from your course that you have finished",
+      "best": "Best:",
+      "again": "Take again",
+      "self": "Your own practice",
+      "got": "Score:",
+      "kindCount": "{kind} × {count}",
+      "empty": "This course has no practice exams yet"
+    },
+    "form": {
+      "title": "Practise on your own",
+      "chapter": "Chapter",
+      "topic": "Topic",
+      "difficulty": "Difficulty",
+      "multiple": "(multiple)",
+      "choose": "Choose",
+      "chapterFirst": "Choose a chapter first",
+      "kinds": "Question types and count",
+      "kindsHint": "Tick the types you want and write how many questions",
+      "countPlaceholder": "No.",
+      "countLabel": "{kind}: how many questions",
+      "board": "Board exam format",
+      "boardHint": "All question types in the numbers used in board exams. You don't need to fill in the numbers above.",
+      "total": "{count} questions in total",
+      "start": "Start practice",
+      "kind": {
+        "creative": "Creative",
+        "mcq": "Multiple choice",
+        "short": "Short question",
+        "knowledge": "Knowledge-based",
+        "comprehension": "Comprehension-based",
+        "math": "Mathematical"
+      },
+      "level": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      }
+    }
+  },
+  "Homework": {
+    "pageTitle": "Homework",
+    "tabs": "Homework status",
+    "tab": {
+      "pending": "Due",
+      "submitted": "Submitted"
+    },
+    "filter": {
+      "course": "Course",
+      "allCourses": "All courses",
+      "subject": "Subject",
+      "allSubjects": "All subjects"
+    },
+    "left": {
+      "days": "{count} days left",
+      "hours": "{count} hr left",
+      "minutes": "{count} min left"
+    },
+    "marks": "{marks} marks",
+    "due": "Due:",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "question": "View question",
+    "submit": "Submit",
+    "more": "Show more",
+    "status": {
+      "reviewed": "Marked",
+      "reviewing": "Being marked",
+      "missed": "Not submitted"
+    },
+    "submittedOn": "Submitted {date} · Files: {count}",
+    "dueWas": "Was due {date}",
+    "timeOver": "Time over",
+    "script": "View marked script",
+    "seeFiles": "View submitted files",
+    "comment": "Teacher's comment:",
+    "score": "Score {score} out of {total}",
+    "emptyPending": "No homework due",
+    "emptySubmitted": "You haven't submitted any homework yet",
+    "success": "Homework submitted",
+    "close": "Close",
+    "dialog": {
+      "title": "Submit homework",
+      "back": "Go back",
+      "dueShort": "Due",
+      "choose": "Choose photos or a PDF of your work",
+      "chooseHint": "You can also drag files here · PDF, JPG, PNG · Add many photos at once",
+      "mergeHint": "All photos are combined into one PDF automatically",
+      "chooseMobile": "Choose a PDF or photos",
+      "chooseMobileHint": "PDF, JPG, PNG · Multiple files",
+      "camera": "Take photos to make a PDF",
+      "cameraHint": "Photograph each page; they become one PDF",
+      "phoneHint": "Photos on your phone? Log in there, open this homework and submit directly with <b>Take photos to make a PDF</b>.",
+      "files": "Chosen files ({count})",
+      "remove": "Remove {name}",
+      "page": "page-{number}",
+      "cancel": "Cancel",
+      "submit": "Submit",
+      "submitCount": "Submit (files: {count})",
+      "errorType": "{name}: only PDF, JPG or PNG files",
+      "errorSize": "{name}: each file can be up to {max} MB",
+      "errorCount": "You can add up to {max} files",
+      "errorSubmit": "Not submitted. Please try again."
+    },
+    "questionDialog": {
+      "title": "Question",
+      "pdf": "Open the question PDF"
+    },
+    "filesDialog": {
+      "title": "Submitted files"
+    }
   }
 }

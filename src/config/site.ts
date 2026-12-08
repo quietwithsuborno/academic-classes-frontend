@@ -24,7 +24,11 @@ export const routes = {
   exams: "/dashboard/exams", //                  D-04
   practiceExams: "/dashboard/exams?tab=practice", // D-04-এর প্র্যাকটিস tab (D-B22)
   liveExams: "/dashboard/exams?tab=live", //     D-04-এর লাইভ tab ("পরীক্ষা দাও", D-B06)
-  homework: "/dashboard/homework", //            হোমওয়ার্ক
+  takeExam: (examId: string) => `/dashboard/exams/${examId}`, // D-08 পরীক্ষা দেওয়া (এখনো বানানো হয়নি)
+  takePractice: (practiceId: string) => `/dashboard/exams/practice/${practiceId}`, // D-08, প্র্যাকটিস
+  newPractice: (query: string) => `/dashboard/exams/practice/new?${query}`, // D-08, নিজে বাছা প্র্যাকটিস
+  homework: "/dashboard/homework", //            D-05
+  homeworkScript: (id: string) => `/dashboard/homework/${id}/script`, // D-16 দাগানো খাতা (এখনো বানানো হয়নি)
   results: "/dashboard/results", //              D-06
   marksheet: (examId: string) => `/dashboard/results/${examId}`, // D-06 মার্কশিট
   solution: (examId: string) => `/dashboard/results/${examId}/solution`, // সমাধান (RS-B07, D-08-এর সাথে পরে design)
@@ -103,6 +107,9 @@ export const openQuestionConfig = {
   paymentReviewHours: 24,
   // "পেমেন্টের অবস্থা দেখো" কোথায় যাবে — dashboard-এর পেমেন্ট page এখনো spec-এ নেই
   paymentStatusHref: routes.dashboard,
+  // UI-69: হোমওয়ার্কে কয়টা file আর প্রতিটা কত MB পর্যন্ত
+  homeworkMaxFiles: 20,
+  homeworkMaxFileMb: 20,
 } as const;
 
 // ---------- Mobile-এর ভাসমান ৩টি button (Spec 2.4) ----------
@@ -189,6 +196,15 @@ export const dashboardSettings = {
   /** আমার কোর্স-এর "এই শ্রেণির আরো কোর্স"-এ কয়টা (MC-B08: desktop-এ ৪টি এক সারিতে) */
   moreCoursesLimit: 4,
 } as const;
+
+// D-04 ও D-05: শুরুতে কয়টা দেখায়, আর "আরো দেখো" চাপলে আরো কয়টা
+export const examSettings = {
+  /** আসন্ন tab: কয় দিনের পরীক্ষা (EX-B04) */
+  upcomingDays: 3,
+  /** দেওয়া প্র্যাকটিস আর নিজে করা প্র্যাকটিস (EX-B05) */
+  practiceRows: 2,
+} as const;
+export const HOMEWORK_PAGE_SIZE = 3;
 
 // Home-এ কোর্সসমূহ section-এ কয়টা card (Spec 2.3): mobile-এ ২, desktop-এ ৪
 export const HOME_COURSE_LIMIT = 4;

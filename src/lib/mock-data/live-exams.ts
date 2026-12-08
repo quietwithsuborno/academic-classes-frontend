@@ -23,7 +23,7 @@ export type MockExam = {
   clock: string;
 } & (
   | { status: "published"; isNew: boolean; publishedAfterDays: number; marksheet: Pick<Marksheet, "rank" | "participants" | "highestScore" | "mcq" | "cq"> }
-  | { status: "reviewing" }
+  | { status: "reviewing"; mcqScore: { score: number; total: number } | null }
   /** student দেয়নি, কিন্তু অন্যদের রেজাল্ট প্রকাশিত → লিডারবোর্ডে আসে (D-07) */
   | { status: "absent"; participants: number; highestScore: number; totalMarks: number }
 );
@@ -38,6 +38,7 @@ export const exams: MockExam[] = [
     daysAgo: 1,
     clock: "10:00",
     status: "reviewing",
+    mcqScore: { score: 20, total: 25 },
   },
   {
     // রুটিনের আগের পরীক্ষা `rt_phy_3`

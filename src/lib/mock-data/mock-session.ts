@@ -19,6 +19,7 @@ import {
   type MockAccount,
 } from "./auth";
 import { MOCK_DEVICE_CHANGES_COOKIE } from "./devices";
+import { MOCK_HOMEWORK_COOKIE_PREFIX } from "./homework";
 import { MOCK_PROFILE_COOKIE, mockProfileSeed } from "./profile";
 
 export const mockCookieOptions = { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true } as const;
@@ -69,6 +70,7 @@ export async function setMockAccountCookies(account: MockAccount, { profilePopup
 export async function clearMockAccountCookies() {
   const store = await cookies();
   for (const name of [MOCK_AUTH_COOKIE, MOCK_ENROLLED_COOKIE, MOCK_CART_COOKIE, MOCK_PROFILE_COOKIE]) store.delete(name);
+  for (const { name } of store.getAll()) if (name.startsWith(MOCK_HOMEWORK_COOKIE_PREFIX)) store.delete(name);
 }
 
 /** সব mock data শুরু থেকে: account, device-এর বাকি, setting */

@@ -23,6 +23,7 @@ const sakib: LocalizedText = { bn: "সাকিব হাসান", en: "Sakib
 const nusrat: LocalizedText = { bn: "নুসরাত জাহান", en: "Nusrat Jahan" };
 const physics: LocalizedText = { bn: "পদার্থবিজ্ঞান", en: "Physics" };
 const math: LocalizedText = { bn: "গণিত", en: "Mathematics" };
+const higherMath: LocalizedText = { bn: "উচ্চতর গণিত", en: "Higher Mathematics" };
 const chapter = (bn: string, en: string): LocalizedText => ({ bn: `অধ্যায় ${bn}`, en: `Chapter ${en}` });
 
 function buildEntries(now: number): RoutineEntry[] {
@@ -41,9 +42,14 @@ function buildEntries(now: number): RoutineEntry[] {
     // ---------- গণিত ----------
     { id: "rt_math_1", kind: "live-class", courseSlug: mathCourse, startsAt: dhakaTime(now, -5, "19:00"), durationMinutes: 90, subject: math, chapter: chapter("১", "1"), topic: { bn: "বাস্তব সংখ্যা", en: "Real numbers" }, mentorName: nusrat },
     { id: "rt_math_2", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, -3, "08:00"), durationMinutes: 30, questionCount: 20, subject: math, chapter: chapter("১", "1"), topic: { bn: "বাস্তব সংখ্যা MCQ পরীক্ষা", en: "Real numbers MCQ exam" }, mentorName: nusrat },
-    { id: "live_exam_now", kind: "live-exam", courseSlug: mathCourse, startsAt: new Date(now - 10 * MINUTE).toISOString(), durationMinutes: 30, questionCount: 25, subject: math, chapter: chapter("২", "2"), topic: { bn: "বীজগাণিতিক রাশি MCQ পরীক্ষা", en: "Algebraic expressions MCQ exam" }, mentorName: nusrat },
+    { id: "live_exam_now", kind: "live-exam", courseSlug: mathCourse, startsAt: new Date(now - 10 * MINUTE).toISOString(), durationMinutes: 30, windowMinutes: 60, questionCount: 25, subject: math, chapter: chapter("২", "2"), topic: { bn: "বীজগাণিতিক রাশি MCQ পরীক্ষা", en: "Algebraic expressions MCQ exam" }, mentorName: nusrat },
+    { id: "live_exam_submitted", kind: "live-exam", courseSlug: mathCourse, startsAt: new Date(now - 60 * MINUTE).toISOString(), durationMinutes: 90, questionCount: 29, windowMinutes: 120, submittedAt: new Date(now - 15 * MINUTE).toISOString(), subject: higherMath, chapter: chapter("১–৩", "1–3"), topic: { bn: "মডেল টেস্ট", en: "Model test" }, mentorName: nusrat },
+    { id: "rt_math_quiz", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, 1, "08:00"), durationMinutes: 30, questionCount: 25, windowMinutes: 60, subject: math, chapter: chapter("২", "2"), topic: { bn: "সাপ্তাহিক পরীক্ষা", en: "Weekly exam" }, mentorName: nusrat },
     { id: "rt_math_4", kind: "live-class", courseSlug: mathCourse, startsAt: dhakaTime(now, 2, "19:00"), durationMinutes: 90, subject: math, chapter: chapter("৩", "3"), topic: { bn: "সূচক ও লগারিদম", en: "Exponents and logarithms" }, mentorName: nusrat },
     { id: "live_exam_next", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, 3, "08:00"), durationMinutes: 40, questionCount: 30, subject: math, chapter: chapter("৩", "3"), topic: { bn: "সূচক ও লগারিদম MCQ পরীক্ষা", en: "Exponents and logarithms MCQ exam" }, mentorName: nusrat },
+    { id: "rt_math_hm_quiz", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, 3, "21:00"), durationMinutes: 15, questionCount: 15, windowMinutes: 30, subject: higherMath, chapter: chapter("৪", "4"), topic: { bn: "কুইজ", en: "Quiz" }, mentorName: nusrat },
+    { id: "rt_math_model", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, 5, "10:00"), durationMinutes: 90, questionCount: 29, windowMinutes: 120, subject: math, chapter: chapter("১–৩", "1–3"), topic: { bn: "মডেল টেস্ট", en: "Model test" }, mentorName: nusrat },
+    { id: "rt_math_review", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, 8, "16:00"), durationMinutes: 60, questionCount: 17, subject: higherMath, chapter: chapter("৪–৫", "4–5"), topic: { bn: "রিভিউ টেস্ট", en: "Review test" }, mentorName: nusrat },
     { id: "live_class_later", kind: "live-class", courseSlug: mathCourse, startsAt: dhakaTime(now, 4, "19:00"), durationMinutes: 60, subject: math, chapter: chapter("৪", "4"), topic: { bn: "সমান্তর ধারা", en: "Arithmetic progression" }, mentorName: nusrat },
     { id: "rt_math_7", kind: "live-class", courseSlug: mathCourse, startsAt: dhakaTime(now, 7, "19:00"), durationMinutes: 90, subject: math, chapter: chapter("৫", "5"), topic: { bn: "জ্যামিতিক ধারা", en: "Geometric progression" }, mentorName: nusrat },
   ];
@@ -99,5 +105,7 @@ export async function getMockStudentRoutines(): Promise<StudentCourseRoutine[]> 
 
 /** শেষ হওয়ার সময় (ISO) */
 export function routineEntryEnd(entry: RoutineEntry): string {
-  return new Date(Date.parse(entry.startsAt) + entry.durationMinutes * MINUTE).toISOString();
+  // পরীক্ষায় window (যেমন ৮:০০–৯:০০) পরীক্ষার সময়ের চেয়ে বড় হতে পারে (EX-B03)
+  const minutes = (entry.kind === "live-exam" ? entry.windowMinutes : undefined) ?? entry.durationMinutes;
+  return new Date(Date.parse(entry.startsAt) + minutes * MINUTE).toISOString();
 }

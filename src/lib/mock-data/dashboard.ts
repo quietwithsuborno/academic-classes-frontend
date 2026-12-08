@@ -8,6 +8,8 @@
 import type { DashboardActivity, DashboardSummary, LiveSession, Notice } from "@/lib/types";
 import { getMockAccount } from "./auth";
 import { getMockEnrolledCourses } from "./enrolled-courses";
+import { getMockPracticeExams } from "./exams";
+import { countPendingHomework } from "./homework";
 import { mockCoursePosition } from "./leaderboard";
 import { liveCourseSlugs } from "./live-exams";
 import { getMockStudentRoutines, routineEntryEnd } from "./routine";
@@ -27,8 +29,9 @@ export async function getMockDashboardSummary(): Promise<DashboardSummary> {
   }
   return {
     activeCourseCount,
-    homeworkPending: 2,
-    practiceExamsPending: 1,
+    // D-05 আর D-04-এর একই data থেকে, যাতে সংখ্যা মেলে
+    homeworkPending: await countPendingHomework(),
+    practiceExamsPending: (await getMockPracticeExams()).filter((exam) => exam.bestScore === null).length,
     averageScorePercent: 72,
     // প্রথম লাইভ কোর্সের লিডারবোর্ডে (D-07)
     leaderboard: mockCoursePosition(liveCourseSlugs[0]),
@@ -83,7 +86,8 @@ export async function getMockLiveSessions(): Promise<LiveSession[]> {
   const now = Date.now();
   return routines
     .flatMap((routine) => routine.entries)
-    .filter((entry) => Date.parse(routineEntryEnd(entry)) > now)
+    // জমা দেওয়া পরীক্ষা আর "এখন চলছে"-তে না
+    .filter((entry) => Date.parse(routineEntryEnd(entry)) > now && !(entry.kind === "live-exam" && entry.submittedAt))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
     .map((entry): LiveSession => {
       const base = { id: entry.id, courseSlug: entry.courseSlug, startsAt: entry.startsAt, endsAt: routineEntryEnd(entry) };

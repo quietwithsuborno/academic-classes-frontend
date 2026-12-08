@@ -45,3 +45,9 @@ export function formatPlaybackTime(totalSeconds: number, locale: Locale): string
 export function formatPercent(value: number, locale: Locale): string {
   return `${formatNumber(value, locale)}%`;
 }
+
+/** File-এর আকার: "১.২ MB", ১ MB-র কম হলে "৩৪০ KB" */
+export function formatFileSize(bytes: number, locale: Locale): string {
+  const mb = bytes / (1024 * 1024);
+  return mb >= 1 ? `${formatDecimal(mb, locale)} MB` : `${formatNumber(Math.max(1, Math.round(bytes / 1024)), locale)} KB`;
+}

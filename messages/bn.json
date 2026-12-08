@@ -475,6 +475,8 @@
       "absent": "অংশ নাওনি"
     },
     "resultIn": "রেজাল্ট {minText}–{maxText} দিনের মধ্যে",
+    "cqResultIn": "CQ-এর রেজাল্ট {minText}–{maxText} দিনের মধ্যে",
+    "mcqScore": "MCQ {score}/{total}",
     "outOf": "{score}/{total}",
     "rankLabel": "মেধাক্রম",
     "rankLink": "মেধাক্রম {rank}/{participants} — লিডারবোর্ডে দেখো",
@@ -559,5 +561,172 @@
     "empty": "এই কোর্সে এখনো কোনো পরীক্ষার রেজাল্ট প্রকাশ হয়নি",
     "noCourses": "তোমার কোর্সগুলোতে লাইভ পরীক্ষা নেই, তাই লিডারবোর্ডও নেই",
     "goToExams": "পরীক্ষার page-এ যাও"
+  },
+  "Exams": {
+    "pageTitle": "পরীক্ষা",
+    "tabs": "পরীক্ষার ধরন",
+    "tab": {
+      "practice": "প্র্যাকটিস",
+      "live": "লাইভ",
+      "upcoming": "আসন্ন"
+    },
+    "filter": {
+      "course": "কোর্স",
+      "subject": "বিষয়",
+      "allSubjects": "সব বিষয়"
+    },
+    "format": {
+      "mcq": "MCQ",
+      "cq": "CQ",
+      "mcq-cq": "MCQ + CQ"
+    },
+    "facts": {
+      "mcq": "{count}টি প্রশ্ন",
+      "cq": "CQ {count}টি",
+      "mcqCq": "MCQ {mcq} + CQ {cq}টি",
+      "marks": "মোট {marks} নম্বর",
+      "minutes": "সময় {minutes} মিনিট",
+      "negative": "ভুলে কাটা যাবে {mark}",
+      "noNegative": "নেগেটিভ নেই"
+    },
+    "outOf": "{score}/{total}",
+    "today": "আজ · {date}",
+    "tomorrow": "আগামীকাল · {date}",
+    "routine": "সম্পূর্ণ রুটিন দেখো",
+    "more": "আরো দেখো",
+    "startsNote": "শুরু হলে \"পরীক্ষা দাও\" আসবে",
+    "noLive": "এখন কোনো পরীক্ষা চলছে না",
+    "seeUpcoming": "আসন্ন পরীক্ষা দেখো",
+    "noUpcoming": "সামনে কোনো পরীক্ষা নেই",
+    "live": {
+      "tag": "লাইভ",
+      "minutesLeft": "শেষ হতে {minutes} মিনিট বাকি",
+      "hoursLeft": "শেষ হতে {hours} ঘণ্টা {minutes} মিনিট বাকি",
+      "take": "পরীক্ষা দাও",
+      "submitted": "জমা দেওয়া হয়েছে",
+      "submittedAt": "জমা দিয়েছ {time}-এ",
+      "mcqResult": "MCQ-এর রেজাল্ট",
+      "got": "পেয়েছ {score}/{total}",
+      "cqNote": "CQ-এর রেজাল্ট খাতা দেখার পর আসবে ({min}–{max} দিনের মধ্যে)। তখন মোট নম্বর দেখাবে।",
+      "seeResult": "রেজাল্ট দেখো"
+    },
+    "practice": {
+      "pending": "প্র্যাকটিস এক্সাম বাকি",
+      "start": "শুরু করো",
+      "chapter": "অধ্যায় {number}",
+      "lecture": "লেকচার {number}: {title}",
+      "pendingMeta": "{count}টি MCQ · সময়ের বাধা নেই · যতবার খুশি দেওয়া যায়",
+      "meta": "প্র্যাকটিস পরীক্ষা · {count}টি MCQ",
+      "done": "দেওয়া প্র্যাকটিস পরীক্ষা",
+      "doneHint": "কোর্স থেকে দেওয়া প্র্যাকটিস পরীক্ষা, যেগুলো তুমি শেষ করেছ",
+      "best": "সর্বোচ্চ:",
+      "again": "আবার দাও",
+      "self": "নিজে করা প্র্যাকটিস",
+      "got": "পেয়েছ:",
+      "kindCount": "{kind} {count}টি",
+      "empty": "এই কোর্সে এখনো প্র্যাকটিস পরীক্ষা নেই"
+    },
+    "form": {
+      "title": "নিজে প্র্যাকটিস করো",
+      "chapter": "অধ্যায়",
+      "topic": "টপিক",
+      "difficulty": "কঠিনতা",
+      "multiple": "(একাধিক)",
+      "choose": "বাছাই করো",
+      "chapterFirst": "আগে অধ্যায় বাছো",
+      "kinds": "প্রশ্নের ধরন ও সংখ্যা",
+      "kindsHint": "যে ধরন চাও টিক দাও, পাশে লেখো কয়টি প্রশ্ন চাও",
+      "countPlaceholder": "কয়টি",
+      "countLabel": "{kind}: কয়টি প্রশ্ন",
+      "board": "বোর্ড পরীক্ষার কাঠামো",
+      "boardHint": "বোর্ড পরীক্ষায় যেভাবে আসে, সেই সংখ্যায় সব ধরনের প্রশ্ন আসবে। বাছলে ওপরের সংখ্যা লিখতে হবে না।",
+      "total": "মোট {count}টি প্রশ্ন",
+      "start": "প্র্যাকটিস শুরু করো",
+      "kind": {
+        "creative": "সৃজনশীল",
+        "mcq": "বহু নির্বাচনী",
+        "short": "সংক্ষিপ্ত প্রশ্ন",
+        "knowledge": "জ্ঞানমূলক প্রশ্ন",
+        "comprehension": "অনুধাবনমূলক প্রশ্ন",
+        "math": "গাণিতিক প্রশ্ন"
+      },
+      "level": {
+        "easy": "সহজ",
+        "medium": "মধ্যম",
+        "hard": "কঠিন"
+      }
+    }
+  },
+  "Homework": {
+    "pageTitle": "হোমওয়ার্ক",
+    "tabs": "হোমওয়ার্কের অবস্থা",
+    "tab": {
+      "pending": "বাকি",
+      "submitted": "জমা দেওয়া"
+    },
+    "filter": {
+      "course": "কোর্স",
+      "allCourses": "সব কোর্স",
+      "subject": "বিষয়",
+      "allSubjects": "সব বিষয়"
+    },
+    "left": {
+      "days": "{count} দিন বাকি",
+      "hours": "{count} ঘণ্টা বাকি",
+      "minutes": "{count} মিনিট বাকি"
+    },
+    "marks": "মোট {marks} নম্বর",
+    "due": "জমা দেওয়ার শেষ সময়:",
+    "today": "আজ",
+    "tomorrow": "আগামীকাল",
+    "question": "প্রশ্ন দেখো",
+    "submit": "জমা দাও",
+    "more": "আরো দেখো",
+    "status": {
+      "reviewed": "দেখা হয়েছে",
+      "reviewing": "দেখা হচ্ছে",
+      "missed": "জমা দাওনি"
+    },
+    "submittedOn": "জমা দিয়েছ {date} · {count}টি file",
+    "dueWas": "শেষ সময় ছিল {date}",
+    "timeOver": "সময় শেষ",
+    "script": "দাগানো খাতা দেখো",
+    "seeFiles": "জমা দেওয়া file দেখো",
+    "comment": "শিক্ষকের মন্তব্য:",
+    "score": "নম্বর {score}, মোট {total}",
+    "emptyPending": "কোনো হোমওয়ার্ক বাকি নেই",
+    "emptySubmitted": "এখনো কোনো হোমওয়ার্ক জমা দাওনি",
+    "success": "হোমওয়ার্ক জমা হয়েছে",
+    "close": "বন্ধ করো",
+    "dialog": {
+      "title": "হোমওয়ার্ক জমা দাও",
+      "back": "ফিরে যাও",
+      "dueShort": "শেষ সময়",
+      "choose": "খাতার ছবি বা PDF বেছে নাও",
+      "chooseHint": "এখানে টেনেও আনা যায় · PDF, JPG, PNG · একসাথে অনেকগুলো ছবি দেওয়া যায়",
+      "mergeHint": "সব ছবি মিলিয়ে নিজে থেকেই একটা PDF হয়ে যাবে",
+      "chooseMobile": "PDF বা ছবি বেছে নাও",
+      "chooseMobileHint": "PDF, JPG, PNG · একাধিক file",
+      "camera": "ছবি তুলে PDF বানাও",
+      "cameraHint": "খাতার প্রতিটি পাতার ছবি তোলো, এক PDF হয়ে যাবে",
+      "phoneHint": "খাতার ছবি ফোনে আছে? ফোনে login করে এই হোমওয়ার্ক খোলো, সেখান থেকে <b>ছবি তুলে PDF বানাও</b> দিয়ে সরাসরি জমা দিতে পারো।",
+      "files": "বাছাই করা file ({count}টি)",
+      "remove": "{name} সরাও",
+      "page": "পাতা-{number}",
+      "cancel": "বাতিল",
+      "submit": "জমা দাও",
+      "submitCount": "জমা দাও ({count}টি file)",
+      "errorType": "{name}: শুধু PDF, JPG বা PNG দেওয়া যায়",
+      "errorSize": "{name}: প্রতিটি file সর্বোচ্চ {max} MB",
+      "errorCount": "সর্বোচ্চ {max}টি file দেওয়া যায়",
+      "errorSubmit": "জমা হয়নি। আবার চেষ্টা করো।"
+    },
+    "questionDialog": {
+      "title": "প্রশ্ন",
+      "pdf": "প্রশ্নের PDF খোলো"
+    },
+    "filesDialog": {
+      "title": "জমা দেওয়া file"
+    }
   }
 }

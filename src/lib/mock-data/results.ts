@@ -41,7 +41,7 @@ function toResult(exam: MockExam, now: number): LiveExamResult {
     };
   }
   return exam.status === "reviewing"
-    ? { ...base, status: "reviewing", resultInDays: { min: 1, max: 2 } }
+    ? { ...base, status: "reviewing", mcqScore: exam.mcqScore, resultInDays: { min: 1, max: 2 } }
     : { ...base, status: "absent" };
 }
 

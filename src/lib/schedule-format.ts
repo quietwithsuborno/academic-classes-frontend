@@ -112,3 +112,18 @@ export function formatDayMonth(iso: string, locale: Locale): string {
     new Date(iso)
   );
 }
+
+/** "সকাল ৮:০০ – ৯:০০" (দিনের ভাগ একই হলে একবার) / "8:00 AM – 9:00 AM" */
+export function formatClockRange(startIso: string, endIso: string, locale: Locale): string {
+  const start = formatClock(startIso, locale);
+  const end = formatClock(endIso, locale);
+  if (locale !== "bn") return `${start} – ${end}`;
+  const [startPeriod] = start.split(" ");
+  const [endPeriod, endTime] = end.split(" ");
+  return `${start} – ${startPeriod === endPeriod ? endTime : end}`;
+}
+
+/** এখনকার সময় (ms); শুধু `await connection()`-এর পরে */
+export function currentTime(): number {
+  return Date.now();
+}
