@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -19,6 +20,8 @@ import { formatRelativeShort } from "@/lib/time-ago";
 import type { RoutineEntry } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+type Props = { searchParams: Promise<{ course?: string | string[] }> };
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Routine");
   return { title: `${t("pageTitle")} | ${siteConfig.name}` };
@@ -27,13 +30,25 @@ export async function generateMetadata(): Promise<Metadata> {
 // Portal-এর page-এর ভেতরের navigation-ও cookie-নির্ভর আর blocking (D-142)
 export const instant = false;
 
+// URL-এর `?course=` (D-09-এর "এই কোর্সের" link) পড়া অংশ Suspense-এর ভেতরে (cacheComponents, D-78)
+export default function RoutinePage({ searchParams }: Props) {
+  return (
+    <Suspense
+      fallback={<div aria-busy="true" className="h-[480px] animate-pulse rounded-xl border bg-card motion-reduce:animate-none" />}
+    >
+      <RoutineContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
 type Day = { key: string; heading: string; rows: RoutineRowData[] };
 
 // D-03 রুটিন (spec 8, wireframe 01/02): student-এর লাইভ কোর্সগুলোর ক্লাস ও পরীক্ষা, কোর্স ধরে আলাদা (RT-B02),
 // দিন ধরে সাজানো; শুরুতে আজ ও সামনের, নিচের button-এ আগেরগুলো (RT-B07)। কোন সারি "এখন চলছে", কোনটা আগের —
 // সব হিসাব এখানে, server-এ (বাংলাদেশের সময়ে); client শুধু chip আর খোলা/বন্ধ।
-export default async function RoutinePage() {
+async function RoutineContent({ searchParams }: Props) {
   await requireStudent();
+  const courseParam = String((await searchParams).course ?? "");
   // সারির সময় এখনকার সময় থেকে (D-96)
   await connection();
   const rawLocale = await getLocale();
@@ -184,6 +199,8 @@ export default async function RoutinePage() {
 
   return (
     <CourseSwitcher
+      key={courseParam}
+      initialSlug={courseParam || undefined}
       title={t("pageTitle")}
       groupLabel={t("coursesGroup")}
       courses={courses.map((course) => course.tab)}

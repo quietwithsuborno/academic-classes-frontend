@@ -1,5 +1,5 @@
 // Mock course details (P-03): Admin panel আর API আসা পর্যন্ত।
-// তিনটা course-এর পুরো নমুনা: পেইড রেকর্ডেড (এসএসসি পদার্থ), পেইড লাইভ (এইচএসসি পদার্থ ১ম),
+// তিনটা course-এর পুরো নমুনা: পেইড লাইভ (এসএসসি পদার্থ, এইচএসসি পদার্থ ১ম),
 // ফ্রি (গণিতের ভিত্তি)। বাকি course-এর জন্য সাধারণ নমুনা তৈরি হয়, যাতে সব card-এর
 // "বিস্তারিত দেখুন" কাজ করে। বর্ণনা ও তালিকার লেখা কাল্পনিক।
 
@@ -9,6 +9,7 @@ import type {
   Course,
   CourseChapter,
   CourseDetail,
+  CourseLayout,
   CourseLecture,
   CourseReview,
   CourseRoutine,
@@ -68,6 +69,7 @@ const sscPhysicsChapters: CourseChapter[] = [
       }),
       lecture("ssc-phy-l2", { bn: "পরিমাপের যন্ত্র", en: "Measuring Instruments" }, 55, {
         isFree: true,
+        hasPracticeExam: true,
         topics: [
           { bn: "স্লাইড ক্যালিপার্স", en: "Slide callipers" },
           { bn: "স্ক্রু গজ", en: "Screw gauge" },
@@ -77,7 +79,7 @@ const sscPhysicsChapters: CourseChapter[] = [
         partCount: 2,
         hasPracticeExam: true,
       }),
-      lecture("ssc-phy-l4", { bn: "অধ্যায়ের বোর্ড প্রশ্ন সমাধান", en: "Solving Board Questions" }, 65),
+      lecture("ssc-phy-l4", { bn: "অধ্যায়ের বোর্ড প্রশ্ন সমাধান", en: "Solving Board Questions" }, 65, { hasPracticeExam: true }),
     ],
   },
   {
@@ -85,6 +87,7 @@ const sscPhysicsChapters: CourseChapter[] = [
     title: { bn: "গতি", en: "Motion" },
     lectures: [
       lecture("ssc-phy-l5", { bn: "স্থিতি ও গতি", en: "Rest and Motion" }, 48, {
+        hasPracticeExam: true,
         topics: [
           { bn: "প্রসঙ্গ কাঠামো", en: "Frame of reference" },
           { bn: "গতির প্রকারভেদ", en: "Types of motion" },
@@ -218,14 +221,15 @@ function sampleCourseFaqs(slug: string, kind: { live: boolean; free: boolean }):
 const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
   "ssc-physics-full-course": {
     description: {
-      bn: "এসএসসি পদার্থবিজ্ঞানের পুরো সিলেবাস এক কোর্সে। প্রতিটা অধ্যায় শুরু হয় মূল ধারণা দিয়ে, তারপর বোর্ড প্রশ্নের সৃজনশীল আর বহুনির্বাচনি সমাধান। প্রতিটা লেকচারের পর ছোট প্র্যাকটিস এক্সাম, যাতে নিজেই বুঝতে পারো কোথায় দুর্বলতা। যারা অঙ্ক দেখে ভয় পায়, তাদের জন্য সূত্র মুখস্থ না করে বুঝে ব্যবহারের কৌশল আলাদা করে দেখানো হয়েছে। ক্লাসগুলো রেকর্ডেড, তাই নিজের সময়মতো যতবার খুশি দেখা যাবে।",
-      en: "The complete SSC Physics syllabus in one course. Every chapter starts with the core idea, then moves to board-style creative and multiple-choice solutions. A short practice exam follows each lecture so you can find your weak spots yourself. For students who fear the maths, there are separate sessions on understanding formulas instead of memorising them. All classes are recorded, so you can watch them as often as you like, whenever you like.",
+      bn: "এসএসসি পদার্থবিজ্ঞানের পুরো সিলেবাস এক কোর্সে। প্রতিটা অধ্যায় শুরু হয় মূল ধারণা দিয়ে, তারপর বোর্ড প্রশ্নের সৃজনশীল আর বহুনির্বাচনি সমাধান। প্রতিটা লেকচারের পর ছোট প্র্যাকটিস এক্সাম, যাতে নিজেই বুঝতে পারো কোথায় দুর্বলতা। যারা অঙ্ক দেখে ভয় পায়, তাদের জন্য সূত্র মুখস্থ না করে বুঝে ব্যবহারের কৌশল আলাদা করে দেখানো হয়েছে। ক্লাস হয় লাইভে, আর প্রতিটা ক্লাসের রেকর্ডিং পরে যতবার খুশি দেখা যাবে।",
+      en: "The complete SSC Physics syllabus in one course. Every chapter starts with the core idea, then moves to board-style creative and multiple-choice solutions. A short practice exam follows each lecture so you can find your weak spots yourself. For students who fear the maths, there are separate sessions on understanding formulas instead of memorising them. Classes are live, and you can watch every recording as often as you like.",
     },
     bannerUrl: "/mock/courses/physics.jpg",
     overviewVideoUrl: SAMPLE_VIDEO_URL,
-    deliveryType: "recorded",
+    deliveryType: "live",
+    layout: 4,
     features: [
-      { bn: "৪৮টি ভিডিও লেকচার", en: "48 video lectures" },
+      { bn: "লাইভ ক্লাস ও রেকর্ডিং", en: "Live classes and recordings" },
       { bn: "১৪টি প্র্যাকটিস এক্সাম", en: "14 practice exams" },
       { bn: "লাইভ এক্সাম ও লিডারবোর্ড", en: "Live exams and leaderboard" },
       { bn: "প্রতিটা অধ্যায়ের লেকচার শিট (PDF)", en: "Lecture sheet for every chapter (PDF)" },
@@ -235,7 +239,7 @@ const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
     mentorSlugs: ["tanvir-hasan", "nusrat-jahan", "ariful-islam", "sadia-rahman", "mahmudul-karim"],
     ratingBreakdown: { 5: 230, 4: 58, 3: 19, 2: 7, 1: 6 },
     reviews: sampleReviews,
-    faqs: sampleCourseFaqs("ssc-physics-full-course", { live: false, free: false }),
+    faqs: sampleCourseFaqs("ssc-physics-full-course", { live: true, free: false }),
   },
   "hsc-physics-1st-paper": {
     description: {
@@ -245,6 +249,7 @@ const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
     bannerUrl: "/mock/courses/physics.jpg",
     overviewVideoUrl: SAMPLE_VIDEO_URL,
     deliveryType: "live",
+    layout: 4,
     features: [
       { bn: "সপ্তাহে ৩টি লাইভ ক্লাস", en: "3 live classes a week" },
       { bn: "প্রতিটা ক্লাসের রেকর্ডিং", en: "Recording of every class" },
@@ -266,6 +271,7 @@ const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
     // Overview ভিডিও নেই: ব্যানারে play icon না থাকার নমুনা (C-B12)
     overviewVideoUrl: null,
     deliveryType: "recorded",
+    layout: 1,
     features: [
       { bn: "২০টি ভিডিও লেকচার", en: "20 video lectures" },
       { bn: "প্রতিটা অধ্যায়ের শেষে কুইজ", en: "A quiz at the end of every chapter" },
@@ -281,6 +287,57 @@ const detailedCourses: Record<string, Omit<CourseDetail, "courseSlug">> = {
   },
 };
 
+/** ছোট করে অধ্যায় লেখা: লেকচারের নাম [bn, en]; শেষ লেকচারে প্র্যাকটিস, তৃতীয়টা দুই অংশে */
+function chapter(idPrefix: string, number: number, firstLecture: number, title: LocalizedText, lectures: [string, string][], subjectId: string, freeCount = 0): CourseChapter {
+  return {
+    id: `${idPrefix}-c${number}`,
+    subjectId,
+    title,
+    lectures: lectures.map(([bn, en], index) =>
+      lecture(`${idPrefix}-l${firstLecture + index}`, { bn, en }, 24 + index * 6, {
+        hasPracticeExam: index !== 1,
+        partCount: index === 2 ? 2 : 1,
+        isFree: index < freeCount,
+      })
+    ),
+  };
+}
+
+const MATH = "ssc-general-math";
+const COMBO = "ssc-science-combo";
+
+/** বিষয়, তারপর দুটো করে অধ্যায় */
+const comboChapters: [string, [string, string], [string, string]][] = [
+  ["physics", ["গতি", "Motion"], ["বল", "Force"]],
+  ["chemistry", ["পদার্থের গঠন", "Structure of Matter"], ["পর্যায় সারণি", "The Periodic Table"]],
+  ["biology", ["জীবকোষ ও টিস্যু", "Cells and Tissues"], ["কোষ বিভাজন", "Cell Division"]],
+  ["higher-math", ["সেট ও ফাংশন", "Sets and Functions"], ["বীজগাণিতিক রাশি", "Algebraic Expressions"]],
+  ["math", ["বাস্তব সংখ্যা", "Real Numbers"], ["সূচক ও লগারিদম", "Exponents and Logarithms"]],
+  ["bangla", ["গদ্য", "Prose"], ["কবিতা", "Poetry"]],
+  ["english", ["Grammar", "Grammar"], ["Writing", "Writing"]],
+  ["ict", ["তথ্য ও যোগাযোগ প্রযুক্তি", "Information Technology"], ["কম্পিউটারের নিরাপত্তা", "Computer Security"]],
+];
+
+const chaptersBySlug: Record<string, CourseChapter[]> = {
+  // তারিখ ধরে খোলা কোর্স (Layout-3), দুই বিষয়
+  [MATH]: [
+    chapter(MATH, 1, 1, { bn: "বাস্তব সংখ্যা", en: "Real Numbers" }, [["সংখ্যার শ্রেণিবিভাগ", "Types of Numbers"], ["মূলদ ও অমূলদ সংখ্যা", "Rational and Irrational Numbers"], ["আবৃত্ত দশমিক", "Recurring Decimals"]], "math", 2),
+    chapter(MATH, 2, 4, { bn: "বীজগাণিতিক রাশি", en: "Algebraic Expressions" }, [["বর্গ ও ঘনের সূত্র", "Square and Cube Formulas"], ["উৎপাদকে বিশ্লেষণ", "Factorisation"], ["ভাগশেষ উপপাদ্য", "Remainder Theorem"]], "math"),
+    chapter(MATH, 3, 7, { bn: "সূচক ও লগারিদম", en: "Exponents and Logarithms" }, [["সূচকের নিয়ম", "Laws of Exponents"], ["লগারিদমের ধারণা", "Understanding Logarithms"], ["লগারিদমের অঙ্ক", "Logarithm Problems"]], "math"),
+    chapter(MATH, 4, 10, { bn: "সসীম ধারা", en: "Finite Series" }, [["সমান্তর ধারা", "Arithmetic Series"], ["গুণোত্তর ধারা", "Geometric Series"], ["ধারার অঙ্ক", "Series Problems"]], "math"),
+    chapter(MATH, 5, 13, { bn: "সেট ও ফাংশন", en: "Sets and Functions" }, [["সেটের ধারণা", "Understanding Sets"], ["ফাংশন", "Functions"]], "higher-math"),
+    chapter(MATH, 6, 15, { bn: "ত্রিকোণমিতি", en: "Trigonometry" }, [["কোণের পরিমাপ", "Measuring Angles"], ["ত্রিকোণমিতিক অনুপাত", "Trigonometric Ratios"]], "higher-math"),
+  ],
+  // ক্রম ধরে খোলা কোর্স (Layout-2), আট বিষয়
+  [COMBO]: comboChapters.flatMap(([subject, ...titles], subjectIndex) =>
+    titles.map(([bn, en], index) =>
+      chapter(`combo-${subject}`, index + 1, index * 3 + 1, { bn, en }, [[`${bn}: মূল ধারণা`, `${en}: Core Ideas`], [`${bn}: উদাহরণ`, `${en}: Examples`], [`${bn}: বোর্ড প্রশ্ন`, `${en}: Board Questions`]], `combo-${subject}`, subjectIndex + index === 0 ? 2 : 0)
+    )
+  ),
+};
+
+const layoutBySlug: Record<string, CourseLayout> = { [MATH]: 3, [COMBO]: 2 };
+
 /** বাকি course-এর জন্য সাধারণ নমুনা (শুধু mock; আসল data Admin দেবেন) */
 function buildGenericDetail(course: Course): Omit<CourseDetail, "courseSlug"> {
   const title = course.title;
@@ -293,6 +350,7 @@ function buildGenericDetail(course: Course): Omit<CourseDetail, "courseSlug"> {
     bannerUrl: course.imageUrl,
     overviewVideoUrl: SAMPLE_VIDEO_URL,
     deliveryType: "recorded",
+    layout: layoutBySlug[course.slug] ?? 1,
     features: [
       { bn: `${bnCount}টি ভিডিও লেকচার`, en: `${course.lectureCount} video lectures` },
       { bn: "প্র্যাকটিস এক্সাম", en: "Practice exams" },
@@ -303,7 +361,7 @@ function buildGenericDetail(course: Course): Omit<CourseDetail, "courseSlug"> {
     ratingBreakdown: { 5: 70, 4: 20, 3: 6, 2: 2, 1: 2 },
     reviews: sampleReviews.slice(0, 4),
     faqs: sampleCourseFaqs(course.slug, { live: false, free: course.price === 0 }),
-    chapters: [
+    chapters: chaptersBySlug[course.slug] ?? [
       { bn: "মূল ধারণা", en: "Core Concepts" },
       { bn: "অনুশীলন", en: "Practice" },
       { bn: "বোর্ড প্রশ্ন সমাধান", en: "Solving Board Questions" },
@@ -326,25 +384,65 @@ function buildGenericDetail(course: Course): Omit<CourseDetail, "courseSlug"> {
 
 /** আজ থেকে `offset` দিন পরে, বাংলাদেশের সময়ে `time`-এ (mock রুটিন আজকের দিন ধরে তৈরি) */
 function at(offset: number, time: string) {
-  return `${dayKey(Date.now() + offset * 86_400_000)}T${time}:00+06:00`;
+  return new Date(`${dayKey(Date.now() + offset * 86_400_000)}T${time}:00+06:00`).toISOString();
 }
 
+/** এসএসসি পদার্থের ক্লাস আজ থেকে কয় দিন পরে, কখন — Student-এর রুটিনের (`routine.ts`) সাথে মেলানো */
+const physicsClassTimes: Record<string, [offset: number, clock: string]> = {
+  "ssc-phy-l1": [-20, "19:00"],
+  "ssc-phy-l2": [-17, "19:00"],
+  "ssc-phy-l3": [-14, "19:00"],
+  "ssc-phy-l4": [-6, "19:00"],
+  "ssc-phy-l5": [-5, "19:00"],
+  "ssc-phy-l6": [-4, "19:00"],
+  "ssc-phy-l8": [1, "21:00"],
+  "ssc-phy-l9": [3, "19:00"],
+  "ssc-phy-l10": [4, "19:00"],
+  "ssc-phy-l11": [5, "19:00"],
+  "ssc-phy-l12": [6, "19:00"],
+  "ssc-phy-l13": [8, "19:00"],
+  "ssc-phy-l14": [10, "19:00"],
+};
+
 /**
- * রেকর্ডেড course-এর নমুনা রুটিন (D-95): সিলেবাসের লেকচারগুলো দুই দিন পর পর সন্ধ্যা ৬টায় প্রকাশ —
- * প্রথম তিনটা আগেই প্রকাশ হয়ে গেছে, বাকিগুলো সামনে। আসল তারিখ Admin দেবেন।
+ * প্রতিটা লেকচার কবে প্রকাশ হয় (Layout-3) বা ক্লাস কবে (Layout-4): বিষয়ের ভেতরে দুই দিন পর পর, প্রথম কয়েকটা আগেই
+ * হয়ে গেছে। P-03-এর রুটিন আর D-09 দুটোই এখান থেকে। শুধু `await connection()`-এর পরে (D-96)।
  */
-function buildReleaseRoutine(chapters: CourseChapter[]): CourseRoutine | null {
-  const lectures = chapters.flatMap((chapter) => chapter.lectures);
-  if (lectures.length === 0) return null;
+export function getMockLectureTimes(detail: CourseDetail): Map<string, string> {
+  const released = detail.courseSlug === MATH ? 8 : 3;
+  const clock = detail.layout === 4 ? "21:00" : "18:00";
+  return new Map(
+    detail.chapters.flatMap((chapter, chapterIndex) => {
+      const before = detail.chapters
+        .slice(0, chapterIndex)
+        .filter((item) => item.subjectId === chapter.subjectId)
+        .reduce((sum, item) => sum + item.lectures.length, 0);
+      return chapter.lectures.map((lecture, index): [string, string] => {
+        // এই ক্লাসটা সবসময় এখন চলছে (রুটিনের `live_class_now`)
+        if (lecture.id === "ssc-phy-l7") return [lecture.id, new Date(Date.now() - 5 * 60_000).toISOString()];
+        const time = physicsClassTimes[lecture.id] ?? [(before + index - released) * 2 + 1, clock];
+        return [lecture.id, at(...time)];
+      });
+    })
+  );
+}
+
+/** সিলেবাস থেকে রুটিন (D-95): লেকচার প্রকাশ বা লাইভ ক্লাসের তারিখ। আসল তারিখ Admin দেবেন। */
+function buildLectureRoutine(detail: CourseDetail, kind: RoutineItem["kind"]): CourseRoutine | null {
+  const times = getMockLectureTimes(detail);
+  if (times.size === 0) return null;
   return {
     updatedAt: at(-10, "10:00"),
     pdfUrl: null,
-    items: lectures.map((lecture, index) => ({
-      id: `release-${lecture.id}`,
-      startsAt: at((index - 3) * 2, "18:00"),
-      title: lecture.title,
-      kind: "lecture-release" as const,
-    })),
+    items: detail.chapters
+      .flatMap((chapter) => chapter.lectures)
+      .map((lecture) => ({
+        id: `release-${lecture.id}`,
+        startsAt: times.get(lecture.id) ?? "",
+        title: lecture.title,
+        kind,
+      }))
+      .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)),
   };
 }
 
@@ -401,5 +499,8 @@ export function getMockRelatedCourses(course: Course, limit: number): Course[] {
  * লাইভ: ক্লাস/পরীক্ষা; রেকর্ডেড: লেকচার প্রকাশের তারিখ (D-95)।
  */
 export function getMockCourseRoutine(detail: CourseDetail): CourseRoutine | null {
-  return detail.deliveryType === "live" ? buildMockRoutine() : buildReleaseRoutine(detail.chapters);
+  // ক্রম ধরে খোলা কোর্সে তারিখ নেই
+  if (detail.layout === 2) return null;
+  if (detail.courseSlug === "hsc-physics-1st-paper") return buildMockRoutine();
+  return buildLectureRoutine(detail, detail.layout === 4 ? "live-class" : "lecture-release");
 }

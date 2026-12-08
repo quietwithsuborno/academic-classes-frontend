@@ -1,0 +1,86 @@
+import { getTranslations } from "next-intl/server";
+import { CheckIcon, ChevronRightIcon, ClockIcon, LockIcon } from "lucide-react";
+import { lectureStatus, nextLiveClass, progressOf, resumeTarget } from "@/lib/course-learning";
+import { formatNumber } from "@/lib/format";
+import { localize } from "@/lib/localized";
+import { formatMonthYear } from "@/lib/schedule-format";
+import type { LearningSubject } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { LectureRow } from "./lecture-row";
+import type { LoadedCourse } from "./load-course";
+
+// অধ্যায়ের box (CC-B02): শুরুতে শুধু চলতি অধ্যায় খোলা, একাধিক একসাথে খোলা যায়। খোলা-বন্ধ browser-এর নিজের
+// `<details>`, তাই JavaScript লাগে না।
+export async function ChapterList({ data, subject }: { data: LoadedCourse; subject: LearningSubject }) {
+  const { learning, locale, now } = data;
+  const t = await getTranslations("CourseLearn");
+  const n = (value: number) => formatNumber(value, locale);
+  const live = learning.layout === 4;
+  const next = nextLiveClass(learning, now);
+  const current =
+    (next?.subject.id === subject.id ? next : resumeTarget(learning, subject, now))?.chapter ?? subject.chapters[0];
+
+  return (
+    <section aria-labelledby="subject-title" className="flex flex-col gap-3 lg:gap-3.5">
+      <h2 id="subject-title" className="text-lg font-bold lg:text-[22px]">
+        {localize(subject.name, locale)}
+      </h2>
+      {subject.chapters.length === 0 && (
+        <p className="rounded-xl border border-dashed px-4 py-8 text-center text-muted-foreground">{t("noChapters")}</p>
+      )}
+      {subject.chapters.map((chapter) => {
+        const statuses = chapter.lectures.map((lecture) => lectureStatus(learning, subject, lecture, now));
+        const { completed, total } = progressOf(chapter.lectures);
+        const scheduled = total > 0 && statuses.every((status) => status === "scheduled");
+        const locked = total > 0 && statuses.every((status) => status === "locked");
+        const done = total > 0 && completed === total;
+        const Icon = scheduled ? ClockIcon : locked ? LockIcon : done ? CheckIcon : null;
+        const isCurrent = chapter.id === current?.id;
+        return (
+          <details
+            key={chapter.id}
+            open={isCurrent}
+            className={cn(
+              "group rounded-xl border bg-card",
+              isCurrent && "border-primary/60 shadow-[0_4px_14px_rgb(0_0_0/0.10)] dark:shadow-[0_4px_14px_rgb(0_0_0/0.45)]"
+            )}
+          >
+            <summary className="flex min-h-[70px] cursor-pointer list-none items-center gap-2.5 rounded-xl px-3 py-2.5 transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:px-4 [&::-webkit-details-marker]:hidden">
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] text-muted-foreground">{t("chapter", { number: n(chapter.number) })}</p>
+                <h3 className="text-base leading-snug font-bold lg:text-[17px]">{localize(chapter.title, locale)}</h3>
+              </div>
+              <span
+                className={cn(
+                  "flex shrink-0 items-center gap-1 text-[13px]",
+                  scheduled || locked ? "text-muted-foreground" : "font-semibold"
+                )}
+              >
+                {Icon && <Icon aria-hidden="true" className={cn("size-4", Icon === CheckIcon && "text-primary")} />}
+                {locked && <span className="sr-only">{t("status.locked")}</span>}
+                {scheduled
+                  ? t(live ? "startsIn" : "opensIn", { month: formatMonthYear(chapter.lectures[0].startsAt ?? "", locale) })
+                  : t(live ? "chapterWatched" : "chapterDone", { completed: n(completed), total: n(total) })}
+              </span>
+              <ChevronRightIcon
+                aria-hidden="true"
+                className="size-5 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none"
+              />
+            </summary>
+            <ul className="flex flex-col gap-1.5 border-t px-3 py-2.5 lg:px-4">
+              {chapter.lectures.map((lecture, index) => (
+                <LectureRow
+                  key={lecture.id}
+                  data={data}
+                  subject={subject}
+                  position={{ chapter, lecture, lectureNumber: index + 1 }}
+                  t={t}
+                />
+              ))}
+            </ul>
+          </details>
+        );
+      })}
+    </section>
+  );
+}

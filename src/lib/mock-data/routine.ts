@@ -1,4 +1,4 @@
-// Mock: Student portal-এর রুটিন (D-03)। নমুনা student-এর দুই লাইভ কোর্সের ক্লাস/পরীক্ষা, আগের আর সামনের দিন মিলিয়ে।
+// Mock: Student portal-এর রুটিন (D-03)। নমুনা student-এর লাইভ কোর্সের (পদার্থ) ক্লাস ও পরীক্ষা, আর গণিতের পরীক্ষা, আগের আর সামনের দিন মিলিয়ে।
 // Dashboard-এর "এখন চলছে" আর "আসন্ন" (D-01) এখান থেকেই আসে, যাতে দুই page একই কথা বলে (D-143)।
 // Backend এলে: `/me/routines` (কোর্স ধরে entry আর নোটিশ), PDF `/me/routines/:slug/pdf`।
 //
@@ -19,7 +19,7 @@ function dhakaTime(now: number, daysAhead: number, clock: string) {
   return new Date(`${dayKey(now + daysAhead * DAY)}T${clock}:00+06:00`).toISOString();
 }
 
-const sakib: LocalizedText = { bn: "সাকিব হাসান", en: "Sakib Hasan" };
+const sakib: LocalizedText = { bn: "তানভীর হাসান", en: "Tanvir Hasan" };
 const nusrat: LocalizedText = { bn: "নুসরাত জাহান", en: "Nusrat Jahan" };
 const physics: LocalizedText = { bn: "পদার্থবিজ্ঞান", en: "Physics" };
 const math: LocalizedText = { bn: "গণিত", en: "Mathematics" };
@@ -39,19 +39,20 @@ function buildEntries(now: number): RoutineEntry[] {
     { id: "rt_phy_6", kind: "live-class", courseSlug: physicsCourse, startsAt: dhakaTime(now, 3, "19:00"), durationMinutes: 90, subject: physics, chapter: chapter("৩", "3"), topic: { bn: "বল ও ভরবেগ", en: "Force and momentum" }, mentorName: sakib },
     { id: "rt_phy_7", kind: "live-exam", courseSlug: physicsCourse, startsAt: dhakaTime(now, 5, "21:00"), durationMinutes: 60, questionCount: 40, subject: physics, chapter: chapter("১–৩", "1–3"), topic: { bn: "মডেল টেস্ট", en: "Model test" }, mentorName: sakib },
     { id: "rt_phy_8", kind: "live-class", courseSlug: physicsCourse, startsAt: dhakaTime(now, 6, "19:00"), durationMinutes: 90, subject: physics, chapter: chapter("৪", "4"), topic: { bn: "কাজ, শক্তি ও ক্ষমতা", en: "Work, energy and power" }, mentorName: sakib },
+    { id: "rt_phy_9", kind: "live-class", courseSlug: physicsCourse, startsAt: dhakaTime(now, -5, "19:00"), durationMinutes: 60, subject: physics, chapter: chapter("২", "2"), topic: { bn: "স্থিতি ও গতি", en: "Rest and motion" }, mentorName: sakib },
+    { id: "rt_phy_10", kind: "live-class", courseSlug: physicsCourse, startsAt: dhakaTime(now, 4, "19:00"), durationMinutes: 60, subject: physics, chapter: chapter("৩", "3"), topic: { bn: "ভরবেগ ও সংঘর্ষ", en: "Momentum and collisions" }, mentorName: sakib },
+    { id: "rt_phy_11", kind: "live-class", courseSlug: physicsCourse, startsAt: dhakaTime(now, 5, "19:00"), durationMinutes: 60, subject: physics, chapter: chapter("৩", "3"), topic: { bn: "ঘর্ষণ", en: "Friction" }, mentorName: sakib },
+    { id: "rt_phy_12", kind: "live-class", courseSlug: physicsCourse, startsAt: dhakaTime(now, 8, "19:00"), durationMinutes: 60, subject: physics, chapter: chapter("৪", "4"), topic: { bn: "ক্ষমতা ও কর্মদক্ষতা", en: "Power and efficiency" }, mentorName: sakib },
+    { id: "rt_phy_13", kind: "live-class", courseSlug: physicsCourse, startsAt: dhakaTime(now, 10, "19:00"), durationMinutes: 60, subject: physics, chapter: chapter("৪", "4"), topic: { bn: "শক্তির রূপান্তর", en: "Transformation of energy" }, mentorName: sakib },
     // ---------- গণিত ----------
-    { id: "rt_math_1", kind: "live-class", courseSlug: mathCourse, startsAt: dhakaTime(now, -5, "19:00"), durationMinutes: 90, subject: math, chapter: chapter("১", "1"), topic: { bn: "বাস্তব সংখ্যা", en: "Real numbers" }, mentorName: nusrat },
     { id: "rt_math_2", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, -3, "08:00"), durationMinutes: 30, questionCount: 20, subject: math, chapter: chapter("১", "1"), topic: { bn: "বাস্তব সংখ্যা MCQ পরীক্ষা", en: "Real numbers MCQ exam" }, mentorName: nusrat },
     { id: "live_exam_now", kind: "live-exam", courseSlug: mathCourse, startsAt: new Date(now - 10 * MINUTE).toISOString(), durationMinutes: 30, windowMinutes: 60, questionCount: 25, subject: math, chapter: chapter("২", "2"), topic: { bn: "বীজগাণিতিক রাশি MCQ পরীক্ষা", en: "Algebraic expressions MCQ exam" }, mentorName: nusrat },
     { id: "live_exam_submitted", kind: "live-exam", courseSlug: mathCourse, startsAt: new Date(now - 60 * MINUTE).toISOString(), durationMinutes: 90, questionCount: 29, windowMinutes: 120, submittedAt: new Date(now - 15 * MINUTE).toISOString(), subject: higherMath, chapter: chapter("১–৩", "1–3"), topic: { bn: "মডেল টেস্ট", en: "Model test" }, mentorName: nusrat },
     { id: "rt_math_quiz", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, 1, "08:00"), durationMinutes: 30, questionCount: 25, windowMinutes: 60, subject: math, chapter: chapter("২", "2"), topic: { bn: "সাপ্তাহিক পরীক্ষা", en: "Weekly exam" }, mentorName: nusrat },
-    { id: "rt_math_4", kind: "live-class", courseSlug: mathCourse, startsAt: dhakaTime(now, 2, "19:00"), durationMinutes: 90, subject: math, chapter: chapter("৩", "3"), topic: { bn: "সূচক ও লগারিদম", en: "Exponents and logarithms" }, mentorName: nusrat },
     { id: "live_exam_next", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, 3, "08:00"), durationMinutes: 40, questionCount: 30, subject: math, chapter: chapter("৩", "3"), topic: { bn: "সূচক ও লগারিদম MCQ পরীক্ষা", en: "Exponents and logarithms MCQ exam" }, mentorName: nusrat },
     { id: "rt_math_hm_quiz", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, 3, "21:00"), durationMinutes: 15, questionCount: 15, windowMinutes: 30, subject: higherMath, chapter: chapter("৪", "4"), topic: { bn: "কুইজ", en: "Quiz" }, mentorName: nusrat },
     { id: "rt_math_model", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, 5, "10:00"), durationMinutes: 90, questionCount: 29, windowMinutes: 120, subject: math, chapter: chapter("১–৩", "1–3"), topic: { bn: "মডেল টেস্ট", en: "Model test" }, mentorName: nusrat },
     { id: "rt_math_review", kind: "live-exam", courseSlug: mathCourse, startsAt: dhakaTime(now, 8, "16:00"), durationMinutes: 60, questionCount: 17, subject: higherMath, chapter: chapter("৪–৫", "4–5"), topic: { bn: "রিভিউ টেস্ট", en: "Review test" }, mentorName: nusrat },
-    { id: "live_class_later", kind: "live-class", courseSlug: mathCourse, startsAt: dhakaTime(now, 4, "19:00"), durationMinutes: 60, subject: math, chapter: chapter("৪", "4"), topic: { bn: "সমান্তর ধারা", en: "Arithmetic progression" }, mentorName: nusrat },
-    { id: "rt_math_7", kind: "live-class", courseSlug: mathCourse, startsAt: dhakaTime(now, 7, "19:00"), durationMinutes: 90, subject: math, chapter: chapter("৫", "5"), topic: { bn: "জ্যামিতিক ধারা", en: "Geometric progression" }, mentorName: nusrat },
   ];
 }
 

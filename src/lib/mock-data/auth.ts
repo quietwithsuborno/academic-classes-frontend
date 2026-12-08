@@ -36,13 +36,13 @@ export const mockUsers: Record<MockAccount, AuthUser> = {
 };
 
 /**
- * Login-এর সময় account-এর শুরুর data। Student-এর নমুনা: ৩টা চলমান কোর্স (Dashboard-এর "চালিয়ে যাও" আর
+ * Login-এর সময় account-এর শুরুর data। Student-এর নমুনা: ৪টা চলমান কোর্স (চার রকম Layout, D-09) (Dashboard-এর "চালিয়ে যাও" আর
  * আমার কোর্স-এ একাধিক card দেখাতে, wireframe-এর মতো), একটা cart-এ। পুরোনো কোর্স আলাদা (`enrolled-courses.ts`)।
  */
 export const mockAccountSeed: Record<MockAccount, { enrolled: string[]; cart: string[] }> = {
   user: { enrolled: [], cart: [] },
   student: {
-    enrolled: ["ssc-physics-full-course", "ssc-general-math", "ssc-english-grammar"],
+    enrolled: ["ssc-physics-full-course", "ssc-general-math", "ssc-english-grammar", "ssc-science-combo"],
     cart: ["hsc-physics-1st-paper"],
   },
 };

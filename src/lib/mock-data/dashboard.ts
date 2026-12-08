@@ -50,7 +50,7 @@ export async function getMockNotices(limit: number): Promise<Notice[]> {
     {
       id: "ntc_3",
       title: { bn: "কালকের ক্লাস রাত ৯টার বদলে ১০টায় হবে", en: "Tomorrow's class moves from 9 PM to 10 PM" },
-      author: { kind: "teacher", teacherName: { bn: "সাকিব হাসান", en: "Sakib Hasan" }, courseSlug: "ssc-physics-full-course" },
+      author: { kind: "teacher", teacherName: { bn: "তানভীর হাসান", en: "Tanvir Hasan" }, courseSlug: "ssc-physics-full-course" },
       publishedAt: new Date(now - HOUR).toISOString(),
       read: false,
     },

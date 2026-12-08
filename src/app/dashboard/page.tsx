@@ -19,7 +19,7 @@ import {
   getMockLiveSessions,
   getMockNotices,
 } from "@/lib/mock-data/dashboard";
-import { getMockContinueWatching } from "@/lib/mock-data/enrolled-courses";
+import { getMockContinueWatching } from "@/lib/mock-data/course-learning";
 import { getMockProfile } from "@/lib/mock-data/profile";
 import { currentDayPart, formatClock, formatSessionDay, isPast } from "@/lib/schedule-format";
 import { formatRelativeShort } from "@/lib/time-ago";

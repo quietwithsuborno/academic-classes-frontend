@@ -281,6 +281,12 @@ export interface HeroContent {
 export type CourseDeliveryType = "recorded" | "live";
 
 /**
+ * লেকচার কীভাবে খোলে, Admin প্রতি কোর্সে ঠিক করেন (FR-LEC-05, CC-B06):
+ * ১ = সব খোলা; ২ = আগেরটা শেষ হলে পরেরটা; ৩ = নির্দিষ্ট তারিখে; ৪ = লাইভ ক্লাস, পরে রেকর্ডিং।
+ */
+export type CourseLayout = 1 | 2 | 3 | 4;
+
+/**
  * Course details page-এর বাড়তি তথ্য। তালিকার card-এর তথ্য `Course`-এ, এখানে শুধু বাকিটা;
  * backend-এ সম্ভবত `GET /courses/:slug` একসাথে দুটোই দেবে।
  * সিলেবাস, মেন্টর, রুটিন, রিভিউ, FAQ, ভিডিও পরের ধাপে (P3-3 থেকে) এখানে যোগ হবে।
@@ -294,6 +300,7 @@ export interface CourseDetail {
   /** Overview ভিডিওর YouTube link (Admin); null হলে ব্যানারে play icon নেই, শুধু ছবি (C-B12) */
   overviewVideoUrl: string | null;
   deliveryType: CourseDeliveryType;
+  layout: CourseLayout;
   /** "কোর্সে যা থাকছে": প্রতিটা course-এর নিজের তালিকা, Admin বদলাবেন; ফাঁকা হলে অংশটাই লুকায় (C-B11) */
   features: LocalizedText[];
   /** মোট রিভিউ; ০ হলে কেনার card-এ রেটিং দেখায় না (3.3 #2) */
@@ -360,6 +367,8 @@ export interface CourseReview {
 
 export interface CourseChapter {
   id: string;
+  /** কোন বিষয়ের অধ্যায় (CR-14); না থাকলে কোর্সের প্রথম বিষয় */
+  subjectId?: string;
   title: LocalizedText;
   lectures: CourseLecture[];
 }
@@ -407,8 +416,57 @@ export interface EnrolledCourse {
   lastOpenedAt: string;
   /** পুরোনো কোর্স কবে শেষ হয়েছে (ISO); active-এ null */
   endedAt: string | null;
+  /** পুরোনো কোর্স কবে পর্যন্ত দেখা যাবে (ISO, CC-B08); active-এ বা দেখার সময় শেষ হলে null */
+  watchUntil: string | null;
   /** পুরোনো কোর্স এখনো দেখা যায় কি না — Admin প্রতি কোর্সে ঠিক করেন (MC-B05, OI-01); active-এ true */
   canWatch: boolean;
+}
+
+// ---------- কোর্সের ভেতরের page (D-09) আর বিষয়ের page (D-11) ----------
+
+export interface LearningLecture extends CourseLecture {
+  /** শেষ পর্যন্ত দেখেছে (CC-B04); লাইভ কোর্সে লাইভে বা পুরো রেকর্ডিং */
+  completed: boolean;
+  /** কোন সেকেন্ডে থেমেছিল; ০ = শুরু করেনি */
+  resumeAtSeconds: number;
+  /** Layout-3-এ কবে খোলে, Layout-4-এ ক্লাস কবে শুরু (ISO); Layout-1, 2-এ null */
+  startsAt: string | null;
+  /** Layout-4: ক্লাস কবে শেষ (ISO) */
+  endsAt: string | null;
+  mentorName: LocalizedText | null;
+  practice: { questionCount: number; bestScore: number | null } | null;
+}
+
+export interface LearningChapter {
+  id: string;
+  /** বিষয়ের ভেতরে কততম */
+  number: number;
+  title: LocalizedText;
+  lectures: LearningLecture[];
+}
+
+export interface LearningSubject extends CourseSubject {
+  chapters: LearningChapter[];
+  /** এই বিষয়ে শেষ দেখা লেকচার; শুরু না করলে null */
+  lastLectureId: string | null;
+}
+
+/** active = চলমান; old = পুরোনো, দেখা যায়; expired = দেখার সময় শেষ (CC-B08); payment-pending = যাচাই চলছে (CC-B09) */
+export type LearningAccess = "active" | "old" | "expired" | "payment-pending";
+
+/** Backend এলে `/me/courses/:slug` */
+export interface CourseLearning {
+  courseSlug: string;
+  layout: CourseLayout;
+  access: LearningAccess;
+  /** কোর্স কবে পর্যন্ত চলবে, পুরোনো হলে কবে শেষ হয়েছে (ISO) */
+  endsAt: string | null;
+  watchUntil: string | null;
+  mentorNames: LocalizedText[];
+  /** Admin-এর ক্রমে (SD-B03) */
+  subjects: LearningSubject[];
+  /** শেষবার যে বিষয়ে পড়ছিল; শুরু না করলে null */
+  lastSubjectId: string | null;
 }
 
 /** Dashboard-এর "চালিয়ে যাও": প্রতি চলমান কোর্সে শেষ দেখা লেকচার (D-B04, FR-LEC-05) */

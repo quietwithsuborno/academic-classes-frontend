@@ -1,10 +1,9 @@
 // Mock: পরীক্ষা page (D-04)। লাইভ ও আসন্ন পরীক্ষা রুটিনের mock থেকে, যাতে Dashboard, রুটিন আর এই page একই কথা বলে;
 // প্র্যাকটিস কোর্সের লেকচার থেকে। সময় এখনকার থেকে বানানো, তাই `await connection()`-এর পরে ডাকতে হবে (D-96)।
 
-import type { ExamSetup, LiveExam, LocalizedText, PracticeExam, SelfPractice } from "@/lib/types";
+import type { CourseLecture, ExamSetup, LiveExam, LocalizedText, PracticeExam, SelfPractice } from "@/lib/types";
 import { getMockAccount } from "./auth";
-import { getMockCourseDetail } from "./course-details";
-import { getMockCourseSubjects } from "./course-subjects";
+import { getMockCourseSubjects, getMockSubjectChapters } from "./course-subjects";
 import { getMockStudentRoutines, routineEntryEnd } from "./routine";
 
 const DAY = 24 * 60 * 60_000;
@@ -60,13 +59,23 @@ export async function getMockLiveExams(): Promise<LiveExam[]> {
 
 /** লেকচারের প্র্যাকটিস: দেওয়া হলে সেরা নম্বর, না দিলে null (= "বাকি") */
 const practiceByLecture: Record<string, { questionCount: number; bestScore: number | null }> = {
+  "ssc-phy-l2": { questionCount: 10, bestScore: 8 },
   "ssc-phy-l3": { questionCount: 10, bestScore: 9 },
-  "ssc-phy-l6": { questionCount: 10, bestScore: 8 },
-  "ssc-phy-l7": { questionCount: 15, bestScore: 11 },
-  "ssc-phy-l9": { questionCount: 10, bestScore: null },
-  "ssc-phy-l13": { questionCount: 15, bestScore: null },
+  "ssc-phy-l4": { questionCount: 15, bestScore: 11 },
+  "ssc-phy-l5": { questionCount: 15, bestScore: null },
+  "ssc-phy-l6": { questionCount: 10, bestScore: null },
   "ssc-general-math-l6": { questionCount: 10, bestScore: 7 },
+  "ssc-general-math-l7": { questionCount: 10, bestScore: 9 },
+  "combo-physics-l1": { questionCount: 10, bestScore: 8 },
+  "ssc-ict-basics-l3": { questionCount: 10, bestScore: 10 },
+  "ssc-bangla-1st-paper-l3": { questionCount: 10, bestScore: 6 },
 };
+
+/** D-09-এর প্র্যাকটিসের সারি: লেকচারে প্র্যাকটিস থাকলে তার প্রশ্নসংখ্যা আর সেরা নম্বর */
+export function getMockLecturePractice(lecture: CourseLecture) {
+  if (!lecture.hasPracticeExam) return null;
+  return practiceByLecture[lecture.id] ?? { questionCount: 10, bestScore: null };
+}
 
 async function seedEnrolled(): Promise<string[]> {
   const account = await getMockAccount();
@@ -75,7 +84,7 @@ async function seedEnrolled(): Promise<string[]> {
 
 export async function getMockPracticeExams(): Promise<PracticeExam[]> {
   return (await seedEnrolled()).flatMap((courseSlug) =>
-    (getMockCourseDetail(courseSlug)?.detail.chapters ?? []).flatMap((chapter, chapterIndex) =>
+    getMockSubjectChapters(courseSlug).flatMap((subject) => subject.chapters.flatMap((chapter, chapterIndex) =>
       chapter.lectures.flatMap((lecture, lectureIndex): PracticeExam[] => {
         const practice = practiceByLecture[lecture.id];
         if (!practice) return [];
@@ -83,7 +92,7 @@ export async function getMockPracticeExams(): Promise<PracticeExam[]> {
           {
             id: lecture.id,
             courseSlug,
-            subjectId: getMockCourseSubjects(courseSlug)[0]?.id ?? "",
+            subjectId: subject.id,
             chapterNumber: chapterIndex + 1,
             chapterTitle: chapter.title,
             lectureNumber: lectureIndex + 1,
@@ -92,7 +101,7 @@ export async function getMockPracticeExams(): Promise<PracticeExam[]> {
           },
         ];
       })
-    )
+    ))
   );
 }
 

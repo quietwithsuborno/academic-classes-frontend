@@ -19,7 +19,7 @@ export type PurchaseActionsData =
     }
   | { kind: "free"; labels: { freeEnroll: string } }
   | { kind: "pending"; title: string; text: string; statusHref: string; statusLabel: string }
-  | { kind: "enrolled"; note: string; startLabel: string };
+  | { kind: "enrolled"; note: string; startLabel: string; startHref: string };
 
 const primaryButton =
   "flex h-[52px] w-full items-center justify-center gap-2 rounded-md bg-primary text-[17px] font-semibold text-primary-foreground shadow-[0_6px_16px_rgb(204_0_102/0.22)] transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0";
@@ -50,9 +50,7 @@ export function PurchaseActions({ data }: { data: PurchaseActionsData }) {
         </>
       )}
 
-      {/* Enrolled: "ক্লাস শুরু করো"/"ক্লাস চালিয়ে যাও"। লেকচার দেখার page-এর route এখনো নেই,
-          তাই সিলেবাসের "দেখো"-র মতো আপাতত কিছু করে না (P3-3)। */}
-      {data.kind === "enrolled" && <EnrolledActions note={data.note} startLabel={data.startLabel} />}
+      {data.kind === "enrolled" && <EnrolledActions data={data} />}
     </div>
   );
 }
@@ -74,10 +72,10 @@ function FreeEnrollButton({ label }: { label: string }) {
   );
 }
 
-/** Enrolled: "ক্লাস শুরু করো"/"ক্লাস চালিয়ে যাও" — লেকচার page-এর route এখনো নেই, তাই আপাতত কিছু করে না (P3-3) */
-function EnrolledActions({ note, startLabel }: { note: string; startLabel: string }) {
+/** Enrolled: "ক্লাস শুরু করো"/"ক্লাস চালিয়ে যাও" → কোর্সের ভেতরের page (D-09) */
+function EnrolledActions({ data }: { data: Extract<PurchaseActionsData, { kind: "enrolled" }> }) {
   const { takeEnrollFocus } = useCoursePurchase();
-  const startRef = useRef<HTMLButtonElement>(null);
+  const startRef = useRef<HTMLAnchorElement>(null);
   // এইমাত্র ফ্রি এনরোল হলে "ফ্রি এনরোল" button মুছে গেছে — focus নতুন button-এ (keyboard-এ জায়গা না হারায়)
   useEffect(() => {
     if (takeEnrollFocus()) startRef.current?.focus();
@@ -90,12 +88,12 @@ function EnrolledActions({ note, startLabel }: { note: string; startLabel: strin
         className="flex items-center justify-center gap-2 text-[16px] font-semibold text-emerald-700 dark:text-emerald-400"
       >
         <CheckIcon aria-hidden="true" className="size-5" strokeWidth={2.5} />
-        {note}
+        {data.note}
       </p>
-      <button ref={startRef} type="button" className={primaryButton}>
+      <Link ref={startRef} href={data.startHref} className={primaryButton}>
         <PlayIcon aria-hidden="true" className="size-5 fill-current" />
-        {startLabel}
-      </button>
+        {data.startLabel}
+      </Link>
     </>
   );
 }

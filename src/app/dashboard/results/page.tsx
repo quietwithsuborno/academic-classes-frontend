@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -16,6 +17,8 @@ import { getMockResults } from "@/lib/mock-data/results";
 import { formatDayMonth } from "@/lib/schedule-format";
 import type { LiveExamResult } from "@/lib/types";
 
+type Props = { searchParams: Promise<{ course?: string | string[] }> };
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Results");
   return { title: `${t("pageTitle")} | ${siteConfig.name}` };
@@ -24,11 +27,23 @@ export async function generateMetadata(): Promise<Metadata> {
 // Portal-এর page-এর ভেতরের navigation-ও cookie-নির্ভর আর blocking (D-142)
 export const instant = false;
 
+// URL-এর `?course=` (D-09-এর "এই কোর্সের" link) পড়া অংশ Suspense-এর ভেতরে (cacheComponents, D-78)
+export default function ResultsPage({ searchParams }: Props) {
+  return (
+    <Suspense
+      fallback={<div aria-busy="true" className="h-[480px] animate-pulse rounded-xl border bg-card motion-reduce:animate-none" />}
+    >
+      <ResultsContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
 // D-06 রেজাল্ট (spec 11, wireframe 01/03): শুধু লাইভ পরীক্ষা (RS-B02), কোর্স ধরে আলাদা (chip), উপরে ৩টি সারাংশ,
 // নিচে রেজাল্টের তালিকা নতুনটা আগে। প্রকাশিত / খাতা দেখা চলছে / অংশ নাওনি — অবস্থা ধরে নম্বর, মেধাক্রম আর button
 // (RS-B03); সব লেখা এখানে, server-এ।
-export default async function ResultsPage() {
+async function ResultsContent({ searchParams }: Props) {
   await requireStudent();
+  const courseParam = String((await searchParams).course ?? "");
   // পরীক্ষার তারিখ আজ থেকে গোনা (D-96)
   await connection();
   const rawLocale = await getLocale();
@@ -163,5 +178,5 @@ export default async function ResultsPage() {
     };
   });
 
-  return <CourseSwitcher title={t("pageTitle")} groupLabel={t("coursesGroup")} courses={items} />;
+  return <CourseSwitcher key={courseParam} initialSlug={courseParam || undefined} title={t("pageTitle")} groupLabel={t("coursesGroup")} courses={items} />;
 }

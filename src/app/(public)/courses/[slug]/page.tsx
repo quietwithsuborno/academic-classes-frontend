@@ -120,12 +120,12 @@ async function CourseDetailContent({ params }: Props) {
   const isLoggedIn = auth.status !== "visitor";
   const access = await getMockCourseAccess(course.slug);
   const purchaseState = access.enrolled ? "enrolled" : access.paymentPending ? "pending" : isFree ? "free" : "paid";
-  // শুরু করা থাকলে "ক্লাস চালিয়ে যাও" (শেষ দেখা লেকচার থেকে — লেকচার page এলে)
+  // শুরু করা থাকলে "ক্লাস চালিয়ে যাও" → D-09, শেষ দেখা লেকচার নিয়ে
   const startLabelKey = access.watchedLectureIds.length > 0 ? "continueClass" : "startClass";
 
   const actions: PurchaseActionsData =
     purchaseState === "enrolled"
-      ? { kind: "enrolled", note: t("enrolledNote"), startLabel: t(startLabelKey) }
+      ? { kind: "enrolled", note: t("enrolledNote"), startLabel: t(startLabelKey), startHref: routes.courseLearn(course.slug) }
       : purchaseState === "pending"
         ? {
             kind: "pending",
@@ -291,7 +291,7 @@ async function CourseDetailContent({ params }: Props) {
   };
   const dockActions: FloatingDockAction[] =
     purchaseState === "enrolled"
-      ? [{ key: "startClass", href: null, emphasis: "primary", label: tq(startLabelKey) }, ...dashboardActions]
+      ? [{ key: "startClass", href: routes.courseLearn(course.slug), emphasis: "primary", label: tq(startLabelKey) }, ...dashboardActions]
       : purchaseState === "pending"
         ? [
             { key: "paymentStatus", href: openQuestionConfig.paymentStatusHref, emphasis: "primary", label: tq("paymentStatus") },

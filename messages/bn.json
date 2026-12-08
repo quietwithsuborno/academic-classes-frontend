@@ -728,5 +728,106 @@
     "filesDialog": {
       "title": "জমা দেওয়া file"
     }
+  },
+  "CourseLearn": {
+    "pageTitle": "কোর্স",
+    "live": "লাইভ",
+    "recorded": "রেকর্ডেড",
+    "free": "ফ্রি",
+    "progress": "পুরো কোর্সের অগ্রগতি",
+    "progressOf": "{name}: অগ্রগতি",
+    "wholeCourse": "পুরো কোর্স {percent}",
+    "done": {
+      "lecture": "{completed}/{total} লেকচার শেষ",
+      "class": "{completed}/{total} ক্লাস দেখেছ"
+    },
+    "details": "বিস্তারিত দেখো",
+    "subjects": "বিষয়",
+    "lastHere": "শেষবার এখানে",
+    "noChapters": "এই বিষয়ের অধ্যায় শীঘ্রই যোগ হবে",
+    "chapter": "অধ্যায় {number}",
+    "lecture": "লেকচার {number}",
+    "class": "ক্লাস {number}",
+    "today": "আজ",
+    "tomorrow": "আগামীকাল",
+    "liveNow": "লাইভ ক্লাস চলছে",
+    "joinClass": "ক্লাসে ঢোকো",
+    "nextClass": "পরের লাইভ ক্লাস",
+    "startsAt": "শুরু হবে {time}",
+    "rule": {
+      "layout2": "এই কোর্সে লেকচার ক্রম অনুযায়ী খোলে: আগের লেকচার পুরোটা দেখলে পরেরটা খুলবে। প্র্যাকটিস পরীক্ষা সবসময় দেওয়া যায়।",
+      "layout3": "এই কোর্সে লেকচার রুটিন অনুযায়ী নির্দিষ্ট তারিখে খোলে। একবার খুললে সবসময় দেখা যাবে।",
+      "layout4": "এটা লাইভ কোর্স: ক্লাস রুটিন অনুযায়ী লাইভ হয়। ক্লাস শেষ হলে তার রেকর্ডিং এখানে অধ্যায়ের নিচে থাকে।"
+    },
+    "banner": {
+      "ended": "এই কোর্স শেষ হয়েছে {date}।",
+      "watchUntil": "লেকচার দেখা যাবে {date} পর্যন্ত।",
+      "expired": "দেখার সময় শেষ।",
+      "paymentPending": "পেমেন্ট যাচাই চলছে, Admin অনুমোদন দিলেই খুলে যাবে।"
+    },
+    "chapterDone": "{completed}/{total} শেষ",
+    "chapterWatched": "{completed}/{total} দেখেছ",
+    "opensIn": "খুলবে {month}",
+    "startsIn": "শুরু হবে {month}",
+    "opensOn": "খুলবে {date}",
+    "startsOn": "শুরু হবে {date}",
+    "openedOn": "খুলেছে {date}",
+    "opensAfterLecture": "লেকচার {number} শেষ করলে খুলবে",
+    "opensAfterChapter": "অধ্যায় {number} শেষ করলে খুলবে",
+    "opensAfterPayment": "পেমেন্ট যাচাই হলে খুলবে",
+    "minutes": "{minutes} মিনিট",
+    "minutesLeft": "{minutes} মিনিট বাকি",
+    "parts": "{count} অংশ",
+    "recordingMinutes": "রেকর্ডিং {minutes} মিনিট",
+    "recording": "রেকর্ডিং",
+    "watched": "দেখেছ ✓",
+    "notWatched": "এখনো দেখোনি",
+    "watchAgain": "আবার দেখো",
+    "continue": "চালিয়ে যাও",
+    "watch": "দেখো",
+    "watchRecording": "রেকর্ডিং দেখো",
+    "status": {
+      "completed": "শেষ",
+      "in-progress": "চলছে",
+      "open": "খোলা",
+      "locked": "বন্ধ",
+      "scheduled": "এখনো খোলেনি",
+      "live": "লাইভ চলছে"
+    },
+    "practice": {
+      "name": "প্র্যাকটিস পরীক্ষা",
+      "title": "প্র্যাকটিস পরীক্ষা · {count}টি প্রশ্ন",
+      "taken": "দিয়েছ",
+      "notTaken": "দাওনি",
+      "notYet": "এখনো দাওনি",
+      "best": "সর্বোচ্চ",
+      "take": "দাও",
+      "again": "আবার দাও",
+      "withLecture": "লেকচারের সাথে খুলবে"
+    },
+    "notice": {
+      "next": "পরের লেকচার এখনো প্রকাশ হয়নি",
+      "scheduled": "লেকচারটি এখনো খোলেনি",
+      "class": "ক্লাসটি এখনো শুরু হয়নি",
+      "locked": "লেকচারটি এখন বন্ধ",
+      "publishOn": "প্রকাশ হবে {date}",
+      "rewatch": "লেকচার {number} আবার দেখো",
+      "ok": "ঠিক আছে"
+    },
+    "info": {
+      "title": "কোর্সের তথ্য",
+      "links": "এই কোর্সের",
+      "chapters": "অধ্যায়",
+      "lectures": "লেকচার",
+      "classes": "মোট ক্লাস",
+      "practice": "প্র্যাকটিস পরীক্ষা",
+      "mentor": "মেন্টর",
+      "mentorMore": "{name} ও আরো {count} জন",
+      "runs": "কোর্স চলবে",
+      "until": "{date} পর্যন্ত",
+      "ended": "শেষ হয়েছে",
+      "count": "{count}টি",
+      "lectureValue": "{count}টি · {hours} ঘণ্টা"
+    }
   }
 }

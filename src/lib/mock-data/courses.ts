@@ -1,6 +1,6 @@
 // Mock কোর্স: Admin panel আর API আসা পর্যন্ত। ছবি public/mock/courses/-এ নকল।
 // ক্রম ইচ্ছা করে মেশানো (এসএসসি/এইচএসসি, ফ্রি/পেইড), যাতে "সব"-এ দুই রকমই দেখা যায়।
-// মোট ২২টা (এসএসসি ১১, এইচএসসি ১১): P-02-এর "আরো কোর্স দেখাও" (১২টা করে) পরীক্ষার জন্য।
+// মোট ২৩টা (এসএসসি ১২, এইচএসসি ১১): P-02-এর "আরো কোর্স দেখাও" (১২টা করে) পরীক্ষার জন্য।
 // এইচএসসি-র কোনো ফ্রি কোর্স ইচ্ছা করে নেই: এইচএসসি + ফ্রি বাছলে খালি অবস্থা (L-B06) দেখা যায়।
 
 import type { Course } from "@/lib/types";
@@ -247,6 +247,17 @@ const mockCourses: Course[] = [
     lectureCount: 40,
     rating: 4.5,
     enrolledCount: 640,
+  },
+  {
+    id: "course_ssc_science_combo",
+    slug: "ssc-science-combo",
+    gradeSlug: "ssc",
+    title: { bn: "এসএসসি বিজ্ঞান কম্বো কোর্স", en: "SSC Science Combo Course" },
+    imageUrl: "/mock/courses/chemistry.jpg",
+    price: 4500,
+    lectureCount: 48,
+    rating: 4.8,
+    enrolledCount: 760,
   },
 ];
 

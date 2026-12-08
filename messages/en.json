@@ -728,5 +728,106 @@
     "filesDialog": {
       "title": "Submitted files"
     }
+  },
+  "CourseLearn": {
+    "pageTitle": "Course",
+    "live": "Live",
+    "recorded": "Recorded",
+    "free": "Free",
+    "progress": "Whole course progress",
+    "progressOf": "{name}: progress",
+    "wholeCourse": "Whole course {percent}",
+    "done": {
+      "lecture": "{completed}/{total} lectures done",
+      "class": "{completed}/{total} classes watched"
+    },
+    "details": "View details",
+    "subjects": "Subjects",
+    "lastHere": "Last here",
+    "noChapters": "Chapters for this subject are coming soon",
+    "chapter": "Chapter {number}",
+    "lecture": "Lecture {number}",
+    "class": "Class {number}",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "liveNow": "Live class in progress",
+    "joinClass": "Join class",
+    "nextClass": "Next live class",
+    "startsAt": "Starts: {time}",
+    "rule": {
+      "layout2": "Lectures in this course open in order: finish one to open the next. Practice exams are always available.",
+      "layout3": "Lectures in this course open on set dates. Once open, they stay available.",
+      "layout4": "This is a live course: classes follow the routine. After each class, its recording appears under the chapter."
+    },
+    "banner": {
+      "ended": "This course ended in {date}.",
+      "watchUntil": "You can watch the lectures until {date}.",
+      "expired": "The viewing period is over.",
+      "paymentPending": "Your payment is being checked. The course opens once Admin approves it."
+    },
+    "chapterDone": "{completed}/{total} done",
+    "chapterWatched": "{completed}/{total} watched",
+    "opensIn": "Opens {month}",
+    "startsIn": "Starts {month}",
+    "opensOn": "Opens {date}",
+    "startsOn": "Starts {date}",
+    "openedOn": "Opened {date}",
+    "opensAfterLecture": "Finish lecture {number} to open",
+    "opensAfterChapter": "Finish chapter {number} to open",
+    "opensAfterPayment": "Opens after your payment is approved",
+    "minutes": "{minutes} min",
+    "minutesLeft": "{minutes} min left",
+    "parts": "{count} parts",
+    "recordingMinutes": "Recording {minutes} min",
+    "recording": "Recording",
+    "watched": "Watched ✓",
+    "notWatched": "Not watched yet",
+    "watchAgain": "Watch again",
+    "continue": "Continue",
+    "watch": "Watch",
+    "watchRecording": "Watch recording",
+    "status": {
+      "completed": "Done",
+      "in-progress": "In progress",
+      "open": "Open",
+      "locked": "Locked",
+      "scheduled": "Not open yet",
+      "live": "Live now"
+    },
+    "practice": {
+      "name": "Practice exam",
+      "title": "Practice exam · {count} questions",
+      "taken": "Taken",
+      "notTaken": "Not taken",
+      "notYet": "Not taken yet",
+      "best": "Best",
+      "take": "Take",
+      "again": "Retake",
+      "withLecture": "Opens with the lecture"
+    },
+    "notice": {
+      "next": "The next lecture isn’t out yet",
+      "scheduled": "This lecture isn’t open yet",
+      "class": "This class hasn’t started yet",
+      "locked": "This lecture is locked",
+      "publishOn": "Available {date}",
+      "rewatch": "Rewatch lecture {number}",
+      "ok": "OK"
+    },
+    "info": {
+      "title": "Course info",
+      "links": "For this course",
+      "chapters": "Chapters",
+      "lectures": "Lectures",
+      "classes": "Total classes",
+      "practice": "Practice exams",
+      "mentor": "Mentor",
+      "mentorMore": "{name} and {count} more",
+      "runs": "Course runs",
+      "until": "until {date}",
+      "ended": "Ended",
+      "count": "{count}",
+      "lectureValue": "{count} · {hours} hours"
+    }
   }
 }

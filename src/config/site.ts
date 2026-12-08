@@ -15,11 +15,12 @@ export const routes = {
   cart: "/cart", //                              C-01
   dashboard: "/dashboard", //                    D-01
   enrolledCourses: "/dashboard/courses", //      D-02
-  // Student portal-এর বাকি page (D-B02): design/বানানো বাকি, তাই আপাতত 404 (D-140)
-  courseLearn: (slug: string) => `/dashboard/courses/${slug}`, // D-09 কোর্সের ভেতরের page
+  courseLearn: (slug: string, subjectId?: string) =>
+    `/dashboard/courses/${slug}${subjectId ? `?subject=${subjectId}` : ""}`, // D-09 কোর্সের ভেতরের page
   courseSubjects: (slug: string) => `/dashboard/courses/${slug}/subjects`, // D-11 বিষয়ের তালিকা
   lecture: (slug: string, lectureId: string, startAt = 0) =>
-    `/dashboard/courses/${slug}/lectures/${lectureId}${startAt > 0 ? `?t=${startAt}` : ""}`, // D-10
+    `/dashboard/courses/${slug}/lectures/${lectureId}${startAt > 0 ? `?t=${startAt}` : ""}`, // D-10 (এখনো বানানো হয়নি, D-140)
+  liveClass: (slug: string, lectureId: string) => `/dashboard/courses/${slug}/live/${lectureId}`, // লাইভ ক্লাসের screen (design পরে)
   routine: "/dashboard/routine", //              D-03
   exams: "/dashboard/exams", //                  D-04
   practiceExams: "/dashboard/exams?tab=practice", // D-04-এর প্র্যাকটিস tab (D-B22)
