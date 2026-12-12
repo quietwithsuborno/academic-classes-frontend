@@ -51,3 +51,13 @@ export function formatFileSize(bytes: number, locale: Locale): string {
   const mb = bytes / (1024 * 1024);
   return mb >= 1 ? `${formatDecimal(mb, locale)} MB` : `${formatNumber(Math.max(1, Math.round(bytes / 1024)), locale)} KB`;
 }
+
+/** Countdown: "০৮:৪২", এক ঘণ্টার বেশি হলে "১:০৮:৪২" (D-15) */
+export function formatTimer(totalSeconds: number, locale: Locale): string {
+  const two = new Intl.NumberFormat(numberLocales[locale], { minimumIntegerDigits: 2, useGrouping: false });
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const rest = `${two.format(minutes)}:${two.format(seconds)}`;
+  return hours > 0 ? `${formatNumber(hours, locale)}:${rest}` : rest;
+}

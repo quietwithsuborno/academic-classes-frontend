@@ -303,7 +303,19 @@
     "changesLeft": "বাকি বদল: {count, number}",
     "resetChanges": "আবার {limit, number} করো",
     "resetAll": "সব mock data মুছে ফেলো",
-    "close": "বন্ধ করো"
+    "close": "বন্ধ করো",
+    "liveTitle": "লাইভ ক্লাস (D-15)",
+    "liveHint": "আসল = সময় থেকে",
+    "liveStates": {
+      "auto": "আসল",
+      "before": "শুরুর আগে",
+      "late": "দেরি",
+      "postponed": "পিছিয়েছে",
+      "live": "চলছে",
+      "ended": "শেষ"
+    },
+    "chatClosed": "চ্যাট বন্ধ",
+    "videoFail": "ভিডিও আসছে না"
   },
   "NotFound": {
     "title": "এই পেজটি পাওয়া যায়নি",
@@ -943,6 +955,93 @@
     "notFound": {
       "title": "এই মেন্টরকে পাওয়া যায়নি",
       "text": "তিনি হয়তো এখন আমাদের সাথে পড়াচ্ছেন না।"
+    }
+  },
+  "LiveClass": {
+    "metaTitle": "লাইভ ক্লাস",
+    "back": "কোর্সে ফিরে যাও",
+    "liveClass": "লাইভ ক্লাস",
+    "live": "লাইভ",
+    "viewers": "{count} জন দেখছে",
+    "viewersShort": "লাইভ ক্লাস · {count} জন",
+    "chapter": "অধ্যায় {n}",
+    "lecture": "ক্লাস {n}",
+    "today": "আজ",
+    "tomorrow": "আগামীকাল",
+    "routine": "রুটিন দেখো",
+    "before": {
+      "title": "ক্লাস শুরু হবে",
+      "when": "{when} · শুরু হলে ভিডিও নিজে থেকে আসবে",
+      "remaining": "ক্লাস শুরু হতে বাকি"
+    },
+    "late": {
+      "title": "শিক্ষক একটু পরে আসছেন",
+      "text": "ক্লাসের সময় {time} ছিল। শুরু হলে ভিডিও নিজে থেকে আসবে।"
+    },
+    "postponed": {
+      "title": "আজকের ক্লাস পিছিয়েছে",
+      "newTime": "নতুন সময়:"
+    },
+    "ended": {
+      "title": "ক্লাস শেষ",
+      "text": "রেকর্ডিং তৈরি হলে কোর্সে পাবে, notification যাবে।"
+    },
+    "next": {
+      "title": "এরপর কী",
+      "class": "পরের ক্লাস: {title}",
+      "none": "এই কোর্সে আর কোনো লাইভ ক্লাস বাকি নেই।",
+      "practiceTitle": "আজকের প্র্যাকটিস",
+      "practiceMeta": "{count}টি প্রশ্ন · এই ক্লাসের উপর",
+      "practice": "প্র্যাকটিস দাও"
+    },
+    "fail": {
+      "title": "ভিডিও আসছে না",
+      "text": "আবার যুক্ত হওয়ার চেষ্টা চলছে…",
+      "retry": "আবার চেষ্টা করো"
+    },
+    "video": {
+      "label": "লাইভ ভিডিও",
+      "controls": "ভিডিওর control",
+      "play": "চালাও",
+      "pause": "থামাও",
+      "mute": "শব্দ বন্ধ করো",
+      "unmute": "শব্দ চালু করো",
+      "volume": "শব্দের মাত্রা",
+      "goLive": "লাইভে যাও",
+      "behind": "{count} মি. পিছিয়ে",
+      "fullscreen": "পুরো screen",
+      "exitFullscreen": "পুরো screen থেকে বের হও"
+    },
+    "chat": {
+      "title": "চ্যাট",
+      "hide": "চ্যাট লুকাও",
+      "messages": "চ্যাটের মেসেজ",
+      "notStarted": "চ্যাট এখনো বন্ধ",
+      "notStartedText": "ক্লাস শুরু হলে চ্যাট খুলবে।",
+      "closedUntil": "চ্যাট বন্ধ",
+      "closedUntilText": "ক্লাসের সময় খুলবে।",
+      "teacherClosed": "শিক্ষক চ্যাট বন্ধ রেখেছেন।",
+      "teacherClosedText": "খুললে আবার লিখতে পারবে।",
+      "offline": "চ্যাট যুক্ত নেই। লেখা পাঠানো হলে সংযোগ এলে যাবে।",
+      "pinned": "শিক্ষক:",
+      "pinnedLabel": "আটকে রাখা মেসেজ",
+      "teacher": "শিক্ষক",
+      "question": "প্রশ্ন",
+      "you": "তুমি",
+      "askTeacher": "শিক্ষককে প্রশ্ন",
+      "placeholder": "মেসেজ লেখো…",
+      "send": "পাঠাও",
+      "reply": "উত্তর দাও",
+      "report": "রিপোর্ট করো",
+      "reported": "রিপোর্ট করা হয়েছে",
+      "reportDone": "রিপোর্ট পাঠানো হয়েছে। শিক্ষক ও Admin দেখবেন।",
+      "delete": "মুছে ফেলো",
+      "deleted": "মেসেজ মুছে ফেলা হয়েছে।",
+      "pending": "সংযোগ এলে যাবে",
+      "replyingTo": "{name}-কে উত্তর",
+      "cancelReply": "উত্তর বাতিল করো",
+      "tooFast": "একটু থামো, {count} সেকেন্ড পরপর একটা মেসেজ পাঠানো যায়।",
+      "counter": "{count}/{max}"
     }
   }
 }

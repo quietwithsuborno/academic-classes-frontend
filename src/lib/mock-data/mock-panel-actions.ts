@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { isMockAccount } from "./auth";
 import { DEVICE_CHANGE_LIMIT, MOCK_DEVICE_CHANGES_COOKIE } from "./devices";
+import { MOCK_LIVE_COOKIE, isMockLiveState, serializeMockLive } from "./live-class-state";
 import {
   MOCK_DEVICE_LIMIT_COOKIE,
   MOCK_LOGIN_AS_COOKIE,
@@ -47,4 +48,14 @@ export async function mockSwitchAccount(target: string): Promise<void> {
 export async function mockResetAll(): Promise<void> {
   if (!isMockPanelEnabled()) return;
   await clearAllMockCookies();
+}
+
+/** D-15 লাইভ ক্লাসের অবস্থা (client-কে সব screen দেখাতে): auto = আসল সময় থেকে */
+export async function mockSetLive(state: string, chatClosed: boolean, videoFail: boolean): Promise<void> {
+  if (!isMockPanelEnabled() || !isMockLiveState(state)) return;
+  (await cookies()).set(
+    MOCK_LIVE_COOKIE,
+    serializeMockLive({ state, chatClosed: chatClosed === true, videoFail: videoFail === true }),
+    settingOptions
+  );
 }

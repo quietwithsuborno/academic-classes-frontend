@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { Popover } from "radix-ui";
 import { FlaskConicalIcon, XIcon } from "lucide-react";
 import type { MockAccount } from "@/lib/mock-data/auth";
+import { MOCK_LIVE_STATES, type MockLiveSettings, type MockLiveState } from "@/lib/mock-data/live-class-state";
 import {
   mockResetAll,
   mockResetDeviceChanges,
   mockSetDeviceLimit,
+  mockSetLive,
   mockSetLoginAs,
   mockSwitchAccount,
 } from "@/lib/mock-data/mock-panel-actions";
@@ -35,6 +37,11 @@ type MockPanelLabels = {
   changesLeft: string;
   resetChanges: string;
   resetAll: string;
+  liveTitle: string;
+  liveHint: string;
+  liveStates: Record<MockLiveState, string>;
+  chatClosed: string;
+  videoFail: string;
   close: string;
 };
 
@@ -69,14 +76,14 @@ function Choice({
   );
 }
 
-function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function Group({ title, hint, wrap, children }: { title: string; hint?: string; wrap?: boolean; children: ReactNode }) {
   return (
     <div role="group" aria-label={title} className="flex flex-col gap-1.5">
       <p className="text-[13px] font-semibold">
         {title}
         {hint && <span className="font-normal text-muted-foreground"> · {hint}</span>}
       </p>
-      <div className="flex gap-2">{children}</div>
+      <div className={cn("flex gap-2", wrap && "flex-wrap [&>button]:basis-[30%]")}>{children}</div>
     </div>
   );
 }
@@ -88,11 +95,13 @@ export function MockPanel({
   status,
   loginAs,
   deviceLimit,
+  live,
   labels,
 }: {
   status: AuthStatus;
   loginAs: MockAccount;
   deviceLimit: boolean;
+  live: MockLiveSettings;
   labels: MockPanelLabels;
 }) {
   const router = useRouter();
@@ -126,7 +135,7 @@ export function MockPanel({
           sideOffset={8}
           collisionPadding={12}
           aria-busy={isPending}
-          className="z-50 flex w-[min(320px,calc(100vw-48px))] flex-col gap-3.5 rounded-xl border bg-card p-4 text-card-foreground shadow-[0_12px_32px_rgb(0_0_0/0.22)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none!"
+          className="z-50 flex max-h-(--radix-popover-content-available-height) w-[min(320px,calc(100vw-48px))] flex-col gap-3.5 overflow-y-auto rounded-xl border bg-card p-4 text-card-foreground shadow-[0_12px_32px_rgb(0_0_0/0.22)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none!"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-col gap-0.5">
@@ -190,6 +199,35 @@ export function MockPanel({
             >
               {labels.resetChanges}
             </button>
+          </div>
+
+          <Group title={labels.liveTitle} hint={labels.liveHint} wrap>
+            {MOCK_LIVE_STATES.map((state) => (
+              <Choice
+                key={state}
+                pressed={live.state === state}
+                disabled={isPending}
+                onClick={() => run(() => mockSetLive(state, live.chatClosed, live.videoFail))}
+              >
+                {labels.liveStates[state]}
+              </Choice>
+            ))}
+          </Group>
+          <div className="flex gap-2">
+            <Choice
+              pressed={live.chatClosed}
+              disabled={isPending}
+              onClick={() => run(() => mockSetLive(live.state, !live.chatClosed, live.videoFail))}
+            >
+              {labels.chatClosed}
+            </Choice>
+            <Choice
+              pressed={live.videoFail}
+              disabled={isPending}
+              onClick={() => run(() => mockSetLive(live.state, live.chatClosed, !live.videoFail))}
+            >
+              {labels.videoFail}
+            </Choice>
           </div>
 
           <button

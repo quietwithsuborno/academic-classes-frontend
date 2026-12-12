@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { getMockAuth } from "@/lib/mock-data/auth";
+import { getMockLiveSettings } from "@/lib/mock-data/live-class";
 import { DEVICE_CHANGE_LIMIT, getMockDeviceChangesLeft } from "@/lib/mock-data/devices";
 import { getMockSettings, isMockPanelEnabled } from "@/lib/mock-data/mock-session";
 import { MockPanel } from "./mock-panel";
@@ -8,11 +9,12 @@ import { MockPanel } from "./mock-panel";
 // Root layout-এ; আসল site-এ (production, `MOCK_PANEL` ছাড়া) কিছুই render করে না। লেখা server-এ (D-32)।
 export async function MockPanelRoot() {
   if (!isMockPanelEnabled()) return null;
-  const [t, auth, settings, changesLeft] = await Promise.all([
+  const [t, auth, settings, changesLeft, live] = await Promise.all([
     getTranslations("MockPanel"),
     getMockAuth(),
     getMockSettings(),
     getMockDeviceChangesLeft(),
+    getMockLiveSettings(),
   ]);
   const statusName = { visitor: t("visitor"), user: t("user"), student: t("student") };
 
@@ -21,6 +23,7 @@ export async function MockPanelRoot() {
       status={auth.status}
       loginAs={settings.loginAs}
       deviceLimit={settings.deviceLimit}
+      live={live}
       labels={{
         trigger: t("trigger"),
         triggerLabel: t("triggerLabel"),
@@ -41,6 +44,18 @@ export async function MockPanelRoot() {
         changesLeft: t("changesLeft", { count: changesLeft }),
         resetChanges: t("resetChanges", { limit: DEVICE_CHANGE_LIMIT }),
         resetAll: t("resetAll"),
+        liveTitle: t("liveTitle"),
+        liveHint: t("liveHint"),
+        liveStates: {
+          auto: t("liveStates.auto"),
+          before: t("liveStates.before"),
+          late: t("liveStates.late"),
+          postponed: t("liveStates.postponed"),
+          live: t("liveStates.live"),
+          ended: t("liveStates.ended"),
+        },
+        chatClosed: t("chatClosed"),
+        videoFail: t("videoFail"),
         close: t("close"),
       }}
     />

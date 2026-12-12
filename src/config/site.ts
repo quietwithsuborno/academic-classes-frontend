@@ -225,3 +225,11 @@ export const MORE_MENTORS_LIMIT = 4;
 
 // Home-এ "শিক্ষার্থীরা যা বলছে" section-এ কয়টা: desktop-এ ৩টা পাশাপাশি, mobile-এ একই ৩টা পাশে টানা সারিতে (D-42)
 export const HOME_TESTIMONIAL_LIMIT = 3;
+
+// D-15 লাইভ ক্লাস (spec-এর [ ] মান, প্রস্তাব): ক্লাসের কত মিনিট আগে ঢোকা যায় (LC-B03), চ্যাটে কত অক্ষর আর
+// কত সেকেন্ড পরপর একটা মেসেজ (LC-B10)
+export const liveClassConfig = {
+  earlyEntryMinutes: 15,
+  chatMaxLength: 300,
+  chatGapSeconds: 3,
+} as const;

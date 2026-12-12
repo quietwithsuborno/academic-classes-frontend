@@ -303,7 +303,19 @@
     "changesLeft": "Changes left: {count, number}",
     "resetChanges": "Set back to {limit, number}",
     "resetAll": "Clear all mock data",
-    "close": "Close"
+    "close": "Close",
+    "liveTitle": "Live class (D-15)",
+    "liveHint": "Real = from the time",
+    "liveStates": {
+      "auto": "Real",
+      "before": "Before",
+      "late": "Late",
+      "postponed": "Postponed",
+      "live": "Live",
+      "ended": "Ended"
+    },
+    "chatClosed": "Chat closed",
+    "videoFail": "Video fails"
   },
   "NotFound": {
     "title": "Page not found",
@@ -943,6 +955,93 @@
     "notFound": {
       "title": "This mentor wasn't found",
       "text": "They may not be teaching with us now."
+    }
+  },
+  "LiveClass": {
+    "metaTitle": "Live class",
+    "back": "Back to course",
+    "liveClass": "Live class",
+    "live": "Live",
+    "viewers": "{count} watching",
+    "viewersShort": "Live class · {count} watching",
+    "chapter": "Chapter {n}",
+    "lecture": "Class {n}",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "routine": "See routine",
+    "before": {
+      "title": "Class starts in",
+      "when": "{when} · The video will appear on its own",
+      "remaining": "Time until class starts"
+    },
+    "late": {
+      "title": "The teacher is coming shortly",
+      "text": "The class was set for {time}. The video will appear on its own when it starts."
+    },
+    "postponed": {
+      "title": "Today's class is postponed",
+      "newTime": "New time:"
+    },
+    "ended": {
+      "title": "Class over",
+      "text": "The recording will be in the course when ready; you'll get a notification."
+    },
+    "next": {
+      "title": "What's next",
+      "class": "Next class: {title}",
+      "none": "No more live classes left in this course.",
+      "practiceTitle": "Today's practice",
+      "practiceMeta": "{count} questions · on this class",
+      "practice": "Take practice"
+    },
+    "fail": {
+      "title": "Video isn't loading",
+      "text": "Trying to reconnect…",
+      "retry": "Try again"
+    },
+    "video": {
+      "label": "Live video",
+      "controls": "Video controls",
+      "play": "Play",
+      "pause": "Pause",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "volume": "Volume",
+      "goLive": "Go live",
+      "behind": "{count} min behind",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen"
+    },
+    "chat": {
+      "title": "Chat",
+      "hide": "Hide chat",
+      "messages": "Chat messages",
+      "notStarted": "Chat isn't open yet",
+      "notStartedText": "Chat opens when the class starts.",
+      "closedUntil": "Chat closed",
+      "closedUntilText": "It opens at class time.",
+      "teacherClosed": "The teacher has closed the chat.",
+      "teacherClosedText": "You can write again when it opens.",
+      "offline": "Chat is offline. Messages you send will go when you're back online.",
+      "pinned": "Teacher:",
+      "pinnedLabel": "Pinned message",
+      "teacher": "Teacher",
+      "question": "Question",
+      "you": "You",
+      "askTeacher": "Ask the teacher",
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "reply": "Reply",
+      "report": "Report",
+      "reported": "Reported",
+      "reportDone": "Report sent. The teacher and Admin will see it.",
+      "delete": "Delete",
+      "deleted": "Message deleted.",
+      "pending": "Will send when online",
+      "replyingTo": "Replying to {name}",
+      "cancelReply": "Cancel reply",
+      "tooFast": "Slow down — one message every {count} seconds.",
+      "counter": "{count}/{max}"
     }
   }
 }

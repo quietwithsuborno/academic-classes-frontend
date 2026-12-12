@@ -798,3 +798,18 @@ export interface CourseLeaderboard {
   entries: LeaderboardEntry[];
   exams: ExamLeaderboard[];
 }
+
+/** D-15 লাইভ ক্লাসের চ্যাট (LC-B07): me = নিজের মেসেজ (border), teacher = শিক্ষক (আলাদা রং, "শিক্ষক") */
+export type LiveChatRole = "student" | "teacher" | "me";
+
+/** Backend এলে Socket.IO-র মেসেজ; student-এর লেখা server-এ মোবাইল নম্বর ঢেকে আসবে (LC-B10) */
+export interface LiveChatMessage {
+  id: string;
+  author: string;
+  role: LiveChatRole;
+  text: string;
+  /** "শিক্ষককে প্রশ্ন" চালু করে পাঠানো (LC-B08) */
+  question: boolean;
+  /** কার মেসেজের উত্তর (নাম, "@নাম" দেখায়, LC-B09) */
+  replyTo?: string;
+}
