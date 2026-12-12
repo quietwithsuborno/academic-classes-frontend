@@ -263,7 +263,7 @@ export default async function DashboardPage() {
       <div className="contents lg:order-1 lg:flex lg:flex-col lg:gap-6 xl:flex-row xl:items-stretch">
         <div className="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:justify-between lg:gap-4">
           <div className="order-1">
-            <h1 className="text-[21px] leading-snug font-bold lg:text-[28px]">
+            <h1 className="text-[21px] leading-snug font-bold lg:text-[32px]">
               {t(`greeting.${currentDayPart()}`, { name: firstName })}
             </h1>
             {isProfileIncomplete(profile?.profile) && (
@@ -276,7 +276,9 @@ export default async function DashboardPage() {
               </Link>
             )}
           </div>
-          <SummaryCards className="order-3 lg:order-2" cards={summaryCards} label={t("summaryLabel")} />
+          {/* Desktop-এ card-গুলো নোটিশের উচ্চতা পর্যন্ত বাকি জায়গা ভরে (client 12 Dec, D-195): আগে স্বাগতম আর card-এর
+              মাঝে খালি জায়গা থাকত */}
+          <SummaryCards className="order-3 lg:order-2 lg:flex lg:flex-1 lg:flex-col" cards={summaryCards} label={t("summaryLabel")} />
         </div>
         <NoticeBox
           className="hidden lg:block xl:w-[360px] xl:shrink-0 min-[1400px]:w-[420px]"

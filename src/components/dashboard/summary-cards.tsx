@@ -27,7 +27,7 @@ export type SummaryCard = {
 export function SummaryCards({ cards, label, className }: { cards: SummaryCard[]; label: string; className?: string }) {
   return (
     <section aria-label={label} className={className}>
-      <ul className="grid grid-cols-6 gap-1.5 md:grid-cols-5 md:gap-2.5">
+      <ul className="grid grid-cols-6 gap-1.5 md:grid-cols-5 md:gap-2.5 lg:flex-1 lg:gap-3">
         {cards.map((card, index) => (
           // Mobile: প্রথম ৩টা ২ কলাম করে, শেষ ২টা ৩ কলাম করে
           <li key={card.key} className={cn("min-w-0 md:col-span-1", index < 3 ? "col-span-2" : "col-span-3")}>
@@ -45,16 +45,16 @@ function SummaryCardLink({ card }: { card: SummaryCard }) {
       <span
         aria-hidden="true"
         className={cn(
-          "flex size-7 items-center justify-center rounded-md",
+          "flex size-7 items-center justify-center rounded-md lg:size-10 lg:rounded-lg",
           card.highlight ? "bg-background/70 text-primary" : "bg-muted"
         )}
       >
-        <PortalIcon name={card.icon} className="size-4" />
+        <PortalIcon name={card.icon} className="size-4 lg:size-5" />
       </span>
-      <span aria-hidden="true" className="text-lg leading-tight font-bold whitespace-nowrap md:text-[22px]">
+      <span aria-hidden="true" className="text-lg leading-tight font-bold whitespace-nowrap md:text-[22px] lg:text-[30px]">
         {card.value}
       </span>
-      <span aria-hidden="true" className="text-[11.5px] leading-snug text-muted-foreground md:text-[13px]">
+      <span aria-hidden="true" className="text-[11.5px] leading-snug text-muted-foreground md:text-[13px] lg:text-sm">
         {card.shortLabel ? (
           <>
             <span className="md:hidden">{card.shortLabel}</span>
@@ -69,7 +69,7 @@ function SummaryCardLink({ card }: { card: SummaryCard }) {
   );
 
   const inner =
-    "flex h-full min-w-0 flex-col items-center gap-0.5 rounded-xl px-1.5 py-2 text-center md:items-start md:gap-1 md:px-3.5 md:py-3 md:text-left";
+    "flex h-full min-w-0 flex-col items-center gap-0.5 rounded-xl px-1.5 py-2 text-center md:items-start md:gap-1 md:px-3.5 md:py-3 md:text-left lg:justify-center lg:gap-1.5 lg:px-4 lg:py-4";
   const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
   if (card.pending) {

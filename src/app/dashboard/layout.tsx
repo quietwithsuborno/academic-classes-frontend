@@ -44,9 +44,11 @@ export default async function PortalLayout({ children }: { children: React.React
       <PortalTopbar user={user} locale={locale} unreadCount={unreadCount} bellRows={bellRows} />
       <div className="lg:flex">
         <PortalSidebar items={nav} label={t("studentMenu")} />
-        {/* নিচে tab bar-এর জন্য ১০০px ফাঁকা + safe area (D-B16); desktop-এ সাধারণ padding */}
-        <main className="min-w-0 flex-1 px-4 pt-3.5 pb-[calc(100px+env(safe-area-inset-bottom))] md:px-6 md:pt-5 lg:px-8 lg:pt-7 lg:pb-12">
-          <div className="mx-auto max-w-[1180px]">{children}</div>
+        {/* নিচে tab bar-এর জন্য ১০০px ফাঁকা + safe area (D-B16); desktop-এ সাধারণ padding।
+            Desktop-এ sidebar-এর পাশে ১৬px (আগে ৩২px; ৮px বেশি চাপা লাগল, তাই অর্ধেক; D-195), আর content বাঁয়ে লাগানো — মাঝখানে
+            বসালে বড় screen-এ sidebar আর content-এর মাঝে আবার ফাঁকা হতো। ১৫৩৬px+ screen-এ ১৪০০px (D-194-এর মতো)। */}
+        <main className="min-w-0 flex-1 px-4 pt-3.5 pb-[calc(100px+env(safe-area-inset-bottom))] md:px-6 md:pt-5 lg:pt-7 lg:pr-8 lg:pb-12 lg:pl-4">
+          <div className="max-w-[1180px] 2xl:max-w-[1400px]">{children}</div>
         </main>
       </div>
       <PortalTabBar

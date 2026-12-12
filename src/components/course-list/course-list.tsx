@@ -107,7 +107,7 @@ export function CourseList({ courses, grades, pageSize, labels }: Props) {
                   aria-pressed={isActive}
                   onClick={() => setFilters(option.slug, price)}
                   className={cn(
-                    "h-11 shrink-0 rounded-full border-[1.5px] px-[18px] text-base whitespace-nowrap transition-colors lg:px-5",
+                    "h-11 shrink-0 rounded-md border-[1.5px] px-[18px] text-base whitespace-nowrap transition-colors lg:px-5",
                     isActive
                       ? "border-primary bg-primary font-semibold text-primary-foreground"
                       : "border-input bg-card hover:border-primary hover:text-primary"
@@ -137,7 +137,7 @@ export function CourseList({ courses, grades, pageSize, labels }: Props) {
                   aria-pressed={isActive}
                   onClick={() => setFilters(grade, key)}
                   className={cn(
-                    "h-11 rounded-full border px-3.5 text-[15px] transition-colors sm:px-4 lg:px-[18px]",
+                    "h-11 rounded-md border px-3.5 text-[15px] transition-colors sm:px-4 lg:px-[18px]",
                     isActive
                       ? "border-primary bg-primary font-semibold text-primary-foreground"
                       : "border-input bg-card hover:border-primary hover:text-primary"
