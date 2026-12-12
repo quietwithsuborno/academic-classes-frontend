@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ChevronRightIcon, PlayIcon, RadioIcon } from "lucide-react";
 import { routes } from "@/config/site";
-import { lectureStatus, lecturesOf, nextLiveClass, resumeTarget } from "@/lib/course-learning";
+import { lectureStatus, lecturesOf, nextLiveClass, resumeTarget, type LecturePosition } from "@/lib/course-learning";
 import { formatNumber } from "@/lib/format";
 import { formatClock, formatSessionDay } from "@/lib/schedule-format";
 import type { LearningSubject } from "@/lib/types";
@@ -86,46 +86,70 @@ export async function CourseActions({ data, subject }: { data: LoadedCourse; sub
 
   // রেকর্ডেড কোর্স (developer, 12 Dec, D-197): উপরে "তোমার সর্বশেষ দেখা ক্লাস" + কোন লেকচার, button "পুনরায় দেখো"
   // (সেই লেকচার, যেখানে থেমেছিল)। কিছুই দেখা না হলে প্রথম লেকচার: "তোমার প্রথম ক্লাস" + "দেখা শুরু করো"।
-  const last = lecturesOf(subject).find(({ lecture }) => lecture.id === subject.lastLectureId);
+  // পাশে পরের লেকচারের button "অধ্যায় ২ · লেকচার ৩ দেখো" (D-199); শেষ লেকচার দেখা হলে নেই। বন্ধ থাকলে prompt (CC-B06)।
+  const lectures = lecturesOf(subject);
+  const lastIndex = lectures.findIndex(({ lecture }) => lecture.id === subject.lastLectureId);
+  const last = lastIndex >= 0 ? lectures[lastIndex] : undefined;
+  const nextLecture = last ? lectures[lastIndex + 1] : undefined;
   const target = last ?? resumeTarget(learning, subject, now);
-  const unpublished = target !== null && lectureStatus(learning, subject, target.lecture, now) === "scheduled";
-  const label = target && (
-    <>
-      <PlayIcon aria-hidden="true" className="size-[18px] shrink-0" />
-      {t(last ? "rewatch" : "startWatching")}
-    </>
-  );
+  const rewatchAction = last
+    ? {
+        href: routes.lecture(course.slug, last.lecture.id),
+        label: t("notice.rewatch", { number: formatNumber(last.lectureNumber, locale) }),
+      }
+    : null;
+
+  const watchButton = (position: LecturePosition, text: string) => {
+    const status = lectureStatus(learning, subject, position.lecture, now);
+    const label = (
+      <>
+        <PlayIcon aria-hidden="true" className="size-[18px] shrink-0" />
+        {text}
+      </>
+    );
+    return status === "scheduled" || status === "locked" ? (
+      <NoticeButton
+        className={bigButton}
+        notice={lectureNotice(t, data, subject, position, { action: rewatchAction })}
+      >
+        {label}
+      </NoticeButton>
+    ) : (
+      <Link href={routes.lecture(course.slug, position.lecture.id, position.lecture.resumeAtSeconds)} className={bigButton}>
+        {label}
+      </Link>
+    );
+  };
+  const nextText =
+    nextLecture &&
+    t("watchNext", {
+      position: [
+        t("chapter", { number: formatNumber(nextLecture.chapter.number, locale) }),
+        t("lecture", { number: formatNumber(nextLecture.lectureNumber, locale) }),
+      ].join(" · "),
+    });
+
   return (
     <>
       {target && (
         <div className="flex flex-col gap-0.5">
-          <p className="text-sm text-muted-foreground lg:text-[15px]">{t(last ? "lastWatched" : "firstClass")}</p>
+          {/* গাঢ় আর বড়, যাতে চোখে পড়ে (developer, D-199) */}
+          <p className="text-[15px] font-semibold lg:text-[17px]">{t(last ? "lastWatched" : "firstClass")}</p>
           <p className="text-lg leading-snug font-bold lg:text-[22px]">{positionText(t, data, subject, target)}</p>
         </div>
       )}
-      <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-2 md:grid-cols-[minmax(0,420px)_200px] md:gap-3">
-        {target && unpublished && (
-          // পরের লেকচার প্রকাশ হয়নি: D-10-এ না গিয়ে prompt (CC-B06)
-          <NoticeButton
-            className={bigButton}
-            notice={lectureNotice(t, data, subject, target, {
-              action: last
-                ? {
-                    href: routes.lecture(course.slug, last.lecture.id),
-                    label: t("notice.rewatch", { number: formatNumber(last.lectureNumber, locale) }),
-                  }
-                : null,
-            })}
-          >
-            {label}
-          </NoticeButton>
+      <div
+        className={cn(
+          "grid gap-2 md:gap-3",
+          nextLecture
+            ? "grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_200px]"
+            : "grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:grid-cols-[minmax(0,420px)_200px]"
         )}
-        {target && !unpublished && (
-          <Link href={routes.lecture(course.slug, target.lecture.id, target.lecture.resumeAtSeconds)} className={bigButton}>
-            {label}
-          </Link>
-        )}
-        {details}
+      >
+        {target && watchButton(target, t(last ? "rewatch" : "startWatching"))}
+        {nextLecture && nextText && watchButton(nextLecture, nextText)}
+        {/* তিনটা button হলে mobile-এ "কোর্সের বিস্তারিত দেখো" নিচের সারিতে পুরো চওড়া */}
+        <div className={cn("grid", nextLecture && "col-span-2 md:col-span-1")}>{details}</div>
       </div>
     </>
   );

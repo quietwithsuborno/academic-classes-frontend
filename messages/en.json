@@ -369,7 +369,9 @@
     "moreTitle": "More",
     "moreDescription": "More pages, dark mode and log out",
     "darkMode": "Dark mode",
-    "whatsapp": "Contact us on WhatsApp"
+    "whatsapp": "Contact us on WhatsApp",
+    "subjectOnly": "Subject: {subject}",
+    "clearSubject": "Remove the {subject} filter and show all subjects"
   },
   "Dashboard": {
     "pageTitle": "Dashboard",
@@ -443,8 +445,8 @@
     "active": "Active",
     "old": "Past",
     "progress": "Progress",
-    "continue": "Continue",
-    "details": "View details",
+    "continue": "Your last watched lecture",
+    "details": "View course details",
     "watchLectures": "Watch lectures",
     "watchExpired": "Access ended",
     "endedOn": "Ended {date}",
@@ -455,7 +457,12 @@
     "seeAll": "See all courses",
     "seeAllShort": "See all",
     "view": "View",
-    "free": "Free"
+    "free": "Free",
+    "kind": {
+      "free": "Free",
+      "live": "Live",
+      "recorded": "Recorded"
+    }
   },
   "Routine": {
     "pageTitle": "Routine",
@@ -786,7 +793,7 @@
       "lecture": "{completed}/{total} lectures done",
       "class": "{completed}/{total} classes watched"
     },
-    "details": "View details",
+    "details": "View course details",
     "subjects": "Subjects",
     "lastHere": "Last here",
     "noChapters": "Chapters for this subject are coming soon",
@@ -828,7 +835,7 @@
     "watched": "Watched ✓",
     "notWatched": "Not watched yet",
     "watchAgain": "Watch again",
-    "continue": "Continue",
+    "continue": "Watch again",
     "watch": "Watch",
     "watchRecording": "Watch recording",
     "status": {
@@ -848,7 +855,8 @@
       "best": "Best",
       "take": "Take",
       "again": "Retake",
-      "withLecture": "Opens with the lecture"
+      "withLecture": "Opens with the lecture",
+      "lockedNote": "available when the lecture opens"
     },
     "notice": {
       "next": "The next lecture isn’t out yet",
@@ -860,8 +868,8 @@
       "ok": "OK"
     },
     "info": {
-      "title": "Course info",
-      "links": "For this course",
+      "title": "Subject info",
+      "links": "In this subject",
       "chapters": "Chapters",
       "lectures": "Lectures",
       "classes": "Total classes",
@@ -872,13 +880,16 @@
       "until": "until {date}",
       "ended": "Ended",
       "count": "{count}",
-      "lectureValue": "{count} · {hours} hours"
+      "lectureValue": "{count} · {hours} hours",
+      "chapterValue": "{done}/{total}",
+      "liveExams": "Live exams"
     },
     "lastWatched": "Your last watched class",
     "firstClass": "Your first class",
     "rewatch": "Watch again",
     "startWatching": "Start watching",
-    "lectureList": "Lectures"
+    "lectureList": "Lectures",
+    "watchNext": "Watch {position}"
   },
   "Profile": {
     "title": "My profile",

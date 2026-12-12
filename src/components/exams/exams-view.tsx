@@ -36,6 +36,7 @@ export type ExamsLabels = {
 export function ExamsView({
   courses,
   initialCourse,
+  initialSubject = "",
   initialTab,
   serverNow,
   liveExams,
@@ -48,6 +49,8 @@ export function ExamsView({
 }: {
   courses: FilterCourse[];
   initialCourse: string;
+  /** D-09-এর "এই বিষয়ের" link থেকে এলে (`?subject=`) বাছাই করা বিষয় (D-198); filter-এ "সব বিষয়" দিলে উঠে যায় */
+  initialSubject?: string;
   initialTab: ExamTab;
   serverNow: number;
   liveExams: LiveExamItem[];
@@ -62,7 +65,7 @@ export function ExamsView({
   const now = useNow(serverNow);
   const [tab, setTab] = useState(initialTab);
   const [course, setCourse] = useState(initialCourse);
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(initialSubject);
   const [upcomingDays, setUpcomingDays] = useState<number>(examSettings.upcomingDays);
 
   const inFilter = (item: { courseSlug: string; subjectId: string }) =>

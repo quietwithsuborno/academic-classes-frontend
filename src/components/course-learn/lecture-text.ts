@@ -69,9 +69,12 @@ export function lectureNotice(
       localize(position.chapter.title, locale),
     ].join(" · "),
     lecture: lectureTitle(t, data, position),
-    detail: next
-      ? t("notice.publishOn", { date: formatDateTime(position.lecture.startsAt ?? "", locale) })
-      : closedReason(t, data, subject, position),
+    // প্রকাশের তারিখ শুধু তারিখ থাকলে; তালাবন্ধ (আগেরটা শেষ হয়নি) লেকচারে `startsAt` নেই → কারণটা (D-200;
+    // আগে `formatDateTime("")` থেকে "RangeError: Invalid time value")
+    detail:
+      next && position.lecture.startsAt
+        ? t("notice.publishOn", { date: formatDateTime(position.lecture.startsAt, locale) })
+        : closedReason(t, data, subject, position),
     action: next?.action ?? null,
     ok: t("notice.ok"),
   };

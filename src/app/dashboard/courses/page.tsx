@@ -10,6 +10,7 @@ import { courseListHref } from "@/lib/course-filters";
 import { formatNumber, formatPercent, formatPrice } from "@/lib/format";
 import { localize } from "@/lib/localized";
 import { requireStudent } from "@/lib/mock-data/auth";
+import { getMockCourseDetail } from "@/lib/mock-data/course-details";
 import { getMockCourses } from "@/lib/mock-data/courses";
 import { getMockEnrolledCourses } from "@/lib/mock-data/enrolled-courses";
 import { getMockProfile } from "@/lib/mock-data/profile";
@@ -41,9 +42,12 @@ export default async function MyCoursesPage() {
   const cards: EnrolledCourseCard[] = enrolled.flatMap((item): EnrolledCourseCard[] => {
     const course = courses.get(item.courseSlug);
     if (!course) return [];
+    // নামের আগে ধরন (developer, D-199): ফ্রি, নইলে লাইভ বা রেকর্ডেড
+    const kind = course.price === 0 ? "free" : getMockCourseDetail(course.slug)?.detail.deliveryType === "live" ? "live" : "recorded";
     const base = {
       slug: course.slug,
       name: localize(course.title, locale),
+      kind: { label: t(`kind.${kind}`), live: kind === "live" },
       imageUrl: course.imageUrl,
       progressPercent: item.progressPercent,
       percentText: formatPercent(item.progressPercent, locale),

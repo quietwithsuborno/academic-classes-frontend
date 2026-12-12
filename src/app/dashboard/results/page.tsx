@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ClipboardXIcon } from "lucide-react";
 import { CourseSwitcher, type CourseSwitcherItem } from "@/components/portal/course-switcher";
+import { readSubjectFilter, SubjectFilterChip } from "@/components/portal/subject-filter";
 import { ResultList, type ResultRowData } from "@/components/results/result-list";
 import { ResultSummary } from "@/components/results/result-summary";
 import { routes, siteConfig } from "@/config/site";
@@ -17,7 +18,7 @@ import { getMockResults } from "@/lib/mock-data/results";
 import { formatDayMonth } from "@/lib/schedule-format";
 import type { LiveExamResult } from "@/lib/types";
 
-type Props = { searchParams: Promise<{ course?: string | string[] }> };
+type Props = { searchParams: Promise<{ course?: string | string[]; subject?: string | string[] }> };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Results");
@@ -43,12 +44,15 @@ export default function ResultsPage({ searchParams }: Props) {
 // (RS-B03); সব লেখা এখানে, server-এ।
 async function ResultsContent({ searchParams }: Props) {
   await requireStudent();
-  const courseParam = String((await searchParams).course ?? "");
+  const params = await searchParams;
+  const courseParam = String(params.course ?? "");
   // পরীক্ষার তারিখ আজ থেকে গোনা (D-96)
   await connection();
   const rawLocale = await getLocale();
   const locale: Locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
   const t = await getTranslations("Results");
+  // D-09-এর "এই বিষয়ের রেজাল্ট" (D-198): সেই কোর্সে শুধু এই বিষয়ের পরীক্ষা; দিয়েছ/গড়ও এই বিষয়ের, লিডারবোর্ড কোর্সের
+  const subjectFilter = readSubjectFilter(params.course, params.subject, locale);
   const n = (value: number) => formatNumber(value, locale);
 
   const courses = await getMockResults();
@@ -143,8 +147,10 @@ async function ResultsContent({ searchParams }: Props) {
     dashLabel: t("noValue"),
   });
 
-  const items: CourseSwitcherItem[] = courses.map(({ summary, results }) => {
+  const items: CourseSwitcherItem[] = courses.map(({ summary, results: allResults }) => {
     const name = courseNames.get(summary.courseSlug) ?? summary.courseSlug;
+    const filter = subjectFilter?.courseSlug === summary.courseSlug ? subjectFilter : null;
+    const results = filter ? allResults.filter((result) => result.subjectId === filter.subjectId) : allResults;
     const published = results.filter((result) => result.status === "published");
     // গড়: প্রকাশিত পরীক্ষার % এর গড়; "দিয়েছ": অংশ নেওয়া সব (খাতা দেখা চলছে-সহ)
     const average =
@@ -157,6 +163,7 @@ async function ResultsContent({ searchParams }: Props) {
       name,
       panel: (
         <div className="flex flex-col gap-3 lg:gap-[18px]">
+          {filter && <SubjectFilterChip filter={filter} clearHref={`${routes.results}?course=${summary.courseSlug}`} />}
           <ResultSummary
             data={{
               attempted: { value: n(attempted), label: t("summary.attempted") },
@@ -178,5 +185,5 @@ async function ResultsContent({ searchParams }: Props) {
     };
   });
 
-  return <CourseSwitcher key={courseParam} initialSlug={courseParam || undefined} title={t("pageTitle")} groupLabel={t("coursesGroup")} courses={items} />;
+  return <CourseSwitcher key={`${courseParam}/${subjectFilter?.subjectId ?? ""}`} initialSlug={courseParam || undefined} title={t("pageTitle")} groupLabel={t("coursesGroup")} courses={items} />;
 }

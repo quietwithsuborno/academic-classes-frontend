@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CalendarXIcon, DownloadIcon } from "lucide-react";
 import { CourseSwitcher, type CourseSwitcherItem } from "@/components/portal/course-switcher";
+import { readSubjectFilter, SubjectFilterChip } from "@/components/portal/subject-filter";
 import { RoutineNotices } from "@/components/routine/routine-notices";
 import { RoutineRow, routineGridClass, type RoutineRowData } from "@/components/routine/routine-row";
 import { RoutineTable } from "@/components/routine/routine-table";
@@ -20,7 +21,7 @@ import { formatRelativeShort } from "@/lib/time-ago";
 import type { RoutineEntry } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type Props = { searchParams: Promise<{ course?: string | string[] }> };
+type Props = { searchParams: Promise<{ course?: string | string[]; subject?: string | string[] }> };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Routine");
@@ -48,12 +49,15 @@ type Day = { key: string; heading: string; rows: RoutineRowData[] };
 // সব হিসাব এখানে, server-এ (বাংলাদেশের সময়ে); client শুধু chip আর খোলা/বন্ধ।
 async function RoutineContent({ searchParams }: Props) {
   await requireStudent();
-  const courseParam = String((await searchParams).course ?? "");
+  const params = await searchParams;
+  const courseParam = String(params.course ?? "");
   // সারির সময় এখনকার সময় থেকে (D-96)
   await connection();
   const rawLocale = await getLocale();
   const locale: Locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
   const t = await getTranslations("Routine");
+  // D-09-এর "এই বিষয়ের রুটিন" (D-198): সেই কোর্সে শুধু এই বিষয়ের ক্লাস ও পরীক্ষা, আগের আর সামনের দুটোই
+  const subjectFilter = readSubjectFilter(params.course, params.subject, locale);
 
   const routines = await getMockStudentRoutines();
   const courseNames = new Map(getMockCourses().map((course) => [course.slug, localize(course.title, locale)]));
@@ -146,9 +150,11 @@ async function RoutineContent({ searchParams }: Props) {
 
   const courses = routines.map((routine) => {
     const name = courseNames.get(routine.courseSlug) ?? routine.courseSlug;
+    const filter = subjectFilter?.courseSlug === routine.courseSlug ? subjectFilter : null;
+    const entries = filter ? routine.entries.filter((entry) => entry.subjectId === filter.subjectId) : routine.entries;
     // আজ ও সামনের: যা শেষ হয়নি (চলমানটাও); আগের: শেষ হয়ে গেছে, নতুনটা আগে
-    const upcoming = routine.entries.filter((entry) => !isPast(routineEntryEnd(entry)));
-    const past = routine.entries.filter((entry) => isPast(routineEntryEnd(entry))).reverse();
+    const upcoming = entries.filter((entry) => !isPast(routineEntryEnd(entry)));
+    const past = entries.filter((entry) => isPast(routineEntryEnd(entry))).reverse();
     const notices = [...routine.notices]
       .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
       .map((notice) => ({
@@ -174,6 +180,7 @@ async function RoutineContent({ searchParams }: Props) {
       ),
       panel: (
         <div className="flex flex-col gap-3 lg:gap-[18px]">
+          {filter && <SubjectFilterChip filter={filter} clearHref={`${routes.routine}?course=${routine.courseSlug}`} />}
           <RoutineNotices
             id={`routine-notices-${routine.courseSlug}`}
             title={t("noticesTitle")}
@@ -199,7 +206,7 @@ async function RoutineContent({ searchParams }: Props) {
 
   return (
     <CourseSwitcher
-      key={courseParam}
+      key={`${courseParam}/${subjectFilter?.subjectId ?? ""}`}
       initialSlug={courseParam || undefined}
       title={t("pageTitle")}
       groupLabel={t("coursesGroup")}

@@ -17,6 +17,7 @@ const MATH = "ssc-general-math";
 export type MockExam = {
   examId: string;
   courseSlug: string;
+  subjectId: string;
   title: LocalizedText;
   format: LiveExamResult["format"];
   daysAgo: number;
@@ -33,6 +34,7 @@ export const exams: MockExam[] = [
   {
     examId: "ex_phy_model_2",
     courseSlug: PHYSICS,
+    subjectId: "physics",
     title: { bn: "অধ্যায় ১–২ মডেল টেস্ট", en: "Chapters 1–2 model test" },
     format: "mcq-cq",
     daysAgo: 1,
@@ -44,6 +46,7 @@ export const exams: MockExam[] = [
     // রুটিনের আগের পরীক্ষা `rt_phy_3`
     examId: "rt_phy_3",
     courseSlug: PHYSICS,
+    subjectId: "physics",
     title: { bn: "অধ্যায় ১–২ MCQ পরীক্ষা", en: "Chapters 1–2 MCQ exam" },
     format: "mcq",
     daysAgo: 2,
@@ -62,6 +65,7 @@ export const exams: MockExam[] = [
   {
     examId: "ex_phy_written_1",
     courseSlug: PHYSICS,
+    subjectId: "physics",
     title: { bn: "অধ্যায় ১ লিখিত পরীক্ষা", en: "Chapter 1 written exam" },
     format: "cq",
     daysAgo: 9,
@@ -86,6 +90,7 @@ export const exams: MockExam[] = [
   {
     examId: "ex_phy_model_1",
     courseSlug: PHYSICS,
+    subjectId: "physics",
     title: { bn: "অধ্যায় ১ মডেল টেস্ট", en: "Chapter 1 model test" },
     format: "mcq-cq",
     daysAgo: 12,
@@ -110,6 +115,7 @@ export const exams: MockExam[] = [
   {
     examId: "ex_phy_weekly_1",
     courseSlug: PHYSICS,
+    subjectId: "physics",
     title: { bn: "অধ্যায় ১ সাপ্তাহিক পরীক্ষা", en: "Chapter 1 weekly exam" },
     format: "mcq",
     daysAgo: 15,
@@ -124,6 +130,7 @@ export const exams: MockExam[] = [
     // রুটিনের আগের পরীক্ষা `rt_math_2`
     examId: "rt_math_2",
     courseSlug: MATH,
+    subjectId: "math",
     title: { bn: "বাস্তব সংখ্যা MCQ পরীক্ষা", en: "Real numbers MCQ exam" },
     format: "mcq",
     daysAgo: 3,
@@ -142,6 +149,7 @@ export const exams: MockExam[] = [
   {
     examId: "ex_math_written_1",
     courseSlug: MATH,
+    subjectId: "math",
     title: { bn: "অধ্যায় ১ লিখিত পরীক্ষা", en: "Chapter 1 written exam" },
     format: "cq",
     daysAgo: 10,
@@ -166,6 +174,11 @@ export const exams: MockExam[] = [
 ];
 
 export const liveCourseSlugs = [PHYSICS, MATH];
+
+/** কোর্সের একটা বিষয়ে এখন পর্যন্ত কয়টা লাইভ পরীক্ষা হয়েছে (D-09-এর "বিষয়ের তথ্য", D-198) */
+export function countMockHeldLiveExams(courseSlug: string, subjectId: string) {
+  return exams.filter((exam) => exam.courseSlug === courseSlug && exam.subjectId === subjectId).length;
+}
 
 export type PublishedExamFacts = Pick<MockExam, "examId" | "title" | "daysAgo" | "clock"> & {
   participants: number;

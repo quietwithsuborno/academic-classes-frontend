@@ -556,6 +556,8 @@ export type RoutineEntry = {
   startsAt: string;
   /** ক্লাস বা পরীক্ষা কতক্ষণ (RT-B03 "সময়কাল") */
   durationMinutes: number;
+  /** "এই বিষয়ের রুটিন" filter (D-198) */
+  subjectId: string;
   subject: LocalizedText;
   /** "অধ্যায় ৩", মডেল টেস্টে "অধ্যায় ১–৩" */
   chapter: LocalizedText;
@@ -599,6 +601,8 @@ export type ExamFormat = "mcq" | "cq" | "mcq-cq";
 export type LiveExamResult = {
   examId: string;
   courseSlug: string;
+  /** কোন বিষয়ের পরীক্ষা ("এই বিষয়ের রেজাল্ট" filter, D-198) */
+  subjectId: string;
   title: LocalizedText;
   format: ExamFormat;
   /** পরীক্ষা কবে হয়েছিল (ISO) */

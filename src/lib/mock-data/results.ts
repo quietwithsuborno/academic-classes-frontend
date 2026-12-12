@@ -24,6 +24,7 @@ function toResult(exam: MockExam, now: number): LiveExamResult {
   const base = {
     examId: exam.examId,
     courseSlug: exam.courseSlug,
+    subjectId: exam.subjectId,
     title: exam.title,
     format: exam.format,
     examDate: dhakaTime(now, -exam.daysAgo, exam.clock),

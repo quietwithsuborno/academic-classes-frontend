@@ -46,6 +46,7 @@ const START_LIMITS: Record<HomeworkTab, number> = { pending: HOMEWORK_PAGE_SIZE,
 export function HomeworkView({
   courses,
   initialCourse,
+  initialSubject = "",
   items,
   serverNow,
   labels,
@@ -53,6 +54,8 @@ export function HomeworkView({
 }: {
   courses: FilterCourse[];
   initialCourse: string;
+  /** D-09-এর "এই বিষয়ের" link থেকে এলে (`?subject=`) বাছাই করা বিষয় (D-198); filter-এ "সব বিষয়" দিলে উঠে যায় */
+  initialSubject?: string;
   items: HomeworkItem[];
   serverNow: number;
   labels: HomeworkLabels;
@@ -61,7 +64,7 @@ export function HomeworkView({
   const now = useNow(serverNow);
   const [tab, setTab] = useState<HomeworkTab>("pending");
   const [course, setCourse] = useState(initialCourse);
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(initialSubject);
   const [limits, setLimits] = useState(START_LIMITS);
   const [dialog, setDialog] = useState<{ kind: DialogKind; item: HomeworkItem } | null>(null);
   const [hasFiles, setHasFiles] = useState(false);

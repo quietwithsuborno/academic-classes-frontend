@@ -1,69 +1,19 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { ClockIcon, LockIcon } from "lucide-react";
-import { ProgressBar } from "@/components/common/progress-bar";
-import { allLectures, progressOf } from "@/lib/course-learning";
-import { formatNumber, formatPercent } from "@/lib/format";
 import { localize } from "@/lib/localized";
-import { getMockGrades } from "@/lib/mock-data/grades";
 import { formatMonthYear } from "@/lib/schedule-format";
-import { cn } from "@/lib/utils";
 import type { LoadedCourse } from "./load-course";
 
-/** D-11 (SD-B02)-এর উপরের box: tag, কোর্সের নাম, পুরো কোর্সের অগ্রগতি। D-09-এ (developer, 12 Dec, D-197) tag, নাম আর
- *  অগ্রগতি দেখায় না — শুধু button-এর অংশ (`children`); কোর্সের নাম screen reader-এর জন্য লুকানো h1-এ থাকে */
-export async function CourseHeader({
-  data,
-  page,
-  children,
-}: {
-  data: LoadedCourse;
-  page: "learn" | "subjects";
-  children?: ReactNode;
-}) {
-  const { course, learning, locale } = data;
-  const t = await getTranslations("CourseLearn");
-  const box = "flex flex-col gap-3 rounded-xl border bg-card p-3.5 lg:p-5";
-  if (page === "learn") {
-    return (
-      <section aria-labelledby="course-title" className={box}>
-        <h1 id="course-title" className="sr-only">
-          {localize(course.title, locale)}
-        </h1>
-        {children}
-      </section>
-    );
-  }
-  const { completed, total, percent } = progressOf(allLectures(learning));
-  const grade = getMockGrades().find((item) => item.slug === course.gradeSlug);
-  const live = learning.layout === 4;
-  const countText = t(live ? "done.class" : "done.lecture", {
-    completed: formatNumber(completed, locale),
-    total: formatNumber(total, locale),
-  });
-  const percentText = formatPercent(percent, locale);
-  const tag = "rounded bg-muted px-2 py-0.5 text-[13px]";
-
+/** D-09-এর উপরের box: শুধু button-এর অংশ (`children`); কোর্সের নাম screen reader-এর জন্য লুকানো h1-এ (D-197)।
+ *  D-11-এ আগে tag, নাম আর পুরো কোর্সের অগ্রগতির box ছিল — developer-এর কথায় বাদ (D-200), সেখানে শুধু লুকানো h1। */
+export function CourseHeader({ data, children }: { data: LoadedCourse; children?: ReactNode }) {
+  const { course, locale } = data;
   return (
-    <section aria-labelledby="course-title" className={box}>
-      <p className="flex flex-wrap gap-1.5">
-        {grade && <span className={tag}>{localize(grade.name, locale)}</span>}
-        <span className={cn(tag, live && "bg-primary font-semibold text-primary-foreground")}>
-          {live && <span aria-hidden="true">● </span>}
-          {t(live ? "live" : "recorded")}
-        </span>
-        {course.price === 0 && <span className={tag}>{t("free")}</span>}
-      </p>
-      <h1 id="course-title" className="text-[22px] leading-snug font-bold lg:text-[28px]">
+    <section aria-labelledby="course-title" className="flex flex-col gap-3 rounded-xl border bg-card p-3.5 lg:p-5">
+      <h1 id="course-title" className="sr-only">
         {localize(course.title, locale)}
       </h1>
-      <p className="flex items-center gap-3">
-        <ProgressBar value={percent} label={t("progress")} className="min-w-12 flex-1" />
-        <span className="shrink-0 text-sm font-semibold">
-          {t("wholeCourse", { percent: percentText })}
-          <span className="hidden md:inline"> · {countText}</span>
-        </span>
-      </p>
       {children}
     </section>
   );

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ProgressBar } from "@/components/common/progress-bar";
-import { CourseBanner, CourseHeader } from "@/components/course-learn/course-header";
+import { CourseBanner } from "@/components/course-learn/course-header";
 import { loadCourse } from "@/components/course-learn/load-course";
 import { routes, siteConfig } from "@/config/site";
 import { defaultLocale, isLocale } from "@/i18n/config";
@@ -38,7 +38,7 @@ export default function CourseSubjectsPage(props: Props) {
   );
 }
 
-// D-11 বিষয়ের page (spec 15): পুরো কোর্সের অগ্রগতি, নিচে বিষয়ের card; card চাপলে D-09, ওই বিষয় নিয়ে (SD-B04)।
+// D-11 বিষয়ের page (spec 15): শুধু বিষয়ের card (উপরের কোর্সের নাম-অগ্রগতির box বাদ, developer, D-200); card চাপলে D-09, ওই বিষয় নিয়ে (SD-B04)।
 // Card-এর ছবি এখনো ঠিক হয়নি, তাই রং আর নাম (D-160)।
 async function CourseSubjectsContent({ params }: Props) {
   const data = await loadCourse(params);
@@ -49,7 +49,7 @@ async function CourseSubjectsContent({ params }: Props) {
   return (
     <div className="flex flex-col gap-3.5 lg:gap-[18px]">
       <CourseBanner data={data} />
-      <CourseHeader data={data} page="subjects" />
+      <h1 className="sr-only">{localize(course.title, locale)}</h1>
       <section aria-labelledby="subjects-title" className="flex flex-col gap-3 lg:gap-4">
         <div className="flex items-baseline gap-1.5">
           <h2 id="subjects-title" className="text-lg font-bold lg:text-xl">

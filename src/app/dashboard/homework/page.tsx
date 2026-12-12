@@ -14,7 +14,7 @@ import { getMockHomework } from "@/lib/mock-data/homework";
 import { currentTime, formatClock, formatDayMonth, formatSessionDay } from "@/lib/schedule-format";
 import type { Homework } from "@/lib/types";
 
-type Props = { searchParams: Promise<{ course?: string | string[] }> };
+type Props = { searchParams: Promise<{ course?: string | string[]; subject?: string | string[] }> };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Homework");
@@ -48,6 +48,7 @@ async function HomeworkContent({ searchParams }: Props) {
 
   const [courses, homework] = await Promise.all([getMockFilterCourses(locale), getMockHomework()]);
   const courseBySlug = new Map(courses.map((course) => [course.slug, course]));
+  const initialCourse = courses.find((course) => course.slug === params.course);
 
   const toItem = (item: Homework): HomeworkItem[] => {
     const course = courseBySlug.get(item.courseSlug);
@@ -96,12 +97,13 @@ async function HomeworkContent({ searchParams }: Props) {
 
   return (
     <HomeworkView
-      // অন্য link থেকে এলে (`?course=`) বাছাই নতুন করে
-      key={String(params.course ?? "")}
+      // অন্য link থেকে এলে (`?course=`, `?subject=`) বাছাই নতুন করে
+      key={`${params.course ?? ""}/${params.subject ?? ""}`}
       locale={locale}
       serverNow={currentTime()}
       courses={courses}
-      initialCourse={courses.find((course) => course.slug === params.course)?.slug ?? ""}
+      initialCourse={initialCourse?.slug ?? ""}
+      initialSubject={initialCourse?.subjects.find((subject) => subject.id === params.subject)?.id}
       items={homework.flatMap(toItem)}
       labels={{
         title: t("pageTitle"),

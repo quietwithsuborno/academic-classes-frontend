@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 export type EnrolledCourseCard = {
   slug: string;
   name: string;
+  /** নামের আগে ছোট tag: "ফ্রি" / "লাইভ" / "রেকর্ডেড" (D-199); লাইভ pink ভরা */
+  kind: { label: string; live: boolean };
   imageUrl: string;
   progressPercent: number;
   percentText: string;
@@ -65,11 +67,23 @@ export function EnrolledCourseList({ courses, labels }: { courses: EnrolledCours
               />
             </Link>
             <div className="flex min-w-0 flex-1 flex-col gap-2 md:gap-2.5">
-              <h3 className="text-sm leading-snug font-bold md:text-[17px] xl:text-[19px]">
-                <Link href={course.href} className="hover:text-primary">
-                  {course.name}
-                </Link>
-              </h3>
+              {/* নাম বামে, ধরনের tag একই সারিতে card-এর একদম ডানে (developer, D-200) */}
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="min-w-0 text-sm leading-snug font-bold md:text-[17px] xl:text-[19px]">
+                  <Link href={course.href} className="hover:text-primary">
+                    {course.name}
+                  </Link>
+                </h3>
+                <span
+                  className={cn(
+                    "mt-px shrink-0 rounded px-1.5 py-px text-[11px] leading-snug font-semibold md:mt-0.5 md:text-xs",
+                    course.kind.live ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+                  )}
+                >
+                  {course.kind.live && <span aria-hidden="true">● </span>}
+                  {course.kind.label}
+                </span>
+              </div>
               <span className="flex items-center gap-2.5">
                 <ProgressBar value={course.progressPercent} label={labels.progress} className="flex-1" />
                 <span className="text-sm font-bold whitespace-nowrap">{course.percentText}</span>
@@ -116,5 +130,6 @@ export function EnrolledCourseList({ courses, labels }: { courses: EnrolledCours
   );
 }
 
+// লেখা লম্বা ("তোমার সর্বশেষ দেখা লেকচার", D-198) — সরু card-এ দুই লাইনে ভাঙে, তাই নির্দিষ্ট উচ্চতা না, সর্বনিম্ন
 const buttonClass =
-  "flex h-10 w-full items-center justify-center rounded-lg px-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:h-[46px] md:text-[15px]";
+  "flex min-h-10 w-full items-center justify-center rounded-lg px-2 py-1 text-center text-sm leading-tight font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:min-h-[46px] md:text-[15px]";

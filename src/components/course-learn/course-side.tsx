@@ -3,73 +3,72 @@ import { getTranslations } from "next-intl/server";
 import { ChevronRightIcon } from "lucide-react";
 import { PortalIcon } from "@/components/portal/portal-icon";
 import { routes } from "@/config/site";
-import { allLectures } from "@/lib/course-learning";
+import { isUploaded, lecturesOf } from "@/lib/course-learning";
 import { formatNumber } from "@/lib/format";
-import { localize } from "@/lib/localized";
-import { formatMonthYear } from "@/lib/schedule-format";
+import { countMockHeldLiveExams } from "@/lib/mock-data/live-exams";
+import type { LearningSubject } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { LoadedCourse } from "./load-course";
 
 const box = "rounded-xl border bg-card px-4 pt-3.5 pb-1.5";
 const heading = "pb-2.5 text-base font-bold";
 
-/** এই কোর্স বাছাই করা অবস্থায় খোলে */
-async function courseLinks(slug: string) {
+/** এই কোর্স আর বিষয় বাছাই করা অবস্থায় খোলে (D-198): সেই page-এ শুধু এই বিষয়ের জিনিস */
+async function subjectLinks(slug: string, subjectId: string) {
   const t = await getTranslations("Portal.nav");
   return (["routine", "exams", "homework", "results"] as const).map((key) => ({
     key,
-    href: `${routes[key]}?course=${slug}`,
+    href: `${routes[key]}?course=${slug}&subject=${subjectId}`,
     label: t(key),
   }));
 }
 
-/** "কোর্সের তথ্য" আর "এই কোর্সের" link (CC-B01): বড় desktop-এ ডানে, tablet-এ তথ্যটা নিচে, mobile-এ নেই */
-export async function CourseSide({ data, top }: { data: LoadedCourse; top?: React.ReactNode }) {
-  const { course, learning, locale } = data;
+/** "বিষয়ের তথ্য" আর "এই বিষয়ের" link (CC-B01, developer 12 Dec, D-198): বড় desktop-এ ডানে, tablet-এ তথ্যটা নিচে,
+ *  mobile-এ নেই। সংখ্যাগুলো এখন যে বিষয় খোলা তার, আর শুধু এখন পর্যন্ত আপলোড হওয়া লেকচার ধরে।
+ *  `bottom` (রিভিউ card) সবার শেষে (developer, D-199)। */
+export async function CourseSide({
+  data,
+  subject,
+  bottom,
+}: {
+  data: LoadedCourse;
+  subject: LearningSubject;
+  bottom?: React.ReactNode;
+}) {
+  const { course, learning, locale, now } = data;
   const t = await getTranslations("CourseLearn.info");
   const n = (value: number) => formatNumber(value, locale);
-  const lectures = allLectures(learning);
-  const lectureCount = n(lectures.length);
-  const practiceCount = n(lectures.filter((lecture) => lecture.practice).length);
-  const hours = n(Math.round(lectures.reduce((sum, lecture) => sum + (lecture.durationMinutes ?? 0), 0) / 60));
-  const chapterCount = n(learning.subjects.reduce((sum, subject) => sum + subject.chapters.length, 0));
-  const [mentor, ...otherMentors] = learning.mentorNames.map((name) => localize(name, locale));
-  const endMonth = learning.endsAt && formatMonthYear(learning.endsAt, locale);
+  const uploaded = lecturesOf(subject).filter(({ lecture }) => isUploaded(learning, lecture, now));
+  const chaptersDone = subject.chapters.filter((chapter) =>
+    chapter.lectures.some((lecture) => isUploaded(learning, lecture, now))
+  ).length;
+  const minutes = uploaded.reduce((sum, { lecture }) => sum + (lecture.durationMinutes ?? 0), 0);
+  const practiceCount = uploaded.filter(({ lecture }) => lecture.practice).length;
+  const liveExamCount = countMockHeldLiveExams(course.slug, subject.id);
 
-  const rows: [label: string, value: string | null][] =
-    learning.layout === 4
-      ? [
-          [t("classes"), t("count", { count: lectureCount })],
-          [t("practice"), t("count", { count: practiceCount })],
-          [
-            t("mentor"),
-            mentor && otherMentors.length > 0 ? t("mentorMore", { name: mentor, count: n(otherMentors.length) }) : mentor,
-          ],
-        ]
-      : [
-          [t("chapters"), t("count", { count: chapterCount })],
-          [t("lectures"), t("lectureValue", { count: lectureCount, hours })],
-          [t("practice"), t("count", { count: practiceCount })],
-        ];
-  rows.push(learning.access === "active" ? [t("runs"), endMonth && t("until", { date: endMonth })] : [t("ended"), endMonth]);
+  const rows: [label: string, value: string][] = [
+    [t("chapters"), t("chapterValue", { done: n(chaptersDone), total: n(subject.chapters.length) })],
+    [
+      t(learning.layout === 4 ? "classes" : "lectures"),
+      t("lectureValue", { count: n(uploaded.length), hours: n(Math.round(minutes / 60)) }),
+    ],
+    [t("practice"), t("count", { count: n(practiceCount) })],
+    [t("liveExams"), t("count", { count: n(liveExamCount) })],
+  ];
 
   return (
     <aside className="hidden flex-col gap-4 md:flex">
-      {top}
       <section aria-labelledby="course-info-title" className={box}>
         <h2 id="course-info-title" className={heading}>
           {t("title")}
         </h2>
         <dl className="text-sm">
-          {rows.map(
-            ([label, value]) =>
-              value && (
-                <div key={label} className="flex justify-between gap-3 border-t py-2.5">
-                  <dt className="shrink-0 text-muted-foreground">{label}</dt>
-                  <dd className="text-right font-semibold">{value}</dd>
-                </div>
-              )
-          )}
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-3 border-t py-2.5">
+              <dt className="shrink-0 text-muted-foreground">{label}</dt>
+              <dd className="text-right font-semibold">{value}</dd>
+            </div>
+          ))}
         </dl>
       </section>
       <nav aria-labelledby="course-links-title" className={cn("hidden xl:block", box)}>
@@ -77,7 +76,7 @@ export async function CourseSide({ data, top }: { data: LoadedCourse; top?: Reac
           {t("links")}
         </h2>
         <ul>
-          {(await courseLinks(course.slug)).map((link) => (
+          {(await subjectLinks(course.slug, subject.id)).map((link) => (
             <li key={link.key} className="border-t">
               <Link
                 href={link.href}
@@ -91,17 +90,18 @@ export async function CourseSide({ data, top }: { data: LoadedCourse; top?: Reac
           ))}
         </ul>
       </nav>
+      {bottom}
     </aside>
   );
 }
 
-/** Mobile থেকে ছোট desktop: "এই কোর্সের" link এক সারি chip */
-export async function CourseLinkChips({ slug }: { slug: string }) {
+/** Mobile থেকে ছোট desktop: "এই বিষয়ের" link এক সারি chip */
+export async function CourseLinkChips({ slug, subjectId }: { slug: string; subjectId: string }) {
   const t = await getTranslations("CourseLearn.info");
   return (
     <nav aria-label={t("links")} className="xl:hidden">
       <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] md:mx-0 md:px-0.5">
-        {(await courseLinks(slug)).map((link) => (
+        {(await subjectLinks(slug, subjectId)).map((link) => (
           <li key={link.key} className="shrink-0">
             <Link
               href={link.href}

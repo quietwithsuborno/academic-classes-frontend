@@ -16,6 +16,11 @@ export function lecturesOf(subject: LearningSubject): LecturePosition[] {
 
 const isAfter = (iso: string | null, now: number) => iso !== null && Date.parse(iso) > now;
 
+/** লেকচার এখন পর্যন্ত আপলোড হয়েছে কিনা: রেকর্ডেড-এ খোলার তারিখ পার হলে, লাইভ কোর্সে ক্লাস শেষ হলে (রেকর্ডিং আছে) */
+export function isUploaded(learning: CourseLearning, lecture: LearningLecture, now: number) {
+  return learning.layout === 4 ? lecture.endsAt !== null && !isAfter(lecture.endsAt, now) : !isAfter(lecture.startsAt, now);
+}
+
 export function lectureStatus(
   learning: CourseLearning,
   subject: LearningSubject,

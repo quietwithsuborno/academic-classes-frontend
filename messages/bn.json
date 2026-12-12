@@ -369,7 +369,9 @@
     "moreTitle": "আরো",
     "moreDescription": "আরো পেজ, ডার্ক মোড আর লগআউট",
     "darkMode": "ডার্ক মোড",
-    "whatsapp": "WhatsApp-এ যোগাযোগ করুন"
+    "whatsapp": "WhatsApp-এ যোগাযোগ করুন",
+    "subjectOnly": "বিষয়: {subject}",
+    "clearSubject": "{subject}-এর filter সরাও, কোর্সের সব বিষয় দেখো"
   },
   "Dashboard": {
     "pageTitle": "ড্যাশবোর্ড",
@@ -443,8 +445,8 @@
     "active": "চলমান",
     "old": "পুরোনো",
     "progress": "অগ্রগতি",
-    "continue": "চালিয়ে যাও",
-    "details": "বিস্তারিত দেখো",
+    "continue": "তোমার সর্বশেষ দেখা লেকচার",
+    "details": "কোর্সের বিস্তারিত দেখো",
     "watchLectures": "লেকচার দেখো",
     "watchExpired": "দেখার সময় শেষ",
     "endedOn": "শেষ হয়েছে {date}",
@@ -455,7 +457,12 @@
     "seeAll": "সব কোর্স দেখুন",
     "seeAllShort": "সব দেখুন",
     "view": "দেখুন",
-    "free": "ফ্রি"
+    "free": "ফ্রি",
+    "kind": {
+      "free": "ফ্রি",
+      "live": "লাইভ",
+      "recorded": "রেকর্ডেড"
+    }
   },
   "Routine": {
     "pageTitle": "রুটিন",
@@ -786,7 +793,7 @@
       "lecture": "{completed}/{total} লেকচার শেষ",
       "class": "{completed}/{total} ক্লাস দেখেছ"
     },
-    "details": "বিস্তারিত দেখো",
+    "details": "কোর্সের বিস্তারিত দেখো",
     "subjects": "বিষয়",
     "lastHere": "শেষবার এখানে",
     "noChapters": "এই বিষয়ের অধ্যায় শীঘ্রই যোগ হবে",
@@ -827,8 +834,8 @@
     "recording": "রেকর্ডিং",
     "watched": "দেখেছ ✓",
     "notWatched": "এখনো দেখোনি",
-    "watchAgain": "আবার দেখো",
-    "continue": "চালিয়ে যাও",
+    "watchAgain": "পুনরায় দেখো",
+    "continue": "পুনরায় দেখো",
     "watch": "দেখো",
     "watchRecording": "রেকর্ডিং দেখো",
     "status": {
@@ -848,7 +855,8 @@
       "best": "সর্বোচ্চ",
       "take": "দাও",
       "again": "আবার দাও",
-      "withLecture": "লেকচারের সাথে খুলবে"
+      "withLecture": "লেকচারের সাথে খুলবে",
+      "lockedNote": "লেকচার খুললে দিতে পারবে"
     },
     "notice": {
       "next": "পরের লেকচার এখনো প্রকাশ হয়নি",
@@ -860,8 +868,8 @@
       "ok": "ঠিক আছে"
     },
     "info": {
-      "title": "কোর্সের তথ্য",
-      "links": "এই কোর্সের",
+      "title": "বিষয়ের তথ্য",
+      "links": "এই বিষয়ের",
       "chapters": "অধ্যায়",
       "lectures": "লেকচার",
       "classes": "মোট ক্লাস",
@@ -872,13 +880,16 @@
       "until": "{date} পর্যন্ত",
       "ended": "শেষ হয়েছে",
       "count": "{count}টি",
-      "lectureValue": "{count}টি · {hours} ঘণ্টা"
+      "lectureValue": "{count}টি · {hours} ঘণ্টা",
+      "chapterValue": "{done}/{total}টি",
+      "liveExams": "লাইভ এক্সাম"
     },
     "lastWatched": "তোমার সর্বশেষ দেখা ক্লাস",
     "firstClass": "তোমার প্রথম ক্লাস",
     "rewatch": "পুনরায় দেখো",
     "startWatching": "দেখা শুরু করো",
-    "lectureList": "লেকচারসমূহ"
+    "lectureList": "লেকচারসমূহ",
+    "watchNext": "{position} দেখো"
   },
   "Profile": {
     "title": "আমার প্রোফাইল",

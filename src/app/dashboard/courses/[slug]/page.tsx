@@ -66,10 +66,10 @@ async function CourseLearnContent({ params, searchParams }: Props) {
       {changeAt !== null && <RefreshAt key={now} at={changeAt} />}
       <div className="flex min-w-0 flex-col gap-3 lg:gap-3.5">
         <CourseBanner data={data} />
-        <CourseHeader data={data} page="learn">
+        <CourseHeader data={data}>
           <CourseActions data={data} subject={subject} />
         </CourseHeader>
-        {/* D-17: mobile/tablet-এ কোর্সের নামের নিচে, বড় desktop-এ ডানে (RV-B01) */}
+        {/* D-17: mobile/tablet-এ উপরের box-এর নিচে, বড় desktop-এ ডানে সবার নিচে (RV-B01, D-199) */}
         {reviewCard("xl:hidden")}
         {rule && (
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -77,10 +77,10 @@ async function CourseLearnContent({ params, searchParams }: Props) {
             {rule}
           </p>
         )}
-        <CourseLinkChips slug={course.slug} />
+        <CourseLinkChips slug={course.slug} subjectId={subject.id} />
         <ChapterList key={subject.id} data={data} subject={subject} />
       </div>
-      <CourseSide data={data} top={reviewCard("hidden xl:block")} />
+      <CourseSide data={data} subject={subject} bottom={reviewCard("hidden xl:block")} />
     </div>
   );
 }

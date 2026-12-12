@@ -163,7 +163,15 @@ export function LectureRow({
             <PracticeRow
               lectureId={lecture.id}
               practice={lecture.practice}
-              mode={status === "scheduled" ? "with-lecture" : learning.access === "expired" ? "view-only" : "open"}
+              mode={
+                status === "scheduled"
+                  ? "with-lecture"
+                  : learning.access === "expired"
+                    ? "view-only"
+                    : status === "locked"
+                      ? "locked"
+                      : "open"
+              }
               title={title}
               n={n}
               t={t}
@@ -174,7 +182,8 @@ export function LectureRow({
   );
 }
 
-/** লেকচারের নিচের প্র্যাকটিস (CC-B05); লেকচার বন্ধ হলেও দেওয়া যায়, শুধু তারিখ না আসা লেকচারে না (UI-74) */
+/** লেকচারের নিচের প্র্যাকটিস (CC-B05); তারিখ না আসা লেকচারে "লেকচারের সাথে খুলবে" (UI-74)। লেকচার তালাবন্ধ থাকলে
+ *  button থাকে কিন্তু ধূসর, চাপা যায় না — লেকচার না খুললে প্র্যাকটিসও না (developer, D-200; আগে দেওয়া যেত) */
 function PracticeRow({
   lectureId,
   practice: { questionCount, bestScore },
@@ -185,7 +194,7 @@ function PracticeRow({
 }: {
   lectureId: string;
   practice: NonNullable<LearningLecture["practice"]>;
-  mode: "open" | "with-lecture" | "view-only";
+  mode: "open" | "locked" | "with-lecture" | "view-only";
   title: string;
   n: (value: number) => string;
   t: CourseLearnT;
@@ -203,7 +212,9 @@ function PracticeRow({
           )}
         </span>
       </p>
-      <div className={cn("flex items-center justify-between gap-3", mode === "open" ? "min-h-11" : "min-h-8")}>
+      <div
+        className={cn("flex items-center justify-between gap-3", mode === "open" || mode === "locked" ? "min-h-11" : "min-h-8")}
+      >
         {mode === "with-lecture" ? (
           <span className="text-muted-foreground">{t("practice.withLecture")}</span>
         ) : taken ? (
@@ -224,6 +235,15 @@ function PracticeRow({
           >
             {linkText}
           </Link>
+        )}
+        {mode === "locked" && (
+          <span
+            aria-disabled="true"
+            aria-label={`${linkText}: ${t("practice.name")}, ${title} (${t("practice.lockedNote")})`}
+            className={cn(outline, "cursor-not-allowed border-border text-muted-foreground opacity-60 hover:bg-transparent")}
+          >
+            {linkText}
+          </span>
         )}
       </div>
     </div>

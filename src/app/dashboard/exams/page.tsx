@@ -24,7 +24,7 @@ import {
 } from "@/lib/schedule-format";
 import type { Difficulty, ExamSetup, LiveExam, PracticeExam, QuestionKind, SelfPractice } from "@/lib/types";
 
-type Props = { searchParams: Promise<{ tab?: string | string[]; course?: string | string[] }> };
+type Props = { searchParams: Promise<{ tab?: string | string[]; course?: string | string[]; subject?: string | string[] }> };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Exams");
@@ -185,12 +185,16 @@ async function ExamsContent({ searchParams }: Props) {
 
   return (
     <ExamsView
-      // অন্য link থেকে এলে (`?tab=`, `?course=`) বাছাই নতুন করে
-      key={`${params.tab ?? ""}/${params.course ?? ""}`}
+      // অন্য link থেকে এলে (`?tab=`, `?course=`, `?subject=`) বাছাই নতুন করে
+      key={`${params.tab ?? ""}/${params.course ?? ""}/${params.subject ?? ""}`}
       locale={locale}
       serverNow={now}
       courses={courses}
       initialCourse={initialCourse}
+      // D-09-এর "এই বিষয়ের পরীক্ষা" (D-198): সেই কোর্সের বিষয় হলে বাছাই করা
+      initialSubject={
+        courses.find((course) => course.slug === initialCourse)?.subjects.find((subject) => subject.id === params.subject)?.id
+      }
       initialTab={tab}
       liveExams={exams.map(toLiveItem)}
       practiceExams={practiceExams.map(toPracticeItem)}
