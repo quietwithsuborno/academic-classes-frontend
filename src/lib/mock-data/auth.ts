@@ -67,11 +67,27 @@ export async function getMockAccount(): Promise<{ account: MockAccount; enrolled
   };
 }
 
+/**
+ * D-12-এ বদলানো নাম header-এও দেখাতে: `mock_profile` cookie-র পূর্ণ নাম (না থাকলে Google-এর নাম)।
+ * `profile.ts` এই file import করে, তাই এখানে শুধু নামটা পড়া (ঘুরপাক import এড়াতে)।
+ */
+function nameFromProfileCookie(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const name: unknown = (JSON.parse(value) as { profile?: { fullName?: unknown } }).profile?.fullName;
+    return typeof name === "string" && name.trim() !== "" ? name : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Backend এলে: session cookie দিয়ে `/auth/me` */
 export async function getMockAuth(): Promise<AuthState> {
   const data = await getMockAccount();
   if (!data) return { status: "visitor" };
-  return { status: data.enrolled.length > 0 ? "student" : "user", user: mockUsers[data.account] };
+  const base = mockUsers[data.account];
+  const name = nameFromProfileCookie((await cookies()).get("mock_profile")?.value) ?? base.name;
+  return { status: data.enrolled.length > 0 ? "student" : "user", user: { ...base, name } };
 }
 
 /** Header-এর cart-এর সংখ্যা (visitor-এ ০); backend এলে `/cart` */

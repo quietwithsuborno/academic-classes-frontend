@@ -52,6 +52,26 @@ function formatLastUsed(iso: string, locale: Locale, template: (day: string, tim
   return template(day, formatClock(iso, locale));
 }
 
+/** D-12-এর "আমার ডিভাইস" (PF-B08): নমুনার প্রথমটা "এই ডিভাইস", বাকিগুলো শেষ ব্যবহারের সময় সহ */
+export async function getMockProfileDevices(locale: Locale): Promise<{
+  devices: { id: string; kind: RegisteredDevice["kind"]; name: string; current: boolean; lastUsed: string }[];
+  changesLeft: number;
+  changeLimit: number;
+}> {
+  const t = await getTranslations({ locale, namespace: "DeviceLimit" });
+  return {
+    devices: getMockDevices().map((device, index) => ({
+      id: device.id,
+      kind: device.kind,
+      name: t("deviceName", { device: t(device.kind, { os: device.os }), browser: device.browser }),
+      current: index === 0,
+      lastUsed: formatLastUsed(device.lastUsedAt, locale, (day, clock) => t("dayTime", { day, time: clock })),
+    })),
+    changesLeft: await getMockDeviceChangesLeft(),
+    changeLimit: DEVICE_CHANGE_LIMIT,
+  };
+}
+
 /** A-05 popup-এর data, চালু ভাষায় লেখা (server action থেকে ডাকা) */
 export async function buildDeviceLimitPrompt(locale: Locale): Promise<DeviceLimitPrompt> {
   const t = await getTranslations({ locale, namespace: "DeviceLimit" });

@@ -40,8 +40,14 @@ export async function Header() {
   // Profile-এর ছবি + menu (user ও student); লেখা server-এ (D-32)
   const accountMenu = isLoggedIn ? (
     <AccountMenu
+      userId={auth.user.id}
       name={auth.user.name}
       labels={{ trigger: t("accountMenu", { name: auth.user.name }), logout: t("logout") }}
+      // D-12: login করা সবার "আমার প্রোফাইল"; কোর্স না থাকলে public page-এ (PF-B09)
+      profile={{
+        href: auth.status === "student" ? routes.profile : routes.accountProfile,
+        label: (await getTranslations("Portal"))("myProfile"),
+      }}
     />
   ) : null;
 

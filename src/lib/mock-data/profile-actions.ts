@@ -1,7 +1,15 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { applyChoice, checkTextField, isProfileField } from "@/lib/profile-validation";
+import {
+  PROFILE_TEXT_FIELDS,
+  applyChoice,
+  checkTextField,
+  isProfileField,
+  isSameMobile,
+  type ProfileError,
+  type ProfileTextField,
+} from "@/lib/profile-validation";
 import type { ProfileField, StudentProfile } from "@/lib/types";
 import { getMockGrades, getMockGroups } from "./grades";
 import { MOCK_PROFILE_COOKIE, getMockProfile, type MockProfileRecord } from "./profile";
@@ -34,6 +42,42 @@ export async function mockSaveProfileField(field: unknown, value: unknown): Prom
   if (!profile) return false;
   await writeRecord({ ...record, profile });
   return true;
+}
+
+export type ProfileSaveResult = { ok: true } | { ok: false; errors: Partial<Record<ProfileTextField, ProfileError>> };
+
+/**
+ * D-12-এর "সেভ করো" (PF-B03, PF-B04): সব ঘর একসাথে। একটাও ভুল হলে কিছুই সেভ হয় না, ভুলগুলো ফেরত
+ * (client-ও একই যাচাই করে, এখানে আবার, কারণ client-এর পাঠানো কিছু বিশ্বাস করা যায় না)। অভিভাবকের নম্বর আগে
+ * দেওয়া থাকলে বদলায় না (PF-B05)। ঘর ফাঁকা করলে মুছে যায় (সব ঘর ঐচ্ছিক, A-B13)।
+ */
+export async function mockSaveProfile(values: unknown): Promise<ProfileSaveResult> {
+  const record = await getMockProfile();
+  if (!record || typeof values !== "object" || values === null) return { ok: false, errors: {} };
+  const input = values as Record<string, unknown>;
+  const errors: Partial<Record<ProfileTextField, ProfileError>> = {};
+  let profile: StudentProfile = { ...record.profile };
+  const guardianLocked = record.profile.guardianMobile !== null;
+
+  for (const field of PROFILE_TEXT_FIELDS) {
+    if (field === "guardianMobile" && guardianLocked) continue;
+    const raw = input[field];
+    const { value, error } = checkTextField(field, typeof raw === "string" ? raw : "");
+    if (error) errors[field] = error;
+    else profile = { ...profile, [field]: value };
+  }
+  if (!errors.mobile && !errors.guardianMobile && isSameMobile(profile.mobile, profile.guardianMobile)) {
+    errors[guardianLocked ? "mobile" : "guardianMobile"] = "sameMobile";
+  }
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+  // শ্রেণি আগে, যাতে বিভাগ সেই শ্রেণি অনুযায়ী যাচাই হয়
+  for (const field of ["gradeSlug", "groupSlug"] as const) {
+    const raw = input[field];
+    profile = applyChoice(profile, field, typeof raw === "string" ? raw : null, getMockGrades(), getMockGroups()) ?? profile;
+  }
+  await writeRecord({ ...record, profile });
+  return { ok: true };
 }
 
 /**

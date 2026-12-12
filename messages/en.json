@@ -253,7 +253,8 @@
     "errors": {
       "mobile": "Enter a valid number: 11 digits, starting with 01",
       "nameShort": "Name must be at least 2 characters",
-      "addressShort": "Address must be at least 3 characters"
+      "addressShort": "Address must be at least 3 characters",
+      "sameMobile": "Guardian's number must differ from your own"
     }
   },
   "DeviceLimit": {
@@ -828,6 +829,86 @@
       "ended": "Ended",
       "count": "{count}",
       "lectureValue": "{count} · {hours} hours"
+    }
+  },
+  "Profile": {
+    "title": "My profile",
+    "studentId": "Student ID: {id}",
+    "info": {
+      "title": "My information",
+      "edit": "Edit",
+      "editLabel": "Edit my information",
+      "notGiven": "Not given",
+      "add": "Add",
+      "addLabel": "Add {field}",
+      "courses": "Enrolled courses ({count})",
+      "coursesNone": "Enrolled courses",
+      "noCourses": "Not enrolled in any course yet"
+    },
+    "completeness": {
+      "title": "Your info: {given} of {total} given",
+      "hint": "Add the remaining {left} so you and your guardian get result and class news on time.",
+      "label": "How much info is given"
+    },
+    "devices": {
+      "title": "My devices",
+      "current": "This device",
+      "lastUsed": "Last used {time}",
+      "rule": "Up to {max} devices. You can change devices {left} more times.",
+      "ruleNone": "Up to {max} devices. No device changes left; message us on WhatsApp if needed."
+    },
+    "noCourse": {
+      "title": "No course yet",
+      "text": "Buy a course and your dashboard will start here.",
+      "action": "Browse courses"
+    },
+    "links": {
+      "label": "More",
+      "payments": "My payments",
+      "help": "Need help? Message on WhatsApp",
+      "logout": "Log out",
+      "newTab": "(opens in a new tab)"
+    },
+    "form": {
+      "title": "Edit my information",
+      "back": "My profile",
+      "summary": "Not saved.",
+      "summaryCount": "Fix the {count} fields below.",
+      "guardianLocked": "SMS goes to this number, so you can't change it yourself.",
+      "whatsapp": "Message on WhatsApp",
+      "gradeHint": "Changing class keeps your bought courses the same.",
+      "gmail": "Gmail",
+      "gmailHint": "You log in with this, so it can't be changed.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "saveFailed": "Couldn't save. Try again.",
+      "saved": "Saved."
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "text": "Your changes will be lost.",
+      "stay": "Stay",
+      "go": "Leave"
+    },
+    "photo": {
+      "change": "Change photo",
+      "title": "Change photo",
+      "close": "Close",
+      "small": "Small",
+      "large": "Large",
+      "zoom": "Zoom photo",
+      "move": "Move photo: drag or use arrow keys",
+      "choose": "Choose another photo",
+      "chooseFirst": "Choose a photo",
+      "google": "Use Google photo",
+      "rule": "JPG or PNG, up to {mb} MB. Your photo shows on the leaderboard and in live chat.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "errorType": "Only JPG or PNG photos.",
+      "errorSize": "Photo is over {mb} MB; choose a smaller one.",
+      "errorRead": "Couldn't open this photo; choose another.",
+      "errorSave": "Couldn't save the photo."
     }
   }
 }

@@ -29,6 +29,15 @@ export const mockProfileSeed: Record<MockAccount, MockProfileRecord> = {
   },
 };
 
+/**
+ * D-12-এর ছবির পাশের তথ্য (PF-B01): login-এর Gmail (বদলানো যায় না, PF-B06) আর Student ID (প্রস্তাব; ধরন
+ * "AC-" + বছর + ক্রম, backend ঠিক করবে)। নমুনা ঠিকানা, আসল মানুষের না।
+ */
+export const mockAccountInfo: Record<MockAccount, { email: string; studentId: string }> = {
+  user: { email: "tania.demo@gmail.com", studentId: "AC-260457" },
+  student: { email: "rafi.demo@gmail.com", studentId: "AC-260123" },
+};
+
 /** Cookie-র লেখা থেকে record; ভাঙা বা অচেনা হলে null (cookie হাতে বদলানো যায়, তাই সাবধানে পড়া) */
 export function parseProfileRecord(value: string | undefined): MockProfileRecord | null {
   if (!value) return null;

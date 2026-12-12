@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import { ChevronDownIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { cn } from "@/lib/utils";
 import { requestAuthFocus, useAuthFocusTarget } from "./auth-focus";
 import { useMockLogout } from "./use-mock-logout";
@@ -11,12 +12,15 @@ import { useMockLogout } from "./use-mock-logout";
 // Student portal-এ (D-B13) menu-তে "আমার প্রোফাইল"-ও (`profile`), আর desktop-এ ছবির পাশে নাম ও ▾ (`showName`)।
 // Radix DropdownMenu: ↑↓ দিয়ে চলা, Esc-এ বন্ধ, বন্ধ হলে focus ছবিতে ফেরে।
 export function AccountMenu({
+  userId,
   name,
   labels,
   profile,
   showName = false,
   className,
 }: {
+  /** D-12-এ বদলানো ছবি খুঁজতে */
+  userId: string;
   name: string;
   labels: { trigger: string; logout: string };
   /** "আমার প্রোফাইল" link (portal-এ); না দিলে নেই */
@@ -43,17 +47,16 @@ export function AccountMenu({
           className
         )}
       >
-        <span
-          aria-hidden="true"
+        <UserAvatar
+          userId={userId}
+          name={name}
           className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground transition-shadow",
+            "size-10 transition-shadow",
             showName
               ? "size-[34px] text-sm"
               : "group-hover:ring-2 group-hover:ring-primary/40 group-data-[state=open]:ring-2 group-data-[state=open]:ring-primary"
           )}
-        >
-          {name.charAt(0)}
-        </span>
+        />
         {showName && (
           <>
             <span aria-hidden="true" className="truncate text-[15px] font-medium">

@@ -22,8 +22,10 @@ export function isProfileField(value: unknown): value is ProfileField {
 /** লেখার ঘর (শ্রেণি/বিভাগ chip বাদে) */
 export type ProfileTextField = Exclude<ProfileField, "gradeSlug" | "groupSlug">;
 
+export const PROFILE_TEXT_FIELDS: ProfileTextField[] = ["fullName", "mobile", "guardianMobile", "address", "institutionName"];
+
 /** ঘরের নিচের বার্তার key (messages-এর `ProfilePrompt.errors.*`) */
-export type ProfileError = "mobile" | "nameShort" | "addressShort";
+export type ProfileError = "mobile" | "nameShort" | "addressShort" | "sameMobile";
 
 /** অতিরিক্ত লম্বা লেখা আটকাতে (server-এ cookie/database বাঁচাতে) */
 const MAX_LENGTH = 150;
@@ -78,6 +80,11 @@ export function checkTextField(
   const rule = MIN_LETTERS[field];
   if (rule && letterCount(trimmed) < rule.min) return { value: null, error: rule.error };
   return { value: trimmed, error: null };
+}
+
+/** অভিভাবকের নম্বর নিজের নম্বরের সমান হতে পারে না (PF-B04); দুটো ঘরই আগে আলাদা করে ঠিক হতে হবে */
+export function isSameMobile(mobile: string | null, guardianMobile: string | null): boolean {
+  return mobile !== null && guardianMobile !== null && normalizeMobile(mobile) === normalizeMobile(guardianMobile);
 }
 
 /** শ্রেণি বাছলে বিভাগ লাগবে কি না (A-B14) */

@@ -1,0 +1,285 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { BookOpenIcon, ChevronRightIcon, CreditCardIcon, LaptopIcon, MessageCircleIcon, SmartphoneIcon } from "lucide-react";
+import { routes, whatsappUrl } from "@/config/site";
+import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
+import { formatNumber, getNumberLocale } from "@/lib/format";
+import { localize } from "@/lib/localized";
+import { getMockAuth, getMockAccount } from "@/lib/mock-data/auth";
+import { getMockCourses } from "@/lib/mock-data/courses";
+import { getMockProfileDevices } from "@/lib/mock-data/devices";
+import { getMockEnrolledCourses } from "@/lib/mock-data/enrolled-courses";
+import { getMockGrades, getMockGroups } from "@/lib/mock-data/grades";
+import { getMockProfile, mockAccountInfo } from "@/lib/mock-data/profile";
+import { emptyProfile, gradeHasGroups } from "@/lib/profile-validation";
+import type { ProfileField } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { LogoutRow } from "./logout-row";
+import { ProfileShell, type ProfileRow } from "./profile-shell";
+
+/** ছবি: সর্বোচ্চ কত MB (PF-B07; অস্থায়ী মান, spec-এ [৫]) */
+const PHOTO_MAX_MB = 5;
+
+const card = "rounded-xl border bg-card";
+const rowLink =
+  "flex min-h-[54px] w-full items-center gap-3 border-b px-1 text-[15px] font-semibold transition-colors last:border-b-0 hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
+
+// D-12 আমার প্রোফাইল (spec 19 আর 11 Dec-এর বদল, canvas 8–11 Dec): student portal-এ (`/dashboard/profile`) আর কোর্স
+// না কেনা user-এর জন্য public header-footer-এ (`/profile`, PF-B09) — একই page, শুধু পাশের box আলাদা। ভুল ঠিকানায়
+// এলে ঠিকটায় পাঠায়; visitor-কে home-এ। সব লেখা server-এ, click-এর অংশ client (`ProfileShell`)।
+export async function ProfilePage({ place }: { place: "portal" | "public" }) {
+  const auth = await getMockAuth();
+  if (auth.status === "visitor") redirect(routes.home);
+  if (place === "portal" && auth.status !== "student") redirect(routes.accountProfile);
+  if (place === "public" && auth.status === "student") redirect(routes.profile);
+  // ডিভাইসের "শেষ ব্যবহার" এখনকার সময় থেকে (D-96)
+  await connection();
+
+  const rawLocale = await getLocale();
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
+  const t = await getTranslations("Profile");
+  const tp = await getTranslations("ProfilePrompt");
+  const n = (value: number) => formatNumber(value, locale);
+
+  const account = await getMockAccount();
+  const record = await getMockProfile();
+  const profile = record?.profile ?? { ...emptyProfile, fullName: auth.user.name };
+  const info = mockAccountInfo[account?.account ?? "user"];
+  const grades = getMockGrades();
+  const groups = getMockGroups();
+  const grade = grades.find((item) => item.slug === profile.gradeSlug) ?? null;
+  const group = groups.find((item) => item.slug === profile.groupSlug) ?? null;
+  const showGroup = profile.gradeSlug === null || gradeHasGroups(grades, profile.gradeSlug);
+
+  // ভর্তি হওয়া কোর্স: শুধু চলমান (11 Dec-এর spec); পুরোনো কোর্স "আমার কোর্স"-এর পুরোনো tab-এ
+  const courseTitles = new Map(getMockCourses().map((course) => [course.slug, localize(course.title, locale)]));
+  const courseNames = (await getMockEnrolledCourses())
+    .filter((course) => course.status === "active")
+    .map((course) => courseTitles.get(course.courseSlug))
+    .filter((name): name is string => Boolean(name));
+
+  // ৭টা ঘর (বিভাগ নেই এমন শ্রেণিতে ৬টা, PF-B01); কোনটা দেওয়া
+  const institutionKind = grade?.institution ?? "any";
+  const fieldRows: { field: ProfileField; label: string; value: string | null }[] = [
+    { field: "fullName", label: tp("fullName"), value: profile.fullName },
+    { field: "mobile", label: tp("mobile"), value: profile.mobile },
+    { field: "guardianMobile", label: tp("guardianMobile"), value: profile.guardianMobile },
+    { field: "address", label: tp("address"), value: profile.address },
+    { field: "gradeSlug", label: tp("grade"), value: grade && localize(grade.name, locale) },
+    ...(showGroup ? [{ field: "groupSlug" as const, label: tp("group"), value: group && localize(group.name, locale) }] : []),
+    { field: "institutionName", label: tp(`institution.${institutionKind}`), value: profile.institutionName },
+  ];
+  const given = fieldRows.filter((row) => row.value).length;
+  const total = fieldRows.length;
+
+  const rows: ProfileRow[] = [
+    ...fieldRows.map((row) => ({
+      key: row.field,
+      label: row.label,
+      values: row.value ? [row.value] : [],
+      addLabel: t("info.addLabel", { field: row.label }),
+    })),
+    {
+      key: "courses",
+      label: courseNames.length > 0 ? t("info.courses", { count: n(courseNames.length) }) : t("info.coursesNone"),
+      values: courseNames,
+      empty: t("info.noCourses"),
+    },
+  ];
+
+  // ---------- পাশের box: student-এর ডিভাইস, user-এর "এখনো কোনো কোর্স নেই" ----------
+  let side: React.ReactNode;
+  if (place === "portal") {
+    const { devices, changesLeft, changeLimit } = await getMockProfileDevices(locale);
+    side = (
+      <section aria-labelledby="profile-devices" className={cn(card, "p-5")}>
+        <h2 id="profile-devices" className="text-lg font-bold">
+          {t("devices.title")}
+        </h2>
+        <ul className="mt-2">
+          {devices.map((device) => {
+            const Icon = device.kind === "phone" ? SmartphoneIcon : LaptopIcon;
+            return (
+              <li key={device.id} className="flex items-start gap-3 border-b py-3 last:border-b-0">
+                <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+                <div className="min-w-0">
+                  <p className="font-semibold">{device.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {device.current ? t("devices.current") : t("devices.lastUsed", { time: device.lastUsed })}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {changesLeft > 0
+            ? t("devices.rule", { max: n(devices.length), left: n(changesLeft), limit: n(changeLimit) })
+            : t("devices.ruleNone", { max: n(devices.length) })}
+        </p>
+      </section>
+    );
+  } else {
+    side = (
+      <section aria-labelledby="profile-no-course" className={cn(card, "flex flex-col items-start gap-2 p-5")}>
+        <BookOpenIcon aria-hidden="true" className="size-6 text-primary" />
+        <h2 id="profile-no-course" className="text-lg font-bold">
+          {t("noCourse.title")}
+        </h2>
+        <p className="text-[15px] text-muted-foreground">{t("noCourse.text")}</p>
+        <Link
+          href={routes.courses}
+          className="mt-1 flex h-11 items-center rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {t("noCourse.action")}
+        </Link>
+      </section>
+    );
+  }
+
+  // ---------- আমার পেমেন্ট, WhatsApp, লগআউট (PF-B10) ----------
+  const chevron = <ChevronRightIcon aria-hidden="true" className="ml-auto size-4 text-muted-foreground" />;
+  const links = (
+    <nav aria-label={t("links.label")} className={cn(card, "px-4")}>
+      <ul>
+        <li className="border-b">
+          <Link href={routes.payments} className={cn(rowLink, "border-b-0")}>
+            <CreditCardIcon aria-hidden="true" className="size-5" />
+            {t("links.payments")}
+            {chevron}
+          </Link>
+        </li>
+        <li className="border-b">
+          <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={cn(rowLink, "border-b-0")}>
+            <MessageCircleIcon aria-hidden="true" className="size-5" />
+            {t("links.help")}
+            <span className="sr-only"> {t("links.newTab")}</span>
+            {chevron}
+          </a>
+        </li>
+        <li>
+          <LogoutRow label={t("links.logout")} className={cn(rowLink, "border-b-0")} />
+        </li>
+      </ul>
+    </nav>
+  );
+
+  return (
+    <ProfileShell
+      place={place}
+      title={t("title")}
+      rows={rows}
+      completeness={
+        given < total
+          ? {
+              percent: Math.round((given / total) * 100),
+              title: t("completeness.title", { total: n(total), given: n(given) }),
+              hint: t("completeness.hint", { left: n(total - given) }),
+              label: t("completeness.label"),
+            }
+          : null
+      }
+      person={{
+        userId: auth.user.id,
+        name: auth.user.name,
+        email: info.email,
+        studentId: t("studentId", { id: info.studentId }),
+      }}
+      form={{
+        initial: profile,
+        guardianLocked: profile.guardianMobile !== null,
+        email: info.email,
+        grades: grades.map((item) => ({
+          slug: item.slug,
+          name: localize(item.name, locale),
+          institution: item.institution,
+          hasGroups: item.hasGroups,
+        })),
+        groups: groups.map((item) => ({ slug: item.slug, name: localize(item.name, locale) })),
+        whatsappHref: whatsappUrl(),
+      }}
+      labels={{
+        infoTitle: t("info.title"),
+        edit: t("info.edit"),
+        editLabel: t("info.editLabel"),
+        notGiven: t("info.notGiven"),
+        add: t("info.add"),
+        saved: t("form.saved"),
+        back: t("form.back"),
+        photo: {
+          change: t("photo.change"),
+          title: t("photo.title"),
+          close: t("photo.close"),
+          small: t("photo.small"),
+          large: t("photo.large"),
+          zoom: t("photo.zoom"),
+          move: t("photo.move"),
+          choose: t("photo.choose"),
+          chooseFirst: t("photo.chooseFirst"),
+          google: t("photo.google"),
+          rule: t("photo.rule", { mb: n(PHOTO_MAX_MB) }),
+          cancel: t("photo.cancel"),
+          save: t("photo.save"),
+          errors: {
+            type: t("photo.errorType"),
+            size: t("photo.errorSize", { mb: n(PHOTO_MAX_MB) }),
+            read: t("photo.errorRead"),
+            save: t("photo.errorSave"),
+          },
+        },
+        form: {
+          title: t("form.title"),
+          summary: t("form.summary"),
+          summaryCount: t.raw("form.summaryCount") as string,
+          numberLocale: getNumberLocale(locale),
+          fullName: tp("fullName"),
+          fullNamePlaceholder: tp("fullNamePlaceholder"),
+          mobile: tp("mobile"),
+          guardianMobile: tp("guardianMobile"),
+          mobilePlaceholder: tp("mobilePlaceholder"),
+          address: tp("address"),
+          addressPlaceholder: tp("addressPlaceholder"),
+          grade: tp("grade"),
+          group: tp("group"),
+          institution: {
+            school: tp("institution.school"),
+            college: tp("institution.college"),
+            any: tp("institution.any"),
+          },
+          institutionPlaceholder: {
+            school: tp("institutionPlaceholder.school"),
+            college: tp("institutionPlaceholder.college"),
+            any: tp("institutionPlaceholder.any"),
+          },
+          guardianLocked: t("form.guardianLocked"),
+          whatsapp: t("form.whatsapp"),
+          gradeHint: t("form.gradeHint"),
+          gmail: t("form.gmail"),
+          gmailHint: t("form.gmailHint"),
+          cancel: t("form.cancel"),
+          save: t("form.save"),
+          saving: t("form.saving"),
+          saveFailed: t("form.saveFailed"),
+          newTab: t("links.newTab"),
+          errors: {
+            mobile: tp("errors.mobile"),
+            nameShort: tp("errors.nameShort"),
+            addressShort: tp("errors.addressShort"),
+            sameMobile: tp("errors.sameMobile"),
+          },
+          leave: {
+            title: t("leave.title"),
+            text: t("leave.text"),
+            stay: t("leave.stay"),
+            go: t("leave.go"),
+          },
+        },
+        photoMaxBytes: PHOTO_MAX_MB * 1024 * 1024,
+      }}
+      side={side}
+      links={links}
+    />
+  );
+}

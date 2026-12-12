@@ -50,6 +50,7 @@ export async function ProfilePromptRoot() {
           mobile: t("errors.mobile"),
           nameShort: t("errors.nameShort"),
           addressShort: t("errors.addressShort"),
+          sameMobile: t("errors.sameMobile"),
         },
       }}
     />

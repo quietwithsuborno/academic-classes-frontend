@@ -259,7 +259,7 @@ export function ProfilePromptDialog({
   );
 }
 
-type TextFieldProps = Omit<ComponentProps<"input">, "value" | "onChange" | "onBlur" | "id"> & {
+export type TextFieldProps = Omit<ComponentProps<"input">, "value" | "onChange" | "onBlur" | "id"> & {
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -268,7 +268,7 @@ type TextFieldProps = Omit<ComponentProps<"input">, "value" | "onChange" | "onBl
   error: string | null;
 };
 
-function TextField({ label, value, onChange, onBlur, error, ...props }: TextFieldProps) {
+export function TextField({ label, value, onChange, onBlur, error, ...props }: TextFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
   return (
@@ -289,7 +289,9 @@ function TextField({ label, value, onChange, onBlur, error, ...props }: TextFiel
           "h-[46px] w-full rounded-lg bg-card px-3 text-base text-foreground transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-1",
           error
             ? "border-[2.5px] border-destructive focus-visible:outline-destructive"
-            : "border-[1.5px] border-input hover:border-foreground/40 focus-visible:border-primary focus-visible:outline-primary"
+            : "border-[1.5px] border-input hover:border-foreground/40 focus-visible:border-primary focus-visible:outline-primary",
+          // D-12-এ অভিভাবকের নম্বর একবার দিলে বদলানো যায় না (PF-B05)
+          "disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:hover:border-input"
         )}
         {...props}
       />
@@ -304,7 +306,7 @@ function TextField({ label, value, onChange, onBlur, error, ...props }: TextFiel
 }
 
 /** শ্রেণি/বিভাগের chip (filter-এর মতো `aria-pressed` + `role="group"`); বেশি হলে পরের লাইনে যায় (A-B14) */
-function ChoiceField({
+export function ChoiceField({
   label,
   options,
   selected,

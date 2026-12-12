@@ -48,9 +48,9 @@ export async function PortalTopbar({
         <Logo className="flex-1 justify-start [&_img]:h-8 md:[&_img]:h-10" />
         <LanguageToggle locale={locale} variant="compact" label={th("switchLanguage")} />
         {bell}
-        {/* Spec D-B15-এ ছবি চাপলে সরাসরি আমার প্রোফাইল; সেই page এখনো নেই, তাই desktop-এর মতো ছোট menu
+        {/* Spec D-B15-এ ছবি চাপলে সরাসরি আমার প্রোফাইল; desktop-এর মতো ছোট menu রাখা হয়েছে
             (আমার প্রোফাইল, লগআউট) — লগআউট "আরো"-তেও আছে (D-139) */}
-        <AccountMenu name={user.name} labels={accountLabels} profile={profile} />
+        <AccountMenu userId={user.id} name={user.name} labels={accountLabels} profile={profile} />
       </div>
 
       {/* ---------- Desktop ---------- */}
@@ -70,7 +70,7 @@ export async function PortalTopbar({
         <LanguageToggle locale={locale} variant="full" label={th("switchLanguage")} />
         <ThemeToggle label={th("toggleTheme")} />
         {bell}
-        <AccountMenu name={user.name} labels={accountLabels} profile={profile} showName />
+        <AccountMenu userId={user.id} name={user.name} labels={accountLabels} profile={profile} showName />
       </div>
     </header>
   );
