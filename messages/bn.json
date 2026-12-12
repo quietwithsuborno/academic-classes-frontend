@@ -324,7 +324,15 @@
       "failed": "হয়নি"
     },
     "priceChanged": "দাম বদলেছে",
-    "bkashDown": "bKash বন্ধ"
+    "bkashDown": "bKash বন্ধ",
+    "pagesTitle": "ই-বুক, নীতি, যোগাযোগ (P-13–P-17)",
+    "pagesHint": "চাপলে চালু/বন্ধ",
+    "pageFlags": {
+      "ebooksEmpty": "ই-বুক নেই",
+      "ebookError": "ই-বুক খুলছে না",
+      "refundDraft": "রিফান্ড নীতি অপ্রকাশিত",
+      "contactFail": "বার্তা যাচ্ছে না"
+    }
   },
   "NotFound": {
     "title": "এই পেজটি পাওয়া যায়নি",
@@ -1206,5 +1214,116 @@
       "browse": "কোর্স দেখো"
     },
     "videoClose": "বন্ধ করো"
+  },
+  "Ebooks": {
+    "pageTitle": "ই-বুক",
+    "subtitle": "প্র্যাকটিস শিট, সূত্র ও সাজেশন।",
+    "count": "{count, plural, other {#টি ই-বুক}}",
+    "gradeLabel": "শ্রেণি",
+    "subjectLabel": "বিষয়",
+    "allGrades": "সব শ্রেণি",
+    "allSubjects": "সব বিষয়",
+    "listLabel": "ই-বুকের তালিকা",
+    "free": "ফ্রি",
+    "withCourse": "কোর্সের সাথে",
+    "pages": "{count, plural, other {# পৃষ্ঠা}}",
+    "read": "পড়ুন",
+    "details": "বিস্তারিত দেখুন",
+    "loadMore": "আরো ই-বুক দেখুন (+{count, plural, other {#}})",
+    "coverAlt": "{title}-এর প্রচ্ছদ",
+    "emptyTitle": "ই-বুক শিগগিরই আসছে",
+    "emptyText": "ততক্ষণে আমাদের কোর্সগুলো দেখুন।",
+    "emptyCta": "কোর্সগুলো দেখুন",
+    "lockedText": "নিচের যেকোনো একটি কোর্স কিনলে এই ই-বুক পড়তে পারবেন।",
+    "viewCourse": "দেখুন",
+    "viewCourseLabel": "{title} দেখুন",
+    "alreadyBought": "আগেই কিনেছেন?",
+    "login": "লগইন করুন",
+    "close": "বন্ধ করুন",
+    "reader": {
+      "back": "ই-বুকের তালিকায় ফিরুন",
+      "download": "PDF ডাউনলোড",
+      "pageOf": "পৃষ্ঠা {page} / {total}",
+      "pageNav": "পৃষ্ঠা বদল",
+      "prevPage": "আগের পৃষ্ঠা",
+      "nextPage": "পরের পৃষ্ঠা",
+      "zoomOut": "ছোট করুন",
+      "zoomIn": "বড় করুন",
+      "zoomLevel": "এখন {percent}",
+      "fullscreen": "পুরো screen",
+      "exitFullscreen": "পুরো screen বন্ধ",
+      "pageLabel": "ই-বুকের পৃষ্ঠা {page}",
+      "sampleNote": "নমুনা পৃষ্ঠা। আসল ই-বুক এলে এখানে PDF-এর পৃষ্ঠা দেখাবে।",
+      "errorTitle": "ই-বুকটা খোলা যাচ্ছে না",
+      "errorText": "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো।",
+      "retry": "আবার চেষ্টা করো",
+      "lockedTitle": "এই ই-বুক কোর্সের সাথে",
+      "backToList": "ই-বুকের তালিকা"
+    }
+  },
+  "Policy": {
+    "tabsLabel": "নীতিমালা",
+    "titles": {
+      "privacy": "গোপনীয়তা নীতি",
+      "refund": "রিফান্ড ও রিটার্ন নীতি",
+      "terms": "শর্তাবলি"
+    },
+    "updated": "শেষ হালনাগাদ: {date}",
+    "contents": "এই page-এ আছে",
+    "summary": "সংক্ষেপে",
+    "questionTitle": "কোনো প্রশ্ন আছে?",
+    "questionText": "আমাদের জানান, উত্তর দেব।",
+    "contact": "যোগাযোগ করুন",
+    "draftTitle": "এই নীতিটি শিগগিরই আসছে",
+    "draftText": "এর মধ্যে কিছু জানার থাকলে আমাদের জানান।",
+    "refundLinkText": "রিফান্ড ও রিটার্ন নীতি"
+  },
+  "Contact": {
+    "pageTitle": "যোগাযোগ",
+    "subtitle": "কোনো প্রশ্ন বা সমস্যা? যেভাবে সুবিধা, জানান।",
+    "channelsLabel": "যোগাযোগের মাধ্যম",
+    "whatsapp": "WhatsApp",
+    "whatsappNote": "সবচেয়ে তাড়াতাড়ি উত্তর",
+    "phone": "ফোন",
+    "email": "ইমেইল",
+    "emailNote": "{hours} ঘণ্টার মধ্যে উত্তর",
+    "formTitle": "বার্তা পাঠান",
+    "prefilled": "আপনার প্রোফাইল থেকে নাম ও নম্বর বসানো হয়েছে। চাইলে বদলাতে পারেন।",
+    "name": "আপনার নাম",
+    "namePlaceholder": "নাম লিখুন",
+    "mobile": "মোবাইল নম্বর",
+    "mobilePlaceholder": "01XXXXXXXXX",
+    "topic": "কী নিয়ে?",
+    "topics": {
+      "course": "কোর্স",
+      "payment": "পেমেন্ট",
+      "login": "লগইন",
+      "refund": "টাকা ফেরত",
+      "other": "অন্য কিছু"
+    },
+    "message": "বার্তা",
+    "messagePlaceholder": "আপনার প্রশ্ন বা সমস্যা লিখুন",
+    "errors": {
+      "name": "নাম লিখুন",
+      "mobile": "১১ সংখ্যার নম্বর লিখুন",
+      "topic": "একটা বেছে নিন",
+      "message": "বার্তা লিখুন"
+    },
+    "send": "পাঠান",
+    "sending": "পাঠানো হচ্ছে…",
+    "resend": "আবার পাঠান",
+    "privacy": "তথ্য শুধু উত্তর দেওয়ার জন্য রাখা হয়। <link>গোপনীয়তা নীতি</link>",
+    "failed": "পাঠানো যায়নি। আপনার লেখা আছে, আবার চেষ্টা করুন অথবা <link>WhatsApp-এ জানান</link>।",
+    "sentTitle": "আপনার বার্তা পেয়েছি",
+    "sentText": "{hours} ঘণ্টার মধ্যে {mobile} নম্বরে যোগাযোগ করব।",
+    "another": "আরেকটা বার্তা লিখুন",
+    "addressTitle": "ঠিকানা",
+    "mapTitle": "Google Map-এ প্রতিষ্ঠানের অবস্থান",
+    "mapLink": "Google Map-এ দেখুন",
+    "socialTitle": "সোশ্যাল মিডিয়া",
+    "seeFirstTitle": "আগে দেখে নিন",
+    "faq": "সাধারণ জিজ্ঞাসা",
+    "refund": "রিফান্ড ও রিটার্ন নীতি",
+    "newTab": "(নতুন tab-এ খোলে)"
   }
 }

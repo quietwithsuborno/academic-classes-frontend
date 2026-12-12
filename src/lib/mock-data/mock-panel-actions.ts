@@ -5,6 +5,7 @@ import { isMockAccount } from "./auth";
 import { DEVICE_CHANGE_LIMIT, MOCK_DEVICE_CHANGES_COOKIE } from "./devices";
 import { MOCK_LIVE_COOKIE, isMockLiveState, serializeMockLive } from "./live-class-state";
 import { MOCK_PURCHASE_COOKIE, isMockBkashResult, serializeMockPurchase } from "./purchase-state";
+import { MOCK_PAGES_COOKIE, isMockPageFlag, parseMockPages, serializeMockPages } from "./pages-state";
 import {
   MOCK_DEVICE_LIMIT_COOKIE,
   MOCK_LOGIN_AS_COOKIE,
@@ -69,4 +70,12 @@ export async function mockSetPurchase(bkashResult: string, priceChanged: boolean
     serializeMockPurchase({ bkashResult, priceChanged: priceChanged === true, bkashDown: bkashDown === true }),
     settingOptions
   );
+}
+
+/** P-13–P-17 (client-কে সব screen দেখাতে): একটা flag চালু/বন্ধ */
+export async function mockTogglePageFlag(flag: string): Promise<void> {
+  if (!isMockPanelEnabled() || !isMockPageFlag(flag)) return;
+  const store = await cookies();
+  const settings = parseMockPages(store.get(MOCK_PAGES_COOKIE)?.value);
+  store.set(MOCK_PAGES_COOKIE, serializeMockPages({ ...settings, [flag]: !settings[flag] }), settingOptions);
 }

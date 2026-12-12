@@ -22,6 +22,7 @@ import { MOCK_DEVICE_CHANGES_COOKIE } from "./devices";
 import { MOCK_HOMEWORK_COOKIE_PREFIX } from "./homework";
 import { MOCK_LIVE_COOKIE } from "./live-class-state";
 import { MOCK_ORDERS_COOKIE, MOCK_PURCHASE_COOKIE } from "./purchase-state";
+import { MOCK_PAGES_COOKIE } from "./pages-state";
 import { MOCK_PROFILE_COOKIE, mockProfileSeed } from "./profile";
 
 export const mockCookieOptions = { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true } as const;
@@ -81,5 +82,5 @@ export async function clearMockAccountCookies() {
 export async function clearAllMockCookies() {
   await clearMockAccountCookies();
   const store = await cookies();
-  for (const name of [MOCK_DEVICE_CHANGES_COOKIE, MOCK_LOGIN_AS_COOKIE, MOCK_DEVICE_LIMIT_COOKIE, MOCK_LIVE_COOKIE, MOCK_PURCHASE_COOKIE]) store.delete(name);
+  for (const name of [MOCK_DEVICE_CHANGES_COOKIE, MOCK_LOGIN_AS_COOKIE, MOCK_DEVICE_LIMIT_COOKIE, MOCK_LIVE_COOKIE, MOCK_PURCHASE_COOKIE, MOCK_PAGES_COOKIE]) store.delete(name);
 }

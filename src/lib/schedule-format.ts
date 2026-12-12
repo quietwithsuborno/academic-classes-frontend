@@ -127,3 +127,14 @@ export function formatClockRange(startIso: string, endIso: string, locale: Local
 export function currentTime(): number {
   return Date.now();
 }
+
+/** "১ জানুয়ারি ২০২৭" / "January 1, 2027" (নীতিমালার "শেষ হালনাগাদ", P-14–P-16); বাংলায় Intl-এর কমা বাদ (wireframe) */
+export function formatFullDate(iso: string, locale: Locale): string {
+  const text = new Intl.DateTimeFormat(intlLocale(locale), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: TIME_ZONE,
+  }).format(new Date(iso));
+  return locale === "bn" ? text.replace(",", "") : text;
+}

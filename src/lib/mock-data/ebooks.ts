@@ -1,0 +1,171 @@
+// Mock ই-বুক (P-13): Admin panel আর API আসা পর্যন্ত। সব PDF একটা নমুনা file (`public/mock/ebooks/sample.pdf`)।
+// Backend এলে `/ebooks` আর `/ebooks/:slug`; "কোর্সের সাথে" ই-বুক পড়ার অনুমতি server যাচাই করবে।
+
+import type { Ebook, LocalizedText } from "@/lib/types";
+
+/** বিষয়ের dropdown (spec 11 Dec): wireframe-এর ৬টা; Admin নতুন বিষয় যোগ করলে এখানে */
+export const ebookSubjects: { key: string; name: LocalizedText }[] = [
+  { key: "physics", name: { bn: "পদার্থবিজ্ঞান", en: "Physics" } },
+  { key: "chemistry", name: { bn: "রসায়ন", en: "Chemistry" } },
+  { key: "math", name: { bn: "গণিত", en: "Mathematics" } },
+  { key: "higher-math", name: { bn: "উচ্চতর গণিত", en: "Higher Mathematics" } },
+  { key: "biology", name: { bn: "জীববিজ্ঞান", en: "Biology" } },
+  { key: "english", name: { bn: "ইংরেজি", en: "English" } },
+];
+
+const pdfUrl = "/mock/ebooks/sample.pdf";
+
+const mockEbooks: Ebook[] = [
+  {
+    id: "eb_01",
+    slug: "hsc-physics-1-practice-sheet",
+    title: { bn: "পদার্থবিজ্ঞান ১ম পত্র: প্র্যাকটিস শিট", en: "Physics 1st Paper: Practice Sheet" },
+    gradeSlug: "hsc",
+    subjectKey: "physics",
+    pageCount: 24,
+    access: "free",
+    courseSlugs: [],
+    downloadable: true,
+    pdfUrl,
+  },
+  {
+    id: "eb_02",
+    slug: "ssc-chemistry-formulas",
+    title: { bn: "রসায়ন: সূত্র ও বিক্রিয়া", en: "Chemistry: Formulas and Reactions" },
+    gradeSlug: "ssc",
+    subjectKey: "chemistry",
+    pageCount: 18,
+    access: "free",
+    courseSlugs: [],
+    downloadable: false,
+    pdfUrl,
+  },
+  {
+    id: "eb_03",
+    slug: "hsc-higher-math-suggestion",
+    title: { bn: "উচ্চতর গণিত: সাজেশন", en: "Higher Mathematics: Suggestions" },
+    gradeSlug: "hsc",
+    subjectKey: "higher-math",
+    pageCount: 32,
+    access: "course",
+    courseSlugs: ["hsc-higher-math", "hsc-higher-math-2nd-paper"],
+    downloadable: true,
+    pdfUrl,
+  },
+  {
+    id: "eb_04",
+    slug: "ssc-biology-diagrams",
+    title: { bn: "জীববিজ্ঞান: ছবি ও চিহ্ন", en: "Biology: Diagrams and Labels" },
+    gradeSlug: "ssc",
+    subjectKey: "biology",
+    pageCount: 20,
+    access: "free",
+    courseSlugs: [],
+    downloadable: true,
+    pdfUrl,
+  },
+  {
+    id: "eb_05",
+    slug: "ssc-physics-formula-list",
+    title: { bn: "পদার্থবিজ্ঞান: সূত্রের তালিকা", en: "Physics: Formula List" },
+    gradeSlug: "ssc",
+    subjectKey: "physics",
+    pageCount: 12,
+    access: "free",
+    courseSlugs: [],
+    downloadable: true,
+    pdfUrl,
+  },
+  {
+    id: "eb_06",
+    slug: "hsc-english-grammar-sheet",
+    title: { bn: "ইংরেজি: Grammar শিট", en: "English: Grammar Sheet" },
+    gradeSlug: "hsc",
+    subjectKey: "english",
+    pageCount: 28,
+    access: "course",
+    courseSlugs: ["hsc-english-1st-paper"],
+    downloadable: true,
+    pdfUrl,
+  },
+  {
+    id: "eb_07",
+    slug: "hsc-chemistry-2-practice-sheet",
+    title: { bn: "রসায়ন ২য় পত্র: প্র্যাকটিস শিট", en: "Chemistry 2nd Paper: Practice Sheet" },
+    gradeSlug: "hsc",
+    subjectKey: "chemistry",
+    pageCount: 30,
+    access: "course",
+    courseSlugs: ["hsc-chemistry-2nd-paper"],
+    downloadable: true,
+    pdfUrl,
+  },
+  {
+    id: "eb_08",
+    slug: "ssc-math-board-questions",
+    title: { bn: "গণিত: বোর্ড প্রশ্ন", en: "Mathematics: Board Questions" },
+    gradeSlug: "ssc",
+    subjectKey: "math",
+    pageCount: 40,
+    access: "free",
+    courseSlugs: [],
+    downloadable: true,
+    pdfUrl,
+  },
+  {
+    id: "eb_09",
+    slug: "ssc-physics-chapter-notes",
+    title: { bn: "পদার্থবিজ্ঞান: অধ্যায়ভিত্তিক নোট", en: "Physics: Chapter Notes" },
+    gradeSlug: "ssc",
+    subjectKey: "physics",
+    pageCount: 36,
+    access: "course",
+    courseSlugs: ["ssc-physics-full-course", "ssc-science-combo"],
+    downloadable: false,
+    pdfUrl,
+  },
+  {
+    id: "eb_10",
+    slug: "hsc-biology-1-mcq",
+    title: { bn: "জীববিজ্ঞান ১ম পত্র: MCQ সংকলন", en: "Biology 1st Paper: MCQ Collection" },
+    gradeSlug: "hsc",
+    subjectKey: "biology",
+    pageCount: 26,
+    access: "free",
+    courseSlugs: [],
+    downloadable: true,
+    pdfUrl,
+  },
+  {
+    id: "eb_11",
+    slug: "ssc-english-paragraphs",
+    title: { bn: "ইংরেজি: Paragraph ও Composition", en: "English: Paragraphs and Compositions" },
+    gradeSlug: "ssc",
+    subjectKey: "english",
+    pageCount: 22,
+    access: "free",
+    courseSlugs: [],
+    downloadable: true,
+    pdfUrl,
+  },
+  {
+    id: "eb_12",
+    slug: "ssc-higher-math-solutions",
+    title: { bn: "উচ্চতর গণিত: অনুশীলনীর সমাধান", en: "Higher Mathematics: Exercise Solutions" },
+    gradeSlug: "ssc",
+    subjectKey: "higher-math",
+    pageCount: 44,
+    access: "course",
+    courseSlugs: ["ssc-higher-math"],
+    downloadable: true,
+    pdfUrl,
+  },
+];
+
+export function getMockEbooks(): Ebook[] {
+  return mockEbooks;
+}
+
+export function getMockEbook(slug: string): Ebook | null {
+  return mockEbooks.find((ebook) => ebook.slug === slug) ?? null;
+}

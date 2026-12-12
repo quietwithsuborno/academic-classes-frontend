@@ -11,7 +11,8 @@ export const routes = {
   courseDetail: (slug: string) => `/courses/${slug}`, // P-03
   mentors: "/mentors", //                        P-04
   mentorDetail: (slug: string) => `/mentors/${slug}`, // P-12
-  ebooks: "/ebooks", //                          ই-বুক page
+  ebooks: "/ebooks", //                          P-13 ই-বুক
+  ebookReader: (slug: string) => `/ebooks/${slug}`, // P-13 ই-বুক পড়া
   cart: "/cart", //                              C-01
   checkout: "/checkout", //                      C-02 চেকআউট
   manualPayment: (orderId?: string) => `/checkout/manual${orderId ? `?order=${orderId}` : ""}`, // C-03; মেলেনি হলে একই অর্ডারে আবার তথ্য
@@ -48,6 +49,8 @@ export const routes = {
   privacyPolicy: "/privacy-policy", //           নীতিমালা (footer)
   refundPolicy: "/refund-policy", //             নীতিমালা (footer)
   terms: "/terms", //                            নীতিমালা (footer)
+  contact: "/contact", //                        P-17 যোগাযোগ
+  faq: "/#faq-heading", //                       Home-এর সাধারণ জিজ্ঞাসা
 } as const;
 
 // ---------- Brand ও যোগাযোগ ----------
@@ -119,6 +122,14 @@ export const openQuestionConfig = {
   // UI-84: ম্যানুয়াল পেমেন্ট কোন নম্বরে, কোন app-এ, Send Money না Payment — client জানাবেন (Admin panel থেকে বদলাবে)
   manualPaymentNumber: "01700000000",
   manualPaymentApps: "bKash / Nagad",
+  // P-17: অফিসের সময়, ইমেইলের উত্তর কত ঘণ্টায়, ম্যাপের link — client জানাবেন
+  contactOfficeHours: { bn: "সকাল ১০টা – রাত ৮টা", en: "10 AM – 8 PM" } satisfies LocalizedText as LocalizedText,
+  contactReplyHours: 24,
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=Dhaka" as string,
+  // Google Map-এর embed URL (client ঠিকানা দিলে); null হলে ম্যাপের জায়গায় ঠিকানাসহ সাধারণ box
+  mapEmbedUrl: null as string | null,
+  // P-13: প্রথমে কয়টা ই-বুক, বাকি "আরো ই-বুক দেখুন"-এ
+  ebooksInitialCount: 8,
 } as const;
 
 // ---------- Mobile-এর ভাসমান ৩টি button (Spec 2.4) ----------

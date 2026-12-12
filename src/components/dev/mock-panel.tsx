@@ -7,12 +7,14 @@ import { FlaskConicalIcon, XIcon } from "lucide-react";
 import type { MockAccount } from "@/lib/mock-data/auth";
 import { MOCK_LIVE_STATES, type MockLiveSettings, type MockLiveState } from "@/lib/mock-data/live-class-state";
 import { MOCK_BKASH_RESULTS, type MockBkashResult, type MockPurchaseSettings } from "@/lib/mock-data/purchase-state";
+import { MOCK_PAGE_FLAGS, type MockPageFlag, type MockPageSettings } from "@/lib/mock-data/pages-state";
 import {
   mockResetAll,
   mockResetDeviceChanges,
   mockSetDeviceLimit,
   mockSetLive,
   mockSetPurchase,
+  mockTogglePageFlag,
   mockSetLoginAs,
   mockSwitchAccount,
 } from "@/lib/mock-data/mock-panel-actions";
@@ -46,6 +48,9 @@ type MockPanelLabels = {
   videoFail: string;
   purchaseTitle: string;
   purchaseHint: string;
+  pagesTitle: string;
+  pagesHint: string;
+  pageFlags: Record<MockPageFlag, string>;
   bkashResults: Record<MockBkashResult, string>;
   priceChanged: string;
   bkashDown: string;
@@ -104,6 +109,7 @@ export function MockPanel({
   deviceLimit,
   live,
   purchase,
+  pages,
   labels,
 }: {
   status: AuthStatus;
@@ -111,6 +117,7 @@ export function MockPanel({
   deviceLimit: boolean;
   live: MockLiveSettings;
   purchase: MockPurchaseSettings;
+  pages: MockPageSettings;
   labels: MockPanelLabels;
 }) {
   const router = useRouter();
@@ -267,6 +274,19 @@ export function MockPanel({
               {labels.bkashDown}
             </Choice>
           </div>
+
+          <Group title={labels.pagesTitle} hint={labels.pagesHint} wrap>
+            {MOCK_PAGE_FLAGS.map((flag) => (
+              <Choice
+                key={flag}
+                pressed={pages[flag]}
+                disabled={isPending}
+                onClick={() => run(() => mockTogglePageFlag(flag))}
+              >
+                {labels.pageFlags[flag]}
+              </Choice>
+            ))}
+          </Group>
 
           <button
             type="button"

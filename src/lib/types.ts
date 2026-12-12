@@ -844,3 +844,45 @@ export interface PaymentOrder {
   /** Admin-এর লেখা, মেলেনি হলে (PU-B14) */
   rejectReason: LocalizedText | null;
 }
+
+// ---------- ই-বুক (P-13) ----------
+
+/** "ফ্রি" = সবাই পড়ে (ডাউনলোডে login); "কোর্সের সাথে" = নির্দিষ্ট কোর্স কিনলে */
+export type EbookAccess = "free" | "course";
+
+/** Backend এলে `/ebooks`; Admin যোগ করেন (FR-WEB) */
+export interface Ebook {
+  id: string;
+  slug: string;
+  title: LocalizedText;
+  gradeSlug: string;
+  /** `ebookSubjects`-এর key */
+  subjectKey: string;
+  pageCount: number;
+  access: EbookAccess;
+  /** "কোর্সের সাথে" হলে কোন কোর্স কিনলে পাওয়া যায় */
+  courseSlugs: string[];
+  /** Admin ডাউনলোড বন্ধ রাখতে পারেন */
+  downloadable: boolean;
+  /** PDF-এর ঠিকানা (mock-এ একটা নমুনা) */
+  pdfUrl: string;
+}
+
+// ---------- নীতিমালা (P-14–P-16) ----------
+
+export type PolicyKey = "privacy" | "refund" | "terms";
+
+/** একটা নীতির লেখা; Admin লেখেন। `published: false` হলে "শিগগিরই আসছে" */
+export interface PolicyDocument {
+  key: PolicyKey;
+  published: boolean;
+  /** ISO তারিখ */
+  updatedAt: string;
+  summary: LocalizedText[];
+  /** `linkTo`: লাইনের শেষে আরেকটা নীতির link (যেমন শর্তাবলিতে "টাকা ফেরতের নিয়ম: রিফান্ড নীতি") */
+  sections: { id: string; title: LocalizedText; points: (LocalizedText & { linkTo?: PolicyKey })[] }[];
+}
+
+// ---------- যোগাযোগ (P-17) ----------
+
+export type ContactTopic = "course" | "payment" | "login" | "refund" | "other";

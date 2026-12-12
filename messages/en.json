@@ -324,7 +324,15 @@
       "failed": "Failed"
     },
     "priceChanged": "Price changed",
-    "bkashDown": "bKash down"
+    "bkashDown": "bKash down",
+    "pagesTitle": "E-books, policies, contact (P-13–P-17)",
+    "pagesHint": "tap to toggle",
+    "pageFlags": {
+      "ebooksEmpty": "No e-books",
+      "ebookError": "E-book won't open",
+      "refundDraft": "Refund policy unpublished",
+      "contactFail": "Message fails"
+    }
   },
   "NotFound": {
     "title": "Page not found",
@@ -1206,5 +1214,116 @@
       "browse": "Browse courses"
     },
     "videoClose": "Close"
+  },
+  "Ebooks": {
+    "pageTitle": "E-books",
+    "subtitle": "Practice sheets, formulas and suggestions.",
+    "count": "{count} {count, plural, one {e-book} other {e-books}}",
+    "gradeLabel": "Class",
+    "subjectLabel": "Subject",
+    "allGrades": "All classes",
+    "allSubjects": "All subjects",
+    "listLabel": "E-book list",
+    "free": "Free",
+    "withCourse": "With course",
+    "pages": "{count} {count, plural, one {page} other {pages}}",
+    "read": "Read",
+    "details": "View details",
+    "loadMore": "Show more e-books (+{count, plural, other {#}})",
+    "coverAlt": "Cover of {title}",
+    "emptyTitle": "E-books coming soon",
+    "emptyText": "Meanwhile, take a look at our courses.",
+    "emptyCta": "See courses",
+    "lockedText": "Buy any one of these courses to read this e-book.",
+    "viewCourse": "View",
+    "viewCourseLabel": "View {title}",
+    "alreadyBought": "Already bought?",
+    "login": "Log in",
+    "close": "Close",
+    "reader": {
+      "back": "Back to e-books",
+      "download": "Download PDF",
+      "pageOf": "Page {page} / {total}",
+      "pageNav": "Change page",
+      "prevPage": "Previous page",
+      "nextPage": "Next page",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "zoomLevel": "Now {percent}",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "pageLabel": "E-book page {page}",
+      "sampleNote": "Sample page. The real PDF pages will show here.",
+      "errorTitle": "The e-book can't be opened",
+      "errorText": "Check your internet connection and try again.",
+      "retry": "Try again",
+      "lockedTitle": "This e-book comes with a course",
+      "backToList": "E-book list"
+    }
+  },
+  "Policy": {
+    "tabsLabel": "Policies",
+    "titles": {
+      "privacy": "Privacy Policy",
+      "refund": "Refund and Return Policy",
+      "terms": "Terms and Conditions"
+    },
+    "updated": "Last updated: {date}",
+    "contents": "On this page",
+    "summary": "In short",
+    "questionTitle": "Any questions?",
+    "questionText": "Let us know and we will answer.",
+    "contact": "Contact us",
+    "draftTitle": "This policy is coming soon",
+    "draftText": "If you need to know anything meanwhile, let us know.",
+    "refundLinkText": "Refund and Return Policy"
+  },
+  "Contact": {
+    "pageTitle": "Contact",
+    "subtitle": "A question or a problem? Reach us however suits you.",
+    "channelsLabel": "Ways to reach us",
+    "whatsapp": "WhatsApp",
+    "whatsappNote": "Fastest reply",
+    "phone": "Phone",
+    "email": "Email",
+    "emailNote": "Reply within {hours} hours",
+    "formTitle": "Send a message",
+    "prefilled": "Your name and number are filled in from your profile. You can change them.",
+    "name": "Your name",
+    "namePlaceholder": "Write your name",
+    "mobile": "Mobile number",
+    "mobilePlaceholder": "01XXXXXXXXX",
+    "topic": "About what?",
+    "topics": {
+      "course": "Course",
+      "payment": "Payment",
+      "login": "Login",
+      "refund": "Refund",
+      "other": "Something else"
+    },
+    "message": "Message",
+    "messagePlaceholder": "Write your question or problem",
+    "errors": {
+      "name": "Write your name",
+      "mobile": "Write an 11-digit number",
+      "topic": "Choose one",
+      "message": "Write a message"
+    },
+    "send": "Send",
+    "sending": "Sending…",
+    "resend": "Send again",
+    "privacy": "Your details are kept only to reply to you. <link>Privacy Policy</link>",
+    "failed": "Couldn't send. Your message is still here. Try again or <link>tell us on WhatsApp</link>.",
+    "sentTitle": "We got your message",
+    "sentText": "We will contact you at {mobile} within {hours} hours.",
+    "another": "Write another message",
+    "addressTitle": "Address",
+    "mapTitle": "Our location on Google Maps",
+    "mapLink": "See on Google Maps",
+    "socialTitle": "Social media",
+    "seeFirstTitle": "Check first",
+    "faq": "FAQ",
+    "refund": "Refund and Return Policy",
+    "newTab": "(opens in a new tab)"
   }
 }
