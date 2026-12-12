@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { useTheme } from "next-themes";
 import {
@@ -17,6 +16,7 @@ import { useMockLogout } from "@/components/auth/use-mock-logout";
 import { cn } from "@/lib/utils";
 import { PortalIcon } from "./portal-icon";
 import { isPortalLinkActive, type PortalNavLink } from "./portal-sidebar";
+import { useNavPathname } from "./use-nav-pathname";
 
 type Props = {
   label: string;
@@ -44,7 +44,8 @@ type Props = {
 // গাঢ় লেখা। প্রতিটা tab-এ লেখা থাকে (শুধু icon না)। Tablet-এ ৫৬০px চওড়া, মাঝখানে (D-136)।
 // "আরো" চাপলে নিচ থেকে sheet (Radix Dialog: focus ভেতরে, Esc/বাইরে চাপা/নিচে টানলে বন্ধ); bar sheet-এর উপরেই ভাসে।
 export function PortalTabBar({ label, home, tabs, homeworkBadge, more }: Props) {
-  const pathname = usePathname();
+  // link চাপার সাথে সাথে চালু tab বদলায় (D-196)
+  const pathname = useNavPathname();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreActive = moreOpen || more.pages.some((page) => isPortalLinkActive(pathname, page.href)) || isPortalLinkActive(pathname, more.profile.href);
 

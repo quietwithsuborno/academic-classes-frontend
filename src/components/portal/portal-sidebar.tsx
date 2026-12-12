@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { isActivePath } from "@/components/layout/nav-link";
 import { routes } from "@/config/site";
 import type { PortalNavKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PortalIcon } from "./portal-icon";
+import { useNavPathname } from "./use-nav-pathname";
 
 export type PortalNavLink = { key: PortalNavKey; href: string; label: string };
 
@@ -17,9 +17,9 @@ export function isPortalLinkActive(pathname: string, href: string) {
 
 // Desktop-এর বাম sidebar (D-B02, wireframe D-01/D-02): ৭টা page, চালু page pink ভরাট + সাদা লেখা
 // (wireframe-এর গাঢ় ধূসরের brand রূপ, D-138), aria-current। Scroll করলে আটকে থাকে (উপরের বারের ঠিক নিচে)।
-// Client component শুধু usePathname-এর জন্য; লেখা server থেকে।
+// Client component শুধু চালু path-এর জন্য (link চাপার সাথে সাথে বদলায়, D-196); লেখা server থেকে।
 export function PortalSidebar({ items, label }: { items: PortalNavLink[]; label: string }) {
-  const pathname = usePathname();
+  const pathname = useNavPathname();
 
   return (
     <nav aria-label={label} className="hidden w-[230px] shrink-0 border-r px-3.5 py-5 lg:block print:hidden">
