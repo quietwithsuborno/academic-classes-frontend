@@ -135,6 +135,10 @@ export const openQuestionConfig = {
   scriptKeepYears: 1,
   /** D-16: desktop-এ বড় করার ধাপ (%) */
   scriptZoomSteps: [100, 125, 150, 200, 300],
+  /** D-17: কয়টা লেকচার শেষ করলে রিভিউ দেওয়া যায় (RV-B02 প্রস্তাব [৩]; কোর্সে কম থাকলে সবগুলো) */
+  reviewMinLectures: 3,
+  /** D-17: রিভিউয়ের লেখা সর্বোচ্চ কয় অক্ষর (RV-B03) */
+  reviewMaxLength: 500,
 } as const;
 
 // ---------- Mobile-এর ভাসমান ৩টি button (Spec 2.4) ----------

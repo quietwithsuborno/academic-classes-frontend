@@ -325,7 +325,7 @@
     },
     "priceChanged": "Price changed",
     "bkashDown": "bKash down",
-    "pagesTitle": "Page states (P-13–P-17, D-13, D-16)",
+    "pagesTitle": "Page states (P-13–P-17, D-13, D-16, D-17)",
     "pagesHint": "tap to toggle",
     "pageFlags": {
       "ebooksEmpty": "No e-books",
@@ -334,7 +334,8 @@
       "contactFail": "Message fails",
       "notificationsError": "Notifications fail",
       "scriptGone": "Script deleted",
-      "scriptPageError": "Script page fails"
+      "scriptPageError": "Script page fails",
+      "reviewFail": "Review fails"
     }
   },
   "NotFound": {
@@ -1411,5 +1412,48 @@
     "goneText": "Old scripts are deleted after {years, plural, one {# year} other {# years}}. Your marks and marksheet are still here.",
     "goneExamCta": "See marksheet",
     "goneHomeworkCta": "Back to homework"
+  },
+  "Review": {
+    "askTitle": "How is the course going?",
+    "askText": "Your review helps others choose a course.",
+    "tooEarly": "You can review after finishing {required, plural, one {# lecture} other {# lectures}}. {remaining, plural, one {# more} other {# more}} to go.",
+    "give": "Write a review",
+    "starButton": "Give {stars, plural, one {# star} other {# stars}}",
+    "mineTitle": "Your review",
+    "edit": "Edit",
+    "delete": "Delete",
+    "starsLabel": "{stars, plural, one {# star} other {# stars}} out of 5",
+    "anonymousNote": "Name and photo hidden: \"A student\"",
+    "formTitle": "Write a review",
+    "editTitle": "Edit your review",
+    "starsQuestion": "How many stars?",
+    "starWords": {
+      "1": "Very bad",
+      "2": "Bad",
+      "3": "Okay",
+      "4": "Good",
+      "5": "Very good"
+    },
+    "starsRequired": "Pick a star rating first",
+    "textLabel": "Tell us what you think",
+    "optional": "(optional)",
+    "textPlaceholder": "For example: what you liked, what could be better",
+    "anonymous": "Don't show my name and photo",
+    "anonymousHint": "It will say \"A student\" instead",
+    "send": "Send review",
+    "save": "Save",
+    "retry": "Send again",
+    "failTitle": "Couldn't send your review.",
+    "failText": "Your text is still here. Please try again.",
+    "deleteFail": "Couldn't delete the review. Please try again.",
+    "doneTitle": "Thank you!",
+    "doneText": "Your review is now on the course page.",
+    "viewReview": "See review",
+    "backToClass": "Back to class",
+    "deleteTitle": "Delete your review?",
+    "deleteText": "This can't be undone. You can write a new review later.",
+    "keep": "Keep it",
+    "close": "Close",
+    "anonymousName": "A student"
   }
 }

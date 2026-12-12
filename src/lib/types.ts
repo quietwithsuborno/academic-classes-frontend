@@ -974,3 +974,17 @@ export interface MarkedScript {
   /** দাগসহ PDF */
   pdfUrl: string | null;
 }
+
+// ---------- D-17 কোর্সে রিভিউ ----------
+
+/** Student-এর নিজের রিভিউ (প্রতি কোর্সে একটা, RV-B05)। Backend এলে `/me/courses/:slug/review` */
+export interface MyCourseReview {
+  courseSlug: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  /** ঐচ্ছিক, সর্বোচ্চ ৫০০ অক্ষর; নিজের ভাষায় (D-40) */
+  text: string;
+  /** "আমার নাম ও ছবি দেখিও না" → public page-এ "একজন শিক্ষার্থী" (RV-B04) */
+  anonymous: boolean;
+  /** শেষ কবে পাঠানো/বদলানো (ISO) */
+  updatedAt: string;
+}

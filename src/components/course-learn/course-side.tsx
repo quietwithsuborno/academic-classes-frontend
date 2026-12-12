@@ -24,7 +24,7 @@ async function courseLinks(slug: string) {
 }
 
 /** "কোর্সের তথ্য" আর "এই কোর্সের" link (CC-B01): বড় desktop-এ ডানে, tablet-এ তথ্যটা নিচে, mobile-এ নেই */
-export async function CourseSide({ data }: { data: LoadedCourse }) {
+export async function CourseSide({ data, top }: { data: LoadedCourse; top?: React.ReactNode }) {
   const { course, learning, locale } = data;
   const t = await getTranslations("CourseLearn.info");
   const n = (value: number) => formatNumber(value, locale);
@@ -55,6 +55,7 @@ export async function CourseSide({ data }: { data: LoadedCourse }) {
 
   return (
     <aside className="hidden flex-col gap-4 md:flex">
+      {top}
       <section aria-labelledby="course-info-title" className={box}>
         <h2 id="course-info-title" className={heading}>
           {t("title")}

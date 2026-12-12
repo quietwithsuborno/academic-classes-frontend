@@ -325,7 +325,7 @@
     },
     "priceChanged": "দাম বদলেছে",
     "bkashDown": "bKash বন্ধ",
-    "pagesTitle": "Page-এর অবস্থা (P-13–P-17, D-13, D-16)",
+    "pagesTitle": "Page-এর অবস্থা (P-13–P-17, D-13, D-16, D-17)",
     "pagesHint": "চাপলে চালু/বন্ধ",
     "pageFlags": {
       "ebooksEmpty": "ই-বুক নেই",
@@ -334,7 +334,8 @@
       "contactFail": "বার্তা যাচ্ছে না",
       "notificationsError": "নোটিফিকেশন আসছে না",
       "scriptGone": "খাতা মুছে গেছে",
-      "scriptPageError": "খাতার পাতা আসছে না"
+      "scriptPageError": "খাতার পাতা আসছে না",
+      "reviewFail": "রিভিউ যাচ্ছে না"
     }
   },
   "NotFound": {
@@ -1411,5 +1412,48 @@
     "goneText": "পুরোনো খাতা {years, plural, other {# বছর}} পর মুছে যায়। তোমার নম্বর ও মার্কশিট ঠিকই আছে।",
     "goneExamCta": "মার্কশিট দেখো",
     "goneHomeworkCta": "হোমওয়ার্কে ফেরো"
+  },
+  "Review": {
+    "askTitle": "কোর্সটা কেমন লাগছে?",
+    "askText": "তোমার রিভিউ দেখে অন্যরা কোর্স বাছতে পারবে।",
+    "tooEarly": "{required, plural, other {#টা}} লেকচার শেষ করলে রিভিউ দিতে পারবে। আর {remaining, plural, other {#টা}} বাকি।",
+    "give": "রিভিউ দাও",
+    "starButton": "{stars, plural, other {# তারা}} দাও",
+    "mineTitle": "তোমার রিভিউ",
+    "edit": "বদলাও",
+    "delete": "মুছে ফেলো",
+    "starsLabel": "{stars, plural, other {৫-এর মধ্যে # তারা}}",
+    "anonymousNote": "নাম ও ছবি লুকানো: \"একজন শিক্ষার্থী\"",
+    "formTitle": "রিভিউ দাও",
+    "editTitle": "রিভিউ বদলাও",
+    "starsQuestion": "কয় তারা দেবে?",
+    "starWords": {
+      "1": "খুব খারাপ",
+      "2": "খারাপ",
+      "3": "মোটামুটি",
+      "4": "ভালো",
+      "5": "খুব ভালো"
+    },
+    "starsRequired": "আগে তারা দাও",
+    "textLabel": "কেমন লাগছে লেখো",
+    "optional": "(না লিখলেও হবে)",
+    "textPlaceholder": "যেমন: কোন জিনিসটা ভালো লেগেছে, কী আরো ভালো হতে পারে",
+    "anonymous": "আমার নাম ও ছবি দেখিও না",
+    "anonymousHint": "তখন লেখা থাকবে \"একজন শিক্ষার্থী\"",
+    "send": "রিভিউ পাঠাও",
+    "save": "সেভ করো",
+    "retry": "আবার পাঠাও",
+    "failTitle": "রিভিউ পাঠানো যায়নি।",
+    "failText": "তোমার লেখা আছে, আবার চেষ্টা করো।",
+    "deleteFail": "রিভিউ মোছা যায়নি, আবার চেষ্টা করো।",
+    "doneTitle": "ধন্যবাদ!",
+    "doneText": "তোমার রিভিউ কোর্সের page-এ দেখা যাচ্ছে।",
+    "viewReview": "রিভিউ দেখো",
+    "backToClass": "ক্লাসে ফেরো",
+    "deleteTitle": "রিভিউটা মুছে ফেলবে?",
+    "deleteText": "মুছলে আর ফেরানো যাবে না। পরে চাইলে নতুন রিভিউ দিতে পারবে।",
+    "keep": "রেখে দাও",
+    "close": "বন্ধ করো",
+    "anonymousName": "একজন শিক্ষার্থী"
   }
 }

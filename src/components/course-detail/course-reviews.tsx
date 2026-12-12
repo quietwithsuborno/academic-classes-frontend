@@ -60,7 +60,7 @@ function Stars({ count, label, className }: { count: number; label: string; clas
 // রিভিউ tab-এর ভেতর (C-B18; wireframe 04, 10): সারাংশ (গড়, তারা, মোট, ৫→১ bar), কে রিভিউ দিতে পারে,
 // রিভিউর card (mobile এক কলাম, desktop দুই কলাম; লেখা ৩ লাইনের পর "আরো পড়ুন"), "সব রিভিউ দেখুন (+N)"।
 // রিভিউ না থাকলে page এখানে আসে না, "এখনো কোনো রিভিউ নেই" দেখায়।
-export function CourseReviews({ data }: { data: CourseReviewsData }) {
+export function CourseReviews({ data, mine }: { data: CourseReviewsData; mine?: React.ReactNode }) {
   const preview = courseDetailSettings.reviewPreview;
   return (
     <>
@@ -95,6 +95,9 @@ export function CourseReviews({ data }: { data: CourseReviewsData }) {
         <ShieldCheckIcon aria-hidden="true" className="size-4 shrink-0" />
         {data.labels.onlyEnrolled}
       </p>
+
+      {/* D-17: নিজের রিভিউ সবার আগে (RV-B07) */}
+      {mine && <div className="mb-3">{mine}</div>}
 
       <ShowMore
         labels={{ moreMobile: data.labels.moreMobile, moreDesktop: data.labels.moreDesktop, less: data.labels.less }}

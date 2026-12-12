@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { InfoIcon } from "lucide-react";
+import { CourseReviewCard } from "@/components/review/review-data";
+import { getMockMyReview, getMockReviewEligibility } from "@/lib/mock-data/reviews";
 import { ChapterList } from "@/components/course-learn/chapter-list";
 import { CourseActions } from "@/components/course-learn/course-actions";
 import { CourseBanner, CourseHeader } from "@/components/course-learn/course-header";
@@ -54,6 +56,10 @@ async function CourseLearnContent({ params, searchParams }: Props) {
   // Layout-1-এ সব খোলা, তাই নিয়মের লাইন নেই (CC-B06)
   const showRule = learning.access === "active" || learning.access === "old";
   const rule = showRule && learning.layout !== 1 ? t(`rule.layout${learning.layout}`) : null;
+  const [myReview, eligibility] = await Promise.all([getMockMyReview(course.slug), getMockReviewEligibility(course.slug)]);
+  const reviewCard = (className: string) => (
+    <CourseReviewCard courseSlug={course.slug} locale={data.locale} mine={myReview} eligibility={eligibility} className={className} />
+  );
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start xl:gap-6">
@@ -63,6 +69,8 @@ async function CourseLearnContent({ params, searchParams }: Props) {
         <CourseHeader data={data} page="learn">
           <CourseActions data={data} subject={subject} />
         </CourseHeader>
+        {/* D-17: mobile/tablet-এ কোর্সের নামের নিচে, বড় desktop-এ ডানে (RV-B01) */}
+        {reviewCard("xl:hidden")}
         {rule && (
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
             <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -72,7 +80,7 @@ async function CourseLearnContent({ params, searchParams }: Props) {
         <CourseLinkChips slug={course.slug} />
         <ChapterList key={subject.id} data={data} subject={subject} />
       </div>
-      <CourseSide data={data} />
+      <CourseSide data={data} top={reviewCard("hidden xl:block")} />
     </div>
   );
 }

@@ -22,7 +22,7 @@ import { VideoDialogProvider } from "@/components/video/video-dialog";
 import { courseDetailSettings, openQuestionConfig, routes, siteConfig, whatsappUrl } from "@/config/site";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { courseListHref } from "@/lib/course-filters";
-import { formatDecimal, formatNumber, formatPrice } from "@/lib/format";
+import { formatDecimal, formatNumber, formatPrice, getNumberLocale } from "@/lib/format";
 import { localize } from "@/lib/localized";
 import { daysAgo, daysFromToday, dayKey, formatClock, formatDateTime, formatWeekdayDate, isPast } from "@/lib/schedule-format";
 import { formatTimeAgo } from "@/lib/time-ago";
@@ -32,6 +32,10 @@ import { getMockCourseAccess } from "@/lib/mock-data/course-access";
 import { getMockCourseDetail, getMockCourseRoutine, getMockRelatedCourses } from "@/lib/mock-data/course-details";
 import { getMockGrades } from "@/lib/mock-data/grades";
 import { getMockMentors } from "@/lib/mock-data/mentors";
+import { getMockMyReview } from "@/lib/mock-data/reviews";
+import { hideContacts } from "@/lib/review-text";
+import { getReviewLabels, ReviewStars } from "@/components/review/review-data";
+import { ReviewManager } from "@/components/review/review-manager";
 import type { CourseRoutine } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -334,13 +338,46 @@ async function CourseDetailContent({ params }: Props) {
 
   // ---------- রিভিউ (C-B18) ----------
   const reviewPreview = courseDetailSettings.reviewPreview;
-  const breakdownTotal = Object.values(detail.ratingBreakdown).reduce((sum, value) => sum + value, 0);
+  // D-17: নিজের রিভিউ (ভর্তি হলে) গড়, সংখ্যা আর ভাগে ধরা, আর তালিকার আগে "বদলাও/মুছে ফেলো" সহ (RV-B06, B07)
+  const myReview = access.enrolled ? await getMockMyReview(course.slug) : null;
+  const reviewCount = detail.reviewCount + (myReview ? 1 : 0);
+  const averageRating = myReview && reviewCount > 0 ? (course.rating * detail.reviewCount + myReview.rating) / reviewCount : course.rating;
+  const ratingBreakdown = { ...detail.ratingBreakdown };
+  if (myReview) ratingBreakdown[myReview.rating] += 1;
+  const breakdownTotal = Object.values(ratingBreakdown).reduce((sum, value) => sum + value, 0);
+  const tr = await getTranslations("Review");
+  const myReviewNode = myReview && (
+    <article aria-label={tr("mineTitle")} className="flex flex-col gap-2 rounded-xl border-[1.5px] border-primary bg-card p-3.5">
+      <div className="flex items-center gap-2.5">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[15px] font-semibold">{tr("mineTitle")}</span>
+          <span className="text-xs text-muted-foreground">
+            {[myReview.anonymous ? tr("anonymousName") : auth.status === "visitor" ? null : auth.user.name, formatTimeAgo(myReview.updatedAt, locale)]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </span>
+        <ReviewStars count={myReview.rating} label={tr("starsLabel", { stars: myReview.rating })} />
+      </div>
+      {myReview.text && <p className="text-[15px] leading-relaxed whitespace-pre-line">{hideContacts(myReview.text)}</p>}
+      <ReviewManager
+        courseSlug={course.slug}
+        mine={{ rating: myReview.rating, text: myReview.text, anonymous: myReview.anonymous }}
+        tooEarlyText={null}
+        variant="actions"
+        viewHref={`${routes.courseDetail(course.slug)}#reviews`}
+        maxLength={openQuestionConfig.reviewMaxLength}
+        numberLocale={getNumberLocale(locale)}
+        labels={await getReviewLabels()}
+      />
+    </article>
+  );
   const reviewsData: CourseReviewsData = {
-    average: formatDecimal(course.rating, locale),
-    averageStars: Math.round(course.rating),
-    countText: t("reviews.count", { count: detail.reviewCount }),
+    average: formatDecimal(averageRating, locale),
+    averageStars: Math.round(averageRating),
+    countText: t("reviews.count", { count: reviewCount }),
     breakdown: ([5, 4, 3, 2, 1] as const).map((stars) => {
-      const count = detail.ratingBreakdown[stars];
+      const count = ratingBreakdown[stars];
       return {
         stars: formatNumber(stars, locale),
         percent: breakdownTotal > 0 ? Math.round((count / breakdownTotal) * 100) : 0,
@@ -357,11 +394,11 @@ async function CourseDetailContent({ params }: Props) {
         .join(" · "),
       rating: review.rating,
       ratingLabel: t("reviews.starsLabel", { rating: review.rating }),
-      text: review.text,
+      text: hideContacts(review.text),
     })),
     labels: {
       summary: t("reviews.summaryLabel"),
-      averageStars: t("reviews.starsLabel", { rating: Math.round(course.rating) }),
+      averageStars: t("reviews.starsLabel", { rating: Math.round(averageRating) }),
       onlyEnrolled: t("reviews.onlyEnrolled"),
       readMore: t("reviews.readMore"),
       readLess: t("readLess"),
@@ -510,9 +547,9 @@ async function CourseDetailContent({ params }: Props) {
       content: (
         <>
           {panelTitle(t("reviewsTitle"))}
-          {detail.reviewCount > 0 && detail.reviews.length > 0 ? (
+          {reviewCount > 0 && (detail.reviews.length > 0 || myReview) ? (
             <div className="mt-2">
-              <CourseReviews data={reviewsData} />
+              <CourseReviews data={reviewsData} mine={myReviewNode} />
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">{t("reviews.empty")}</p>
