@@ -18,7 +18,7 @@ export async function GradesSection() {
   return (
     <section
       aria-labelledby="grades-heading"
-      className="mx-auto max-w-[1200px] px-4 pt-8 pb-2 lg:px-6 lg:pt-16 lg:pb-6"
+      className="mx-auto max-w-page px-4 pt-8 pb-2 lg:px-6 lg:pt-16 lg:pb-6"
     >
       <h2 id="grades-heading" className="mb-1 text-[22px] font-bold lg:mb-1.5 lg:text-[30px]">
         {t("title")}

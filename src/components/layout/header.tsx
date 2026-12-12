@@ -126,7 +126,7 @@ export async function Header() {
       </div>
 
       {/* ---------- Desktop ---------- */}
-      <div className="mx-auto hidden max-w-[1200px] items-center gap-6 px-6 py-3.5 lg:flex">
+      <div className="mx-auto hidden max-w-page items-center gap-6 px-6 py-3.5 lg:flex">
         <Logo className="shrink-0" />
 
         <nav

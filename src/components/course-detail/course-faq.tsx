@@ -8,7 +8,7 @@ export function CourseFaq({ title, items }: { title: string; items: FaqAccordion
   if (items.length === 0) return null;
 
   return (
-    <section aria-labelledby="course-faq-heading" className="mx-auto max-w-[1200px] px-4 pt-7 lg:px-6 lg:pt-12">
+    <section aria-labelledby="course-faq-heading" className="mx-auto max-w-page px-4 pt-7 lg:px-6 lg:pt-12">
       <div className="mx-auto max-w-[780px]">
         <h2 id="course-faq-heading" className="mb-3 text-[22px] font-bold lg:mb-4 lg:text-[26px]">
           {title}

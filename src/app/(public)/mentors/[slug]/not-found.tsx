@@ -7,7 +7,7 @@ import { routes } from "@/config/site";
 export default async function MentorNotFound() {
   const t = await getTranslations("MentorDetail");
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-[1200px] flex-col items-center justify-center gap-3 px-4 py-16 text-center lg:px-6">
+    <main className="mx-auto flex min-h-[60vh] max-w-page flex-col items-center justify-center gap-3 px-4 py-16 text-center lg:px-6">
       <UserRoundXIcon aria-hidden="true" className="size-12 text-primary" />
       <h1 className="text-[22px] font-bold lg:text-[30px]">{t("notFound.title")}</h1>
       <p className="max-w-md text-muted-foreground">{t("notFound.text")}</p>

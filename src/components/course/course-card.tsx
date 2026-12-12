@@ -24,7 +24,7 @@ export function CourseCard({
   course,
   detailsLabel,
   className,
-  imageSizes = "(min-width: 1024px) 280px, 100vw",
+  imageSizes = "(min-width: 1536px) 330px, (min-width: 1024px) 280px, 100vw",
 }: {
   course: CourseCardData;
   detailsLabel: string;

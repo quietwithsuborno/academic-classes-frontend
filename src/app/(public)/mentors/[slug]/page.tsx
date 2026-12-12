@@ -122,7 +122,7 @@ async function MentorDetailContent({ params }: Props) {
       <main className="pb-10 lg:pb-16">
         {/* ---------- পরিচয় (MD-B01–B04) ---------- */}
         <section aria-labelledby="mentor-name" className="border-b bg-muted">
-          <div className="mx-auto max-w-[1200px] px-4 pt-4 pb-6 lg:px-6 lg:pt-6 lg:pb-10">
+          <div className="mx-auto max-w-page px-4 pt-4 pb-6 lg:px-6 lg:pt-6 lg:pb-10">
             <Link
               href={routes.mentors}
               className="-ml-1 inline-flex min-h-11 items-center gap-0.5 rounded-md px-1 text-[15px] font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
@@ -185,7 +185,7 @@ async function MentorDetailContent({ params }: Props) {
           </div>
         </section>
 
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 pt-6 lg:gap-10 lg:px-6 lg:pt-8">
+        <div className="mx-auto flex max-w-page flex-col gap-8 px-4 pt-6 lg:gap-10 lg:px-6 lg:pt-8">
           {/* ---------- যোগ্যতা ও অভিজ্ঞতা (MD-B05) ---------- */}
           {(education.length > 0 || experience.length > 0) && (
             <div className="grid gap-4 md:grid-cols-2 lg:gap-5">

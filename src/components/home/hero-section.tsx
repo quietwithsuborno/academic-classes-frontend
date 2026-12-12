@@ -44,7 +44,7 @@ export async function HeroSection() {
         style={notebookGridStyle}
       />
 
-      <div className="relative mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-5 pb-7 md:gap-6 md:px-6 md:pt-8 md:pb-10 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-12 lg:pt-10 lg:pb-14">
+      <div className="relative mx-auto flex max-w-page flex-col gap-5 px-4 pt-5 pb-7 md:gap-6 md:px-6 md:pt-8 md:pb-10 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-12 lg:pt-10 lg:pb-14">
         {/* ---------- বাম অংশ (desktop-এ এক কলাম, নিচে contents) ---------- */}
         <div className="contents lg:flex lg:flex-col lg:gap-7">
           {/* লেখা: mobile-এ banner-এর পরে, tablet ও desktop-এ সবার আগে */}
@@ -106,7 +106,7 @@ export async function HeroSection() {
             banners={banners}
             decorated
             // Desktop-এ banner সর্বোচ্চ ~৬১০px (hero-র ৬ ভাগ, D-61); tablet ও phone-এ পুরো চওড়া
-            sizes="(min-width: 1024px) 620px, 100vw"
+            sizes="(min-width: 1536px) 720px, (min-width: 1024px) 620px, 100vw"
             labels={{
               region: t("bannerRegion"),
               prev: t("prevBanner"),

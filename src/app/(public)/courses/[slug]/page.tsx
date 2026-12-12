@@ -81,7 +81,7 @@ export default function CourseDetailPage({ params }: Props) {
 function CourseDetailSkeleton() {
   return (
     <main aria-busy="true" className="pb-12 lg:pb-16">
-      <div className="mx-auto max-w-[1200px] px-4 pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-x-10 lg:px-6 lg:pt-0">
+      <div className="mx-auto max-w-page px-4 pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-x-10 lg:px-6 lg:pt-0">
         <div className="hidden h-[200px] bg-muted [clip-path:inset(0_-100vmax)] [box-shadow:0_0_0_100vmax_var(--muted)] lg:block" />
         <div className="h-[560px] animate-pulse rounded-xl border bg-card motion-reduce:animate-none lg:mt-10" />
       </div>
@@ -578,7 +578,7 @@ async function CourseDetailContent({ params }: Props) {
               কেনার card (২য় কলাম, দুই সারি জুড়ে)। Card দুই সারি জুড়ে থাকায় sticky হয়ে tab-এর অংশ শেষ
               হওয়া পর্যন্ত পাশে থাকে, তারপর থামে (C-B03, C-B20)। আটকানোর হিসাব `StickyPurchaseFrame`-এ (D-85)। `grid-rows-[auto_1fr]`: card-এর
               উচ্চতা প্রথম সারিকে (ধূসর অংশ) লম্বা করে না, বাড়তি জায়গা ২য় সারিতে যায়। */}
-          <div className="mx-auto max-w-[1200px] px-4 pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:px-6 lg:pt-0">
+          <div className="mx-auto max-w-page px-4 pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:px-6 lg:pt-0">
             {/* নাম আর বর্ণনা (শুধু desktop; mobile-এ নাম card-এ, বর্ণনা "বিস্তারিত" tab-এ, P3-2)।
                 ধূসর পটভূমি পুরো screen-এর চওড়ায় যায়: box-shadow ছড়িয়ে দুই পাশে, clip-path দিয়ে
                 উপর-নিচে কাটা। Box-shadow page-কে চওড়া করে না, তাই পাশের scroll তৈরি হয় না। */}

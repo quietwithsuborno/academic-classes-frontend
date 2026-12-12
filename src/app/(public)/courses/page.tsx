@@ -36,17 +36,18 @@ export default async function CourseListPage() {
       <main>
         {/* ---------- উপরের অংশ: শুধু banner (spec 4.3 #2, Client 17 Nov) ---------- */}
         <section aria-labelledby="course-list-title" className="bg-muted">
-          <div className="mx-auto max-w-[1200px] px-4 pt-4 pb-5 lg:px-6 lg:py-6">
+          <div className="mx-auto max-w-page px-4 pt-4 pb-5 lg:px-6 lg:py-6">
             <h1 id="course-list-title" className="sr-only">
               {t("pageTitle")}
             </h1>
             {/* Desktop-এ সর্বোচ্চ ৮৪০px চওড়া, মাঝখানে (D-69): পুরো ১১৫২px-এ ১৬:৭ banner ~৫০৪px
-                উঁচু হয়ে প্রথম screen প্রায় ঢেকে দিত; এখন ~৩৭০px, filter প্রথম screen-এই দেখা যায় */}
-            <div className="lg:mx-auto lg:max-w-[840px]">
+                উঁচু হয়ে প্রথম screen প্রায় ঢেকে দিত; এখন ~৩৭০px, filter প্রথম screen-এই দেখা যায়।
+                ১৫৩৬px+ screen-এ ৯৬০px (~৪২০px উঁচু, D-194) — বড় মনিটর উঁচুও, তাই filter তখনও প্রথম screen-এ */}
+            <div className="lg:mx-auto lg:max-w-[840px] 2xl:max-w-[960px]">
               <BannerSlider
                 banners={banners}
                 aspect="wide"
-                sizes="(min-width: 1024px) 840px, 100vw"
+                sizes="(min-width: 1536px) 960px, (min-width: 1024px) 840px, 100vw"
                 labels={{
                   region: t("bannerRegion"),
                   prev: th("prevBanner"),
@@ -60,7 +61,7 @@ export default async function CourseListPage() {
         {/* ---------- Filter আর তালিকা ---------- */}
         <section
           aria-label={t("listLabel")}
-          className="mx-auto max-w-[1200px] px-4 pt-5 pb-8 lg:px-6 lg:pt-7 lg:pb-14"
+          className="mx-auto max-w-page px-4 pt-5 pb-8 lg:px-6 lg:pt-7 lg:pb-14"
         >
           {/* CourseList URL পড়ে (useSearchParams); Next.js চায় এমন component Suspense-এর ভেতরে থাকুক।
               এই page প্রতি request-এ render হয় (D-09), তাই server-এর HTML-এ তালিকা পুরোটাই আসে। */}

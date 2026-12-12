@@ -9,7 +9,7 @@ export async function NotFoundView() {
   const t = await getTranslations("NotFound");
 
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-[1200px] flex-col items-center justify-center gap-4 px-4 py-16 text-center lg:px-6">
+    <main className="mx-auto flex min-h-[60vh] max-w-page flex-col items-center justify-center gap-4 px-4 py-16 text-center lg:px-6">
       <p className="text-5xl font-bold text-primary">404</p>
       <h1 className="text-[22px] font-bold lg:text-[30px]">{t("title")}</h1>
       <p className="max-w-md text-muted-foreground">{t("description")}</p>

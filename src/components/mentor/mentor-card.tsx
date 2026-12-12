@@ -30,7 +30,7 @@ export function MentorCard({ mentor, compact = false }: { mentor: MentorCardData
           src={mentor.photoUrl}
           alt=""
           fill
-          sizes={compact ? "(min-width: 1024px) 190px, 50vw" : "(min-width: 1024px) 280px, 50vw"}
+          sizes={compact ? "(min-width: 1024px) 190px, 50vw" : "(min-width: 1536px) 330px, (min-width: 1024px) 280px, 50vw"}
           className="object-cover transition-transform duration-300 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
         />
       </div>

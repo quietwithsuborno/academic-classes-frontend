@@ -28,7 +28,7 @@ export function RelatedCourses({
 
   return (
     <section aria-labelledby="related-courses-heading" className="bg-muted">
-      <div className="mx-auto max-w-[1200px] py-6 lg:px-6 lg:pt-12 lg:pb-14">
+      <div className="mx-auto max-w-page py-6 lg:px-6 lg:pt-12 lg:pb-14">
         <div className="mb-3 flex items-baseline justify-between gap-3 px-4 lg:mb-[18px] lg:px-0">
           <h2 id="related-courses-heading" className="text-[22px] font-bold lg:text-[28px]">
             {labels.title}
@@ -54,7 +54,7 @@ export function RelatedCourses({
               <CourseCard
                 course={course}
                 detailsLabel={labels.details}
-                imageSizes="(min-width: 1024px) 280px, 290px"
+                imageSizes="(min-width: 1536px) 330px, (min-width: 1024px) 280px, 290px"
                 className="w-full"
               />
             </li>

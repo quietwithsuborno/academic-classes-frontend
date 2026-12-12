@@ -32,7 +32,7 @@ export default async function EbooksPage() {
 
   return (
     <>
-      <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-10 lg:px-6 lg:pt-8 lg:pb-16">
+      <main className="mx-auto max-w-page px-4 pt-5 pb-10 lg:px-6 lg:pt-8 lg:pb-16">
         {/* URL-এর বাছাই পড়ে (useSearchParams), তাই Suspense (P-02-এর মতো) */}
         <Suspense>
           <EbookList

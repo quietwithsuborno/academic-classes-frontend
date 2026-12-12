@@ -38,7 +38,7 @@ export default async function MentorsPage() {
 
   return (
     <>
-      <main className="mx-auto max-w-[1200px] px-4 pt-6 pb-10 lg:px-6 lg:pt-10 lg:pb-16">
+      <main className="mx-auto max-w-page px-4 pt-6 pb-10 lg:px-6 lg:pt-10 lg:pb-16">
         <h1 className="text-[22px] font-bold lg:text-[30px]">{t("title")}</h1>
         {mentors.length === 0 ? (
           <div className="mt-6 flex flex-col items-center gap-3 rounded-[10px] border bg-card px-6 py-12 text-center">

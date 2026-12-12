@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 // C-01–C-04-এর সাধারণ অংশ (server): উপরের ধাপ, কোর্সের ছবি, page-এর কাঠামো, login না থাকলে কী দেখায়।
 
-export const purchaseMain = "mx-auto w-full max-w-[1200px] px-4 pt-5 pb-32 lg:px-6 lg:pt-8 lg:pb-16";
+export const purchaseMain = "mx-auto w-full max-w-page px-4 pt-5 pb-32 lg:px-6 lg:pt-8 lg:pb-16";
 export const purchaseCard = "rounded-[10px] border bg-card";
 export const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 export const primaryButton = cn(

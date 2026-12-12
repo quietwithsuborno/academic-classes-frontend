@@ -45,7 +45,7 @@ export async function PolicyPage({ policyKey }: { policyKey: PolicyKey }) {
 
   return (
     <>
-      <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-12 lg:px-6 lg:pt-8 lg:pb-16">
+      <main className="mx-auto max-w-page px-4 pt-5 pb-12 lg:px-6 lg:pt-8 lg:pb-16">
         {/* তিনটা নীতির tab (link, আলাদা page): phone-এ জায়গা না ধরলে পাশে সরে */}
         <nav aria-label={t("tabsLabel")} className="-mx-4 mb-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:mb-5 lg:px-0 [&::-webkit-scrollbar]:hidden">
           <ul className="flex w-max gap-2">
