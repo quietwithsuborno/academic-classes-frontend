@@ -40,9 +40,10 @@ export const routes = {
   answerScript: (examId: string) => `/dashboard/results/${examId}/script`, // দাগানো খাতা (design পরে)
   leaderboard: "/dashboard/leaderboard", //      D-07
   examLeaderboard: (examId: string) => `/dashboard/leaderboard?exam=${examId}`, // D-07, সেই পরীক্ষা বাছাই করা
-  notices: "/dashboard/notices", //              সব নোটিশ (CR-13)
-  notice: (id: string) => `/dashboard/notices/${id}`, // একটা নোটিশ পুরোটা (D-B18)
-  notifications: "/dashboard/notifications", //  ঘণ্টার তালিকা (D-B14)
+  // নোটিশ এখন নোটিফিকেশনের ভেতরে (spec 11 Dec): "সব নোটিশ" = নোটিফিকেশনের তালিকা, একটা নোটিশ = তার পুরো পাতা
+  notices: "/dashboard/notifications", //        D-13
+  notice: (id: string) => `/dashboard/notifications/${id}`, // D-13-এর ভেতরে নোটিশের পুরো পাতা (আগের D-14)
+  notifications: "/dashboard/notifications", //  D-13 ঘণ্টার তালিকা (D-B14)
   profile: "/dashboard/profile", //              D-12 আমার প্রোফাইল (student, portal-এর ভেতরে)
   accountProfile: "/profile", //                 D-12, কোর্স না কেনা user (public header-footer, PF-B09)
   payments: "/payments", //                      C-04 আমার পেমেন্ট (কোর্স না থাকা user-ও দেখে, তাই public, D-178)
@@ -207,6 +208,11 @@ export const portalMoreKeys: PortalNavKey[] = ["courses", "results", "leaderboar
 export const dashboardSettings = {
   /** নোটিশ box-এ সবচেয়ে নতুন কয়টা (D-B18) */
   noticeLimit: 3,
+  /** D-13: নোটিফিকেশনের page-এ প্রথমে কয়টা, "আরো দেখো" চাপলে আরো কয়টা */
+  notificationPageSize: 10,
+  /** D-13: ঘণ্টার ছোট তালিকায় সব না-পড়া, তারপর শেষের কয়টা পড়া; মোট সর্বোচ্চ কয়টা */
+  bellReadCount: 2,
+  bellMaxItems: 6,
   /** "আসন্ন ক্লাস ও পরীক্ষা"-য় সবচেয়ে কাছের কয়টা (D-B23) */
   upcomingLimit: 2,
   /** "চালিয়ে যাও"-তে প্রথম কয়টা কোর্স, বেশি হলে "সব কোর্স দেখো →" (D-B04) */

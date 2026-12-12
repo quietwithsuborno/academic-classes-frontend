@@ -1,5 +1,5 @@
 // Mock: Dashboard (D-01)-এর data — সারাংশের সংখ্যা, নোটিশ, লাইভ ক্লাস/পরীক্ষা, সাম্প্রতিক কার্যক্রম,
-// ঘণ্টার অপঠিত সংখ্যা। সব শুধু student-এর (portal-এ পাহারা আছে, D-135)।
+// (ঘণ্টা আর নোটিশ এখন `notifications.ts`-এ, D-13)। সব শুধু student-এর (portal-এ পাহারা আছে, D-135)।
 // Backend এলে: `/me/dashboard/summary`, `/me/notices`, `/me/live-sessions`, `/me/activities`, `/me/notifications`।
 //
 // সময়গুলো এখনকার সময় থেকে বানানো (যাতে "এখন চলছে" সবসময় চলমান দেখায়), তাই শুধু page-এর
@@ -12,6 +12,7 @@ import { getMockPracticeExams } from "./exams";
 import { countPendingHomework } from "./homework";
 import { mockCoursePosition } from "./leaderboard";
 import { liveCourseSlugs } from "./live-exams";
+import { getMockNoticeList } from "./notifications";
 import { getMockStudentRoutines, routineEntryEnd } from "./routine";
 
 const MINUTE = 60_000;
@@ -38,42 +39,9 @@ export async function getMockDashboardSummary(): Promise<DashboardSummary> {
   };
 }
 
-/** ঘণ্টার অপঠিত সংখ্যা (D-B14, D-B19) — সব ধরনের notification, নোটিশ box-এর চেয়ে বেশি হতে পারে */
-export async function getMockUnreadNotificationCount(): Promise<number> {
-  return (await isSeedStudent()) ? 3 : 1;
-}
-
-/** নোটিশ, নতুন আগে (D-B18) */
+/** নোটিশ, নতুন আগে (D-B18) — D-13-এর নোটিফিকেশনের নোটিশগুলো (spec 11 Dec: নোটিশ নোটিফিকেশনের ভেতরে) */
 export async function getMockNotices(limit: number): Promise<Notice[]> {
-  const now = Date.now();
-  const notices: Notice[] = [
-    {
-      id: "ntc_3",
-      title: { bn: "কালকের ক্লাস রাত ৯টার বদলে ১০টায় হবে", en: "Tomorrow's class moves from 9 PM to 10 PM" },
-      author: { kind: "teacher", teacherName: { bn: "তানভীর হাসান", en: "Tanvir Hasan" }, courseSlug: "ssc-physics-full-course" },
-      publishedAt: new Date(now - HOUR).toISOString(),
-      read: false,
-    },
-    {
-      id: "ntc_2",
-      title: { bn: "শুক্রবার সব কোর্সের ক্লাস বন্ধ থাকবে", en: "All classes are off on Friday" },
-      author: { kind: "admin" },
-      publishedAt: new Date(now - 5 * HOUR).toISOString(),
-      read: false,
-    },
-    {
-      id: "ntc_1",
-      title: { bn: "অধ্যায় ৪-এর নোট আপলোড করা হয়েছে", en: "Chapter 4 notes have been uploaded" },
-      author: { kind: "teacher", teacherName: { bn: "নুসরাত জাহান", en: "Nusrat Jahan" }, courseSlug: "ssc-general-math" },
-      publishedAt: new Date(now - 30 * HOUR).toISOString(),
-      read: true,
-    },
-  ];
-  // Admin-এর সাধারণ নোটিশ সবাই পায়; শিক্ষকের নোটিশ শুধু সেই কোর্সের student
-  const enrolled = new Set((await getMockEnrolledCourses()).map((course) => course.courseSlug));
-  return notices
-    .filter((notice) => notice.author.kind === "admin" || enrolled.has(notice.author.courseSlug))
-    .slice(0, limit);
+  return getMockNoticeList(limit);
 }
 
 /**

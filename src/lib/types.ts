@@ -886,3 +886,44 @@ export interface PolicyDocument {
 // ---------- যোগাযোগ (P-17) ----------
 
 export type ContactTopic = "course" | "payment" | "login" | "refund" | "other";
+
+// ---------- নোটিফিকেশন (D-13; নোটিশ এখন এর ভেতরে, spec 11 Dec) ----------
+
+export type NotificationKind =
+  | "live-class"
+  | "result"
+  | "notice"
+  | "homework-graded"
+  | "homework-due"
+  | "routine-change"
+  | "payment"
+  | "recording"
+  | "new-exam";
+
+/** নোটিশের পুরো পাতা (আগের D-14): লেখা, link, ছবি, ফাইল, জরুরি, বদলানোর সময় */
+export interface NoticeContent {
+  author: Notice["author"];
+  body: LocalizedText;
+  urgent: boolean;
+  /** বদলানো হলে কখন (ISO) */
+  editedAt: string | null;
+  links: { label: LocalizedText; href: string }[];
+  imageUrl: string | null;
+  file: { name: string; sizeBytes: number; url: string } | null;
+}
+
+/** Backend এলে `/me/notifications`; student শুধু নিজের কোর্সের আর "সবার জন্য" নোটিশ পায় */
+export interface AppNotification {
+  id: string;
+  kind: NotificationKind;
+  title: LocalizedText;
+  /** নিচের লাইন ("পদার্থবিজ্ঞান ১ম পত্র · ভেক্টর"); নোটিশে লেখক আর কোর্স থেকে UI বানায় */
+  detail: LocalizedText | null;
+  createdAt: string;
+  read: boolean;
+  /** চাপলে কোথায় (নোটিশে পুরো পাতা) */
+  href: string;
+  /** শুধু চলমান লাইভ ক্লাসে "ক্লাসে ঢোকো" */
+  joinHref: string | null;
+  notice: NoticeContent | null;
+}

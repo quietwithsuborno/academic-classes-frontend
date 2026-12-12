@@ -325,13 +325,14 @@
     },
     "priceChanged": "Price changed",
     "bkashDown": "bKash down",
-    "pagesTitle": "E-books, policies, contact (P-13–P-17)",
+    "pagesTitle": "Page states (P-13–P-17, D-13)",
     "pagesHint": "tap to toggle",
     "pageFlags": {
       "ebooksEmpty": "No e-books",
       "ebookError": "E-book won't open",
       "refundDraft": "Refund policy unpublished",
-      "contactFail": "Message fails"
+      "contactFail": "Message fails",
+      "notificationsError": "Notifications fail"
     }
   },
   "NotFound": {
@@ -1325,5 +1326,42 @@
     "faq": "FAQ",
     "refund": "Refund and Return Policy",
     "newTab": "(opens in a new tab)"
+  },
+  "Notifications": {
+    "pageTitle": "Notifications",
+    "markAll": "Mark all as read",
+    "groups": {
+      "new": "New ({count})",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "older": "Earlier"
+    },
+    "noticePrefix": "Notice: {title}",
+    "urgent": "Urgent",
+    "admin": "Admin",
+    "forEveryone": "For everyone",
+    "unread": "New",
+    "yesterdayAt": "Yesterday, {time}",
+    "joinClass": "Join class",
+    "loadMore": "Show more",
+    "emptyTitle": "No notifications yet",
+    "emptyText": "News about classes, exams, results or homework will show up here.",
+    "errorTitle": "Couldn't load notifications",
+    "errorText": "Check your internet connection and try again.",
+    "retry": "Try again",
+    "allNotifications": "All notifications",
+    "previewLabel": "Latest notifications",
+    "previewEmpty": "No notifications",
+    "notice": {
+      "back": "All notifications",
+      "edited": "Edited {time}",
+      "open": "Open",
+      "openFile": "Open {name}",
+      "imageAlt": "Notice image",
+      "goneTitle": "This notice is no longer here",
+      "goneText": "It was removed, or it isn't for your course.",
+      "goneCta": "See all notifications",
+      "metaTitle": "Notice"
+    }
   }
 }

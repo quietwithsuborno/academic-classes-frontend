@@ -4,11 +4,13 @@ import { PortalSidebar } from "@/components/portal/portal-sidebar";
 import { PortalTabBar } from "@/components/portal/portal-tab-bar";
 import { PortalTopbar } from "@/components/portal/portal-topbar";
 import { PortalWhatsApp } from "@/components/portal/portal-whatsapp";
-import { portalMoreKeys, portalNav, portalTabKeys, routes, siteConfig } from "@/config/site";
+import { buildNotificationRows } from "@/components/notifications/notification-rows";
+import { dashboardSettings, portalMoreKeys, portalNav, portalTabKeys, routes, siteConfig } from "@/config/site";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { formatNumber } from "@/lib/format";
 import { requireStudent } from "@/lib/mock-data/auth";
-import { getMockDashboardSummary, getMockUnreadNotificationCount } from "@/lib/mock-data/dashboard";
+import { getMockDashboardSummary } from "@/lib/mock-data/dashboard";
+import { getMockNotifications } from "@/lib/mock-data/notifications";
 
 // Student portal-এর shell (D-0): উপরের বার, desktop-এ বাম sidebar, mobile/tablet-এ নিচের ভাসমান tab bar,
 // desktop-এ WhatsApp। Public site-এর header/footer/ভাসমান button নেই (`(public)` group-এর বাইরে, D-134)।
@@ -26,14 +28,20 @@ export default async function PortalLayout({ children }: { children: React.React
   const t = await getTranslations("Portal");
   const thero = await getTranslations("Hero");
 
-  const [summary, unreadCount] = await Promise.all([getMockDashboardSummary(), getMockUnreadNotificationCount()]);
+  const [summary, notifications] = await Promise.all([getMockDashboardSummary(), getMockNotifications()]);
+  // ঘণ্টা (D-13): সংখ্যা = সব না-পড়া; ছোট তালিকায় না-পড়া আগে, তারপর শেষের কয়টা পড়া
+  const unreadItems = notifications.filter((item) => !item.read);
+  const unreadCount = unreadItems.length;
+  const readItems = notifications.filter((item) => item.read).slice(0, dashboardSettings.bellReadCount);
+  const bellItems = [...unreadItems, ...readItems].slice(0, dashboardSettings.bellMaxItems);
+  const bellRows = await buildNotificationRows(bellItems, locale);
   const nav = portalNav.map((item) => ({ ...item, label: t(`nav.${item.key}`) }));
   const pick = (keys: string[]) => nav.filter((item) => keys.includes(item.key));
   const homework = summary.homeworkPending;
 
   return (
     <>
-      <PortalTopbar user={user} locale={locale} unreadCount={unreadCount} />
+      <PortalTopbar user={user} locale={locale} unreadCount={unreadCount} bellRows={bellRows} />
       <div className="lg:flex">
         <PortalSidebar items={nav} label={t("studentMenu")} />
         {/* নিচে tab bar-এর জন্য ১০০px ফাঁকা + safe area (D-B16); desktop-এ সাধারণ padding */}

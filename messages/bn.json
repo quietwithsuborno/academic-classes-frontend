@@ -325,13 +325,14 @@
     },
     "priceChanged": "দাম বদলেছে",
     "bkashDown": "bKash বন্ধ",
-    "pagesTitle": "ই-বুক, নীতি, যোগাযোগ (P-13–P-17)",
+    "pagesTitle": "Page-এর অবস্থা (P-13–P-17, D-13)",
     "pagesHint": "চাপলে চালু/বন্ধ",
     "pageFlags": {
       "ebooksEmpty": "ই-বুক নেই",
       "ebookError": "ই-বুক খুলছে না",
       "refundDraft": "রিফান্ড নীতি অপ্রকাশিত",
-      "contactFail": "বার্তা যাচ্ছে না"
+      "contactFail": "বার্তা যাচ্ছে না",
+      "notificationsError": "নোটিফিকেশন আসছে না"
     }
   },
   "NotFound": {
@@ -1325,5 +1326,42 @@
     "faq": "সাধারণ জিজ্ঞাসা",
     "refund": "রিফান্ড ও রিটার্ন নীতি",
     "newTab": "(নতুন tab-এ খোলে)"
+  },
+  "Notifications": {
+    "pageTitle": "নোটিফিকেশন",
+    "markAll": "সব পড়া হয়েছে",
+    "groups": {
+      "new": "নতুন ({count})",
+      "today": "আজ",
+      "yesterday": "গতকাল",
+      "older": "আগের"
+    },
+    "noticePrefix": "নোটিশ: {title}",
+    "urgent": "জরুরি",
+    "admin": "Admin",
+    "forEveryone": "সবার জন্য",
+    "unread": "নতুন",
+    "yesterdayAt": "গতকাল, {time}",
+    "joinClass": "ক্লাসে ঢোকো",
+    "loadMore": "আরো দেখো",
+    "emptyTitle": "এখনো কোনো নোটিফিকেশন নেই",
+    "emptyText": "ক্লাস, পরীক্ষা, রেজাল্ট বা হোমওয়ার্কের খবর এলে এখানে দেখাবে।",
+    "errorTitle": "নোটিফিকেশন আনা যায়নি",
+    "errorText": "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো।",
+    "retry": "আবার চেষ্টা করো",
+    "allNotifications": "সব নোটিফিকেশন",
+    "previewLabel": "নতুন নোটিফিকেশন",
+    "previewEmpty": "কোনো নোটিফিকেশন নেই",
+    "notice": {
+      "back": "সব নোটিফিকেশন",
+      "edited": "বদলানো হয়েছে {time}",
+      "open": "খোলো",
+      "openFile": "{name} খোলো",
+      "imageAlt": "নোটিশের ছবি",
+      "goneTitle": "নোটিশটা আর নেই",
+      "goneText": "এটা সরিয়ে ফেলা হয়েছে, অথবা তোমার কোর্সের জন্য নয়।",
+      "goneCta": "সব নোটিফিকেশন দেখো",
+      "metaTitle": "নোটিশ"
+    }
   }
 }

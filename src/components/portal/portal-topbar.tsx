@@ -1,11 +1,11 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { BellIcon } from "lucide-react";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { ExtraNavLinks } from "@/components/layout/extra-nav-links";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { NotificationBell } from "@/components/notifications/notification-bell";
+import type { NotificationRow } from "@/components/notifications/notification-rows";
 import { routes, siteConfig } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 import { formatNumber } from "@/lib/format";
@@ -19,25 +19,39 @@ export async function PortalTopbar({
   user,
   locale,
   unreadCount,
+  bellRows,
 }: {
   user: AuthUser;
   locale: Locale;
   unreadCount: number;
+  /** ঘণ্টার ছোট তালিকা (desktop hover, D-13) */
+  bellRows: NotificationRow[];
 }) {
   const t = await getTranslations("Portal");
   const th = await getTranslations("Header");
   const thero = await getTranslations("Hero");
+  const tn = await getTranslations("Notifications");
 
   const accountLabels = { trigger: t("profileMenu", { name: user.name }), logout: t("logout") };
   const profile = { href: routes.profile, label: t("myProfile") };
   const bell = (
     <NotificationBell
-      label={
-        unreadCount > 0
-          ? t("notificationsCount", { count: unreadCount, countText: formatNumber(unreadCount, locale) })
-          : t("notifications")
-      }
+      href={routes.notifications}
       countText={unreadCount > 0 ? formatNumber(unreadCount, locale) : null}
+      rows={bellRows}
+      labels={{
+        bell:
+          unreadCount > 0
+            ? t("notificationsCount", { count: unreadCount, countText: formatNumber(unreadCount, locale) })
+            : t("notifications"),
+        title: tn("pageTitle"),
+        markAll: tn("markAll"),
+        all: tn("allNotifications"),
+        empty: tn("previewEmpty"),
+        unread: tn("unread"),
+        urgent: tn("urgent"),
+        joinClass: tn("joinClass"),
+      }}
     />
   );
 
@@ -73,26 +87,5 @@ export async function PortalTopbar({
         <AccountMenu userId={user.id} name={user.name} labels={accountLabels} profile={profile} showName />
       </div>
     </header>
-  );
-}
-
-/** নোটিফিকেশনের ঘণ্টা (D-B14, D-B19): অপঠিত সংখ্যা; চাপলে তালিকার page (design পরে, এখন 404 — D-140) */
-function NotificationBell({ label, countText }: { label: string; countText: string | null }) {
-  return (
-    <Link
-      href={routes.notifications}
-      aria-label={label}
-      className="relative flex size-11 shrink-0 items-center justify-center rounded-md border bg-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    >
-      <BellIcon aria-hidden="true" className="size-[22px]" />
-      {countText && (
-        <span
-          aria-hidden="true"
-          className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground"
-        >
-          {countText}
-        </span>
-      )}
-    </Link>
   );
 }

@@ -74,6 +74,7 @@ export async function MockPanelRoot() {
           ebookError: t("pageFlags.ebookError"),
           refundDraft: t("pageFlags.refundDraft"),
           contactFail: t("pageFlags.contactFail"),
+          notificationsError: t("pageFlags.notificationsError"),
         },
         close: t("close"),
       }}
