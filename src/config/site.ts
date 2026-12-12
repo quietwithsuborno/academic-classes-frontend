@@ -13,6 +13,9 @@ export const routes = {
   mentorDetail: (slug: string) => `/mentors/${slug}`, // P-12
   ebooks: "/ebooks", //                          ই-বুক page
   cart: "/cart", //                              C-01
+  checkout: "/checkout", //                      C-02 চেকআউট
+  manualPayment: (orderId?: string) => `/checkout/manual${orderId ? `?order=${orderId}` : ""}`, // C-03; মেলেনি হলে একই অর্ডারে আবার তথ্য
+  paymentResult: (orderId: string) => `/payment/${orderId}`, // C-04 পেমেন্টের ফল ও অবস্থা
   dashboard: "/dashboard", //                    D-01
   enrolledCourses: "/dashboard/courses", //      D-02
   courseLearn: (slug: string, subjectId?: string) =>
@@ -41,7 +44,7 @@ export const routes = {
   notifications: "/dashboard/notifications", //  ঘণ্টার তালিকা (D-B14)
   profile: "/dashboard/profile", //              D-12 আমার প্রোফাইল (student, portal-এর ভেতরে)
   accountProfile: "/profile", //                 D-12, কোর্স না কেনা user (public header-footer, PF-B09)
-  payments: "/dashboard/payments", //            C-04 আমার পেমেন্ট (এখনো বানানো হয়নি, D-140)
+  payments: "/payments", //                      C-04 আমার পেমেন্ট (কোর্স না থাকা user-ও দেখে, তাই public, D-178)
   privacyPolicy: "/privacy-policy", //           নীতিমালা (footer)
   refundPolicy: "/refund-policy", //             নীতিমালা (footer)
   terms: "/terms", //                            নীতিমালা (footer)
@@ -108,11 +111,14 @@ export const openQuestionConfig = {
   examLeaderboardHref: "#",
   // P-03 (spec 3.4): ম্যানুয়াল পেমেন্ট কত ঘণ্টায় যাচাই হয় — client জানাবেন
   paymentReviewHours: 24,
-  // "পেমেন্টের অবস্থা দেখো" কোথায় যাবে — dashboard-এর পেমেন্ট page এখনো spec-এ নেই
-  paymentStatusHref: routes.dashboard,
+  // P-03-এর "পেমেন্টের অবস্থা দেখো" কোথায় যাবে — C-04 আমার পেমেন্ট (D-178)
+  paymentStatusHref: routes.payments,
   // UI-69: হোমওয়ার্কে কয়টা file আর প্রতিটা কত MB পর্যন্ত
   homeworkMaxFiles: 20,
   homeworkMaxFileMb: 20,
+  // UI-84: ম্যানুয়াল পেমেন্ট কোন নম্বরে, কোন app-এ, Send Money না Payment — client জানাবেন (Admin panel থেকে বদলাবে)
+  manualPaymentNumber: "01700000000",
+  manualPaymentApps: "bKash / Nagad",
 } as const;
 
 // ---------- Mobile-এর ভাসমান ৩টি button (Spec 2.4) ----------

@@ -315,7 +315,16 @@
       "ended": "Ended"
     },
     "chatClosed": "Chat closed",
-    "videoFail": "Video fails"
+    "videoFail": "Video fails",
+    "purchaseTitle": "Purchase (C-01–C-04)",
+    "purchaseHint": "bKash result",
+    "bkashResults": {
+      "paid": "Paid",
+      "checking": "Checking",
+      "failed": "Failed"
+    },
+    "priceChanged": "Price changed",
+    "bkashDown": "bKash down"
   },
   "NotFound": {
     "title": "Page not found",
@@ -1043,5 +1052,159 @@
       "tooFast": "Slow down — one message every {count} seconds.",
       "counter": "{count}/{max}"
     }
+  },
+  "Purchase": {
+    "steps": {
+      "label": "Purchase steps",
+      "cart": "Cart",
+      "payment": "Payment",
+      "done": "Done"
+    },
+    "loginTitle": "Log in first",
+    "loginText": "You need to log in to buy courses and see payments.",
+    "login": "Log in",
+    "howToBuy": "How to buy? Watch the video",
+    "howToBuyTitle": "How to buy a course",
+    "help": "Need help? <link>Message us on WhatsApp</link>",
+    "total": "Total",
+    "cart": {
+      "title": "Cart",
+      "meta": "{grade} · {count} {n, plural, one {lecture} other {lectures}}",
+      "remove": "Remove",
+      "removeLabel": "Remove {title} from cart",
+      "removed": "\"{title}\" was removed from your cart.",
+      "undo": "Undo",
+      "changed": "Price changed, was {price}",
+      "unavailable": "No longer available to buy",
+      "unavailableNote": "Courses that can't be bought now are not counted in the total.",
+      "summary": "Summary",
+      "count": "{count} {n, plural, one {course} other {courses}}",
+      "checkout": "Checkout",
+      "more": "Browse more courses",
+      "emptyTitle": "Your cart is empty",
+      "emptyText": "Add the courses you like to your cart and buy them together.",
+      "browse": "Browse courses"
+    },
+    "checkout": {
+      "title": "Checkout",
+      "how": "How will you pay?",
+      "bkash": "bKash",
+      "fastest": "Fastest",
+      "closed": "Unavailable",
+      "bkashText": "Pay on bKash's page. The course unlocks right away.",
+      "manual": "Manual payment",
+      "manualText": "Send money to our number and submit the details. We verify and unlock within {hours} hours.",
+      "bkashDown": "bKash isn't working right now. Pay manually, or try again in a while.",
+      "order": "Order",
+      "changeCart": "Edit cart",
+      "payBkash": "Pay {amount} with bKash",
+      "goManual": "Next",
+      "terms": "By continuing you accept the <terms>terms</terms> and <refund>refund policy</refund>.",
+      "redirecting": "Taking you to bKash…",
+      "redirectingText": "{amount} · Don't close this page. You'll come back here after paying.",
+      "failed": "Couldn't start the payment. Try again, or pay manually."
+    },
+    "manual": {
+      "title": "Manual payment",
+      "retryTitle": "Submit details again",
+      "back": "Pay another way",
+      "backToStatus": "Back to order",
+      "step1": "Send the money",
+      "step1Text": "Use Send Money from the {apps} app.",
+      "number": "To this number",
+      "amount": "Exactly this amount",
+      "copy": "Copy",
+      "copied": "Copied",
+      "step2": "Give the payment details",
+      "step2Text": "Any one of these is enough.",
+      "kindsLabel": "Which detail you'll give",
+      "kinds": {
+        "transactionId": {
+          "tab": "Transaction ID",
+          "label": "Transaction ID",
+          "placeholder": "e.g. 8N7A6B5C4D",
+          "hint": "You'll find it in the payment SMS or the app's transaction list.",
+          "error": "Enter an 8–12 character Transaction ID"
+        },
+        "sender": {
+          "tab": "Sender number",
+          "label": "The number you sent from",
+          "placeholder": "01XXXXXXXXX",
+          "hint": "",
+          "error": "Enter an 11-digit mobile number"
+        },
+        "lastDigits": {
+          "tab": "Last 3–4 digits",
+          "label": "Last 3 or 4 digits of the sender number",
+          "placeholder": "e.g. 4521",
+          "hint": "",
+          "error": "Enter only 3 or 4 digits"
+        }
+      },
+      "after": "After you submit",
+      "afterText": "we verify and unlock the course within {hours} hours.",
+      "submit": "Submit",
+      "submitting": "Submitting…",
+      "submitHint": "\"Submit\" turns on once you enter a detail.",
+      "failed": "Couldn't submit. Check the details and try again."
+    },
+    "result": {
+      "metaTitle": "Payment {id}",
+      "course": "Course",
+      "amount": "Amount",
+      "method": "Method",
+      "methods": {
+        "bkash": "bKash",
+        "manual": "Manual"
+      },
+      "transactionId": "Transaction ID",
+      "orderId": "Order number",
+      "submittedAt": "Submitted",
+      "status": "Status",
+      "reason": "Reason",
+      "yourProof": "Your details",
+      "paidTitle": "Payment successful!",
+      "paidText": "Your course is unlocked. You can start classes right now.",
+      "checkingTitle": "Matching your payment",
+      "checkingText": "bKash is slow to reply. It usually takes a few minutes; this page will update by itself.",
+      "checkingWarn": "Don't pay again.",
+      "checkingWarnText": "If the money was taken, the course unlocks by itself. It's fine to close this page.",
+      "failedTitle": "Payment didn't go through",
+      "failedText": "The bKash payment wasn't completed or was cancelled. Your courses are still in the cart.",
+      "reviewingTitle": "Details submitted",
+      "reviewingText": "We're matching your payment. The course unlocks within {hours} hours and you'll get a notification.",
+      "rejectedTitle": "Payment not matched",
+      "rejectedText": "We couldn't find a payment matching your details.",
+      "expiredTitle": "Time ran out",
+      "expiredText": "The time to pay for this order has run out. Start again from the cart to buy.",
+      "goCourses": "Go to my courses",
+      "myPayments": "See my payments",
+      "home": "Go home",
+      "retry": "Try again",
+      "payManual": "Pay manually",
+      "resubmit": "Submit details again",
+      "browse": "Browse courses",
+      "goCart": "Go to cart",
+      "notFound": "This order wasn't found."
+    },
+    "status": {
+      "checking": "Matching",
+      "reviewing": "Being verified",
+      "paid": "Successful",
+      "rejected": "Not matched",
+      "failed": "Not paid",
+      "expired": "Expired"
+    },
+    "payments": {
+      "title": "My payments",
+      "rowLabel": "Order {id}",
+      "view": "View",
+      "goClass": "Go to class",
+      "resubmit": "Submit again",
+      "emptyTitle": "No payments yet",
+      "emptyText": "When you buy a course, its status shows here.",
+      "browse": "Browse courses"
+    },
+    "videoClose": "Close"
   }
 }

@@ -4,10 +4,8 @@
 
 import { getMockAccount } from "@/lib/mock-data/auth";
 import { getMockLectureProgress } from "@/lib/mock-data/lecture-progress";
+import { getMockOrders } from "@/lib/mock-data/orders";
 import type { CourseAccess } from "@/lib/types";
-
-/** ম্যানুয়াল পেমেন্ট দিয়েছে, যাচাই বাকি (spec 3.4) — শুধু নমুনা student account-এ */
-const paymentPendingSlugs = ["ssc-chemistry-full-course"];
 
 const noAccess: CourseAccess = { enrolled: false, inCart: false, paymentPending: false, watchedLectureIds: [] };
 
@@ -17,6 +15,10 @@ export async function getMockCourseAccess(courseSlug: string): Promise<CourseAcc
   if (data.enrolled.includes(courseSlug)) {
     return { ...noAccess, enrolled: true, watchedLectureIds: getMockLectureProgress(courseSlug).completed };
   }
-  if (data.account === "student" && paymentPendingSlugs.includes(courseSlug)) return { ...noAccess, paymentPending: true };
+  // ম্যানুয়াল পেমেন্ট দিয়েছে, যাচাই বাকি (spec 3.4, PU-B10), বা bKash-এর উত্তর এখনো আসেনি (PU-B12)
+  const pending = (await getMockOrders()).some(
+    (order) => (order.status === "reviewing" || order.status === "checking") && order.courseSlugs.includes(courseSlug)
+  );
+  if (pending) return { ...noAccess, paymentPending: true };
   return { ...noAccess, inCart: data.cart.includes(courseSlug) };
 }

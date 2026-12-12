@@ -24,7 +24,7 @@ export function CourseFloatingDock({
   const withBuyNow = (list: FloatingDockAction[]) =>
     list.map((action) =>
       action.key === "buyNow"
-        ? { ...action, href: null, onClick: () => buyNow(routes.cart) }
+        ? { ...action, href: null, onClick: () => buyNow(routes.checkout) }
         : action.key === "freeEnroll"
           ? { ...action, href: null, onClick: enrollFree } // card-এর মতোই (D-121)
           : action

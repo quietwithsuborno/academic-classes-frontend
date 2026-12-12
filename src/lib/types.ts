@@ -813,3 +813,34 @@ export interface LiveChatMessage {
   /** কার মেসেজের উত্তর (নাম, "@নাম" দেখায়, LC-B09) */
   replyTo?: string;
 }
+
+/** C-02: bKash (সাথে সাথে) বা ম্যানুয়াল (Admin যাচাই করেন, FR-PAY-03) */
+export type PaymentMethod = "bkash" | "manual";
+
+/**
+ * অর্ডারের অবস্থা (PU-B10–B15): checking = bKash-এর উত্তর এখনো আসেনি (ব্যর্থ দেখায় না); reviewing = ম্যানুয়াল
+ * তথ্য জমা, Admin দেখছেন; paid = সফল; rejected = ম্যানুয়াল মেলেনি; failed = bKash-এ হয়নি; expired = সময় শেষ
+ */
+export type PaymentStatus = "checking" | "reviewing" | "paid" | "rejected" | "failed" | "expired";
+
+/** ম্যানুয়াল পেমেন্টের প্রমাণ: তিনটার যেকোনো একটা (PU-B09) */
+export type ManualProofKind = "transactionId" | "sender" | "lastDigits";
+
+/** Backend এলে `/me/orders`; দাম অর্ডার তৈরির মুহূর্তের, server থেকে (PU-B06) */
+export interface PaymentOrder {
+  /** অর্ডার নম্বর, যেমন "AC-1024" */
+  id: string;
+  courseSlugs: string[];
+  amount: number;
+  method: PaymentMethod;
+  status: PaymentStatus;
+  /** ISO */
+  createdAt: string;
+  /** ম্যানুয়াল তথ্য শেষ কখন জমা (মেলেনি হলে আবার জমা দিলে বদলায়); ISO */
+  submittedAt: string | null;
+  /** bKash-এর Transaction ID (সফল হলে) */
+  transactionId: string | null;
+  proof: { kind: ManualProofKind; value: string } | null;
+  /** Admin-এর লেখা, মেলেনি হলে (PU-B14) */
+  rejectReason: LocalizedText | null;
+}

@@ -6,11 +6,13 @@ import { Popover } from "radix-ui";
 import { FlaskConicalIcon, XIcon } from "lucide-react";
 import type { MockAccount } from "@/lib/mock-data/auth";
 import { MOCK_LIVE_STATES, type MockLiveSettings, type MockLiveState } from "@/lib/mock-data/live-class-state";
+import { MOCK_BKASH_RESULTS, type MockBkashResult, type MockPurchaseSettings } from "@/lib/mock-data/purchase-state";
 import {
   mockResetAll,
   mockResetDeviceChanges,
   mockSetDeviceLimit,
   mockSetLive,
+  mockSetPurchase,
   mockSetLoginAs,
   mockSwitchAccount,
 } from "@/lib/mock-data/mock-panel-actions";
@@ -42,6 +44,11 @@ type MockPanelLabels = {
   liveStates: Record<MockLiveState, string>;
   chatClosed: string;
   videoFail: string;
+  purchaseTitle: string;
+  purchaseHint: string;
+  bkashResults: Record<MockBkashResult, string>;
+  priceChanged: string;
+  bkashDown: string;
   close: string;
 };
 
@@ -96,12 +103,14 @@ export function MockPanel({
   loginAs,
   deviceLimit,
   live,
+  purchase,
   labels,
 }: {
   status: AuthStatus;
   loginAs: MockAccount;
   deviceLimit: boolean;
   live: MockLiveSettings;
+  purchase: MockPurchaseSettings;
   labels: MockPanelLabels;
 }) {
   const router = useRouter();
@@ -227,6 +236,35 @@ export function MockPanel({
               onClick={() => run(() => mockSetLive(live.state, live.chatClosed, !live.videoFail))}
             >
               {labels.videoFail}
+            </Choice>
+          </div>
+
+          <Group title={labels.purchaseTitle} hint={labels.purchaseHint}>
+            {MOCK_BKASH_RESULTS.map((result) => (
+              <Choice
+                key={result}
+                pressed={purchase.bkashResult === result}
+                disabled={isPending}
+                onClick={() => run(() => mockSetPurchase(result, purchase.priceChanged, purchase.bkashDown))}
+              >
+                {labels.bkashResults[result]}
+              </Choice>
+            ))}
+          </Group>
+          <div className="flex gap-2">
+            <Choice
+              pressed={purchase.priceChanged}
+              disabled={isPending}
+              onClick={() => run(() => mockSetPurchase(purchase.bkashResult, !purchase.priceChanged, purchase.bkashDown))}
+            >
+              {labels.priceChanged}
+            </Choice>
+            <Choice
+              pressed={purchase.bkashDown}
+              disabled={isPending}
+              onClick={() => run(() => mockSetPurchase(purchase.bkashResult, purchase.priceChanged, !purchase.bkashDown))}
+            >
+              {labels.bkashDown}
             </Choice>
           </div>
 

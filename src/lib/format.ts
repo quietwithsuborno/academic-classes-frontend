@@ -61,3 +61,9 @@ export function formatTimer(totalSeconds: number, locale: Locale): string {
   const rest = `${two.format(minutes)}:${two.format(seconds)}`;
   return hours > 0 ? `${formatNumber(hours, locale)}:${rest}` : rest;
 }
+
+/** অঙ্কের লেখা (যেমন মোবাইল নম্বর "01700000000") ভাষার অঙ্কে; সামনের ০ থাকে, যা `formatNumber`-এ হারায় */
+export function formatDigits(value: string, locale: Locale): string {
+  if (locale !== "bn") return value;
+  return value.replace(/[0-9]/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
+}

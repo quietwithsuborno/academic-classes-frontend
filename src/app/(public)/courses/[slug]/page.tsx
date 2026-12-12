@@ -138,7 +138,7 @@ async function CourseDetailContent({ params }: Props) {
           ? { kind: "free", labels: { freeEnroll: t("freeEnroll") } }
           : {
               kind: "paid",
-              buyNowHref: routes.cart,
+              buyNowHref: routes.checkout,
               cartHref: routes.cart,
               howToBuyVideo,
               labels: {

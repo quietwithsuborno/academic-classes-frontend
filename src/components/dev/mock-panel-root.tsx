@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { getMockAuth } from "@/lib/mock-data/auth";
 import { getMockLiveSettings } from "@/lib/mock-data/live-class";
+import { getMockPurchaseSettings } from "@/lib/mock-data/orders";
 import { DEVICE_CHANGE_LIMIT, getMockDeviceChangesLeft } from "@/lib/mock-data/devices";
 import { getMockSettings, isMockPanelEnabled } from "@/lib/mock-data/mock-session";
 import { MockPanel } from "./mock-panel";
@@ -9,12 +10,13 @@ import { MockPanel } from "./mock-panel";
 // Root layout-এ; আসল site-এ (production, `MOCK_PANEL` ছাড়া) কিছুই render করে না। লেখা server-এ (D-32)।
 export async function MockPanelRoot() {
   if (!isMockPanelEnabled()) return null;
-  const [t, auth, settings, changesLeft, live] = await Promise.all([
+  const [t, auth, settings, changesLeft, live, purchase] = await Promise.all([
     getTranslations("MockPanel"),
     getMockAuth(),
     getMockSettings(),
     getMockDeviceChangesLeft(),
     getMockLiveSettings(),
+    getMockPurchaseSettings(),
   ]);
   const statusName = { visitor: t("visitor"), user: t("user"), student: t("student") };
 
@@ -24,6 +26,7 @@ export async function MockPanelRoot() {
       loginAs={settings.loginAs}
       deviceLimit={settings.deviceLimit}
       live={live}
+      purchase={purchase}
       labels={{
         trigger: t("trigger"),
         triggerLabel: t("triggerLabel"),
@@ -56,6 +59,11 @@ export async function MockPanelRoot() {
         },
         chatClosed: t("chatClosed"),
         videoFail: t("videoFail"),
+        purchaseTitle: t("purchaseTitle"),
+        purchaseHint: t("purchaseHint"),
+        bkashResults: { paid: t("bkashResults.paid"), checking: t("bkashResults.checking"), failed: t("bkashResults.failed") },
+        priceChanged: t("priceChanged"),
+        bkashDown: t("bkashDown"),
         close: t("close"),
       }}
     />

@@ -315,7 +315,16 @@
       "ended": "শেষ"
     },
     "chatClosed": "চ্যাট বন্ধ",
-    "videoFail": "ভিডিও আসছে না"
+    "videoFail": "ভিডিও আসছে না",
+    "purchaseTitle": "কেনা (C-01–C-04)",
+    "purchaseHint": "bKash চাপলে কী ফল",
+    "bkashResults": {
+      "paid": "সফল",
+      "checking": "মেলানো হচ্ছে",
+      "failed": "হয়নি"
+    },
+    "priceChanged": "দাম বদলেছে",
+    "bkashDown": "bKash বন্ধ"
   },
   "NotFound": {
     "title": "এই পেজটি পাওয়া যায়নি",
@@ -1043,5 +1052,159 @@
       "tooFast": "একটু থামো, {count} সেকেন্ড পরপর একটা মেসেজ পাঠানো যায়।",
       "counter": "{count}/{max}"
     }
+  },
+  "Purchase": {
+    "steps": {
+      "label": "কেনার ধাপ",
+      "cart": "কার্ট",
+      "payment": "পেমেন্ট",
+      "done": "শেষ"
+    },
+    "loginTitle": "আগে লগইন করো",
+    "loginText": "কোর্স কিনতে আর পেমেন্ট দেখতে লগইন লাগবে।",
+    "login": "লগইন করো",
+    "howToBuy": "কীভাবে কিনবে? ভিডিও দেখো",
+    "howToBuyTitle": "কীভাবে কোর্স কিনবে",
+    "help": "সাহায্য লাগবে? <link>WhatsApp করো</link>",
+    "total": "মোট",
+    "cart": {
+      "title": "কার্ট",
+      "meta": "{grade} · {count}টি লেকচার",
+      "remove": "সরাও",
+      "removeLabel": "{title} কার্ট থেকে সরাও",
+      "removed": "\"{title}\" কার্ট থেকে সরানো হয়েছে।",
+      "undo": "ফিরিয়ে আনো",
+      "changed": "দাম বদলেছে, আগে ছিল {price}",
+      "unavailable": "এখন আর কেনা যাচ্ছে না",
+      "unavailableNote": "যে কোর্স এখন কেনা যাচ্ছে না, তা মোট দামে ধরা হয়নি।",
+      "summary": "হিসাব",
+      "count": "{count}টি কোর্স",
+      "checkout": "চেকআউট করো",
+      "more": "আরো কোর্স দেখো",
+      "emptyTitle": "তোমার কার্ট ফাঁকা",
+      "emptyText": "পছন্দের কোর্স কার্টে যোগ করো, একসাথে কিনতে পারবে।",
+      "browse": "কোর্স দেখো"
+    },
+    "checkout": {
+      "title": "চেকআউট",
+      "how": "কীভাবে টাকা দেবে?",
+      "bkash": "bKash",
+      "fastest": "সবচেয়ে দ্রুত",
+      "closed": "এখন বন্ধ",
+      "bkashText": "bKash-এর page-এ টাকা দাও। কোর্স সাথে সাথে চালু।",
+      "manual": "ম্যানুয়াল পেমেন্ট",
+      "manualText": "আমাদের নম্বরে টাকা পাঠিয়ে তথ্য দাও। {hours} ঘণ্টার মধ্যে যাচাই করে কোর্স চালু।",
+      "bkashDown": "bKash এখন কাজ করছে না। ম্যানুয়াল পেমেন্ট করো, অথবা কিছুক্ষণ পর আবার চেষ্টা করো।",
+      "order": "অর্ডার",
+      "changeCart": "কার্ট বদলাও",
+      "payBkash": "bKash-এ {amount} দাও",
+      "goManual": "পরের ধাপ",
+      "terms": "এগোলে তুমি <terms>শর্তাবলি</terms> ও <refund>রিফান্ড নীতি</refund> মেনে নিচ্ছ।",
+      "redirecting": "bKash-এ নিয়ে যাচ্ছি…",
+      "redirectingText": "{amount} · Page বন্ধ কোরো না। টাকা দেওয়ার পর নিজে থেকে এখানে ফিরে আসবে।",
+      "failed": "পেমেন্ট শুরু করা গেল না। আবার চেষ্টা করো, বা ম্যানুয়াল পেমেন্ট করো।"
+    },
+    "manual": {
+      "title": "ম্যানুয়াল পেমেন্ট",
+      "retryTitle": "আবার তথ্য দাও",
+      "back": "অন্যভাবে টাকা দেব",
+      "backToStatus": "অর্ডারে ফিরে যাও",
+      "step1": "টাকা পাঠাও",
+      "step1Text": "{apps} app থেকে Send Money করো।",
+      "number": "এই নম্বরে",
+      "amount": "ঠিক এত টাকা",
+      "copy": "কপি",
+      "copied": "কপি হয়েছে",
+      "step2": "পেমেন্টের তথ্য দাও",
+      "step2Text": "যেকোনো একটা দিলেই হবে।",
+      "kindsLabel": "কোন তথ্য দেবে",
+      "kinds": {
+        "transactionId": {
+          "tab": "Transaction ID",
+          "label": "Transaction ID",
+          "placeholder": "যেমন 8N7A6B5C4D",
+          "hint": "টাকা পাঠানোর SMS বা app-এর লেনদেনের তালিকায় পাবে।",
+          "error": "৮–১২ অক্ষরের Transaction ID দাও"
+        },
+        "sender": {
+          "tab": "পাঠানোর নম্বর",
+          "label": "যে নম্বর থেকে টাকা পাঠিয়েছ",
+          "placeholder": "01XXXXXXXXX",
+          "hint": "",
+          "error": "১১ অঙ্কের মোবাইল নম্বর দাও"
+        },
+        "lastDigits": {
+          "tab": "নম্বরের শেষ ৩–৪ অঙ্ক",
+          "label": "পাঠানোর নম্বরের শেষ ৩ বা ৪ অঙ্ক",
+          "placeholder": "যেমন 4521",
+          "hint": "",
+          "error": "শুধু ৩ বা ৪টা অঙ্ক দাও"
+        }
+      },
+      "after": "জমা দেওয়ার পর",
+      "afterText": "{hours} ঘণ্টার মধ্যে যাচাই করে কোর্স চালু করা হবে।",
+      "submit": "জমা দাও",
+      "submitting": "জমা হচ্ছে…",
+      "submitHint": "তথ্য লিখলে \"জমা দাও\" চালু হবে।",
+      "failed": "জমা দেওয়া গেল না। তথ্য দেখে আবার চেষ্টা করো।"
+    },
+    "result": {
+      "metaTitle": "পেমেন্ট {id}",
+      "course": "কোর্স",
+      "amount": "টাকা",
+      "method": "উপায়",
+      "methods": {
+        "bkash": "bKash",
+        "manual": "ম্যানুয়াল"
+      },
+      "transactionId": "Transaction ID",
+      "orderId": "অর্ডার নম্বর",
+      "submittedAt": "জমা দিয়েছ",
+      "status": "অবস্থা",
+      "reason": "কারণ",
+      "yourProof": "তোমার দেওয়া তথ্য",
+      "paidTitle": "পেমেন্ট সফল!",
+      "paidText": "তোমার কোর্স চালু হয়েছে। এখনই ক্লাস শুরু করতে পারো।",
+      "checkingTitle": "পেমেন্ট মেলানো হচ্ছে",
+      "checkingText": "bKash থেকে উত্তর আসতে দেরি হচ্ছে। সাধারণত কয়েক মিনিট লাগে, এই page নিজে থেকে বদলে যাবে।",
+      "checkingWarn": "আবার টাকা দিও না।",
+      "checkingWarnText": "টাকা কেটে থাকলে কোর্স নিজে থেকেই চালু হবে। Page বন্ধ করলেও সমস্যা নেই।",
+      "failedTitle": "পেমেন্ট হয়নি",
+      "failedText": "bKash-এ পেমেন্ট শেষ হয়নি বা বাতিল হয়েছে। তোমার কোর্স কার্টেই আছে।",
+      "reviewingTitle": "তথ্য জমা হয়েছে",
+      "reviewingText": "আমরা পেমেন্ট মিলিয়ে দেখছি। {hours} ঘণ্টার মধ্যে কোর্স চালু হবে, তখন notification পাবে।",
+      "rejectedTitle": "পেমেন্ট মেলেনি",
+      "rejectedText": "তোমার দেওয়া তথ্যের সাথে কোনো পেমেন্ট পাওয়া যায়নি।",
+      "expiredTitle": "সময় শেষ",
+      "expiredText": "এই অর্ডারের পেমেন্টের সময় শেষ হয়ে গেছে। কিনতে চাইলে আবার কার্ট থেকে শুরু করো।",
+      "goCourses": "আমার কোর্সে যাও",
+      "myPayments": "আমার পেমেন্ট দেখো",
+      "home": "হোমে যাও",
+      "retry": "আবার চেষ্টা করো",
+      "payManual": "ম্যানুয়াল পেমেন্ট করো",
+      "resubmit": "আবার তথ্য দাও",
+      "browse": "কোর্সসমূহ দেখো",
+      "goCart": "কার্টে যাও",
+      "notFound": "এই অর্ডার পাওয়া যায়নি।"
+    },
+    "status": {
+      "checking": "মেলানো হচ্ছে",
+      "reviewing": "যাচাই চলছে",
+      "paid": "সফল",
+      "rejected": "মেলেনি",
+      "failed": "পেমেন্ট হয়নি",
+      "expired": "সময় শেষ"
+    },
+    "payments": {
+      "title": "আমার পেমেন্ট",
+      "rowLabel": "অর্ডার {id}",
+      "view": "দেখো",
+      "goClass": "ক্লাসে যাও",
+      "resubmit": "আবার তথ্য দাও",
+      "emptyTitle": "এখনো কোনো পেমেন্ট নেই",
+      "emptyText": "কোর্স কিনলে এখানে তার অবস্থা দেখতে পাবে।",
+      "browse": "কোর্স দেখো"
+    },
+    "videoClose": "বন্ধ করো"
   }
 }

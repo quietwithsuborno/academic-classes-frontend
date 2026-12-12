@@ -21,6 +21,7 @@ import {
 import { MOCK_DEVICE_CHANGES_COOKIE } from "./devices";
 import { MOCK_HOMEWORK_COOKIE_PREFIX } from "./homework";
 import { MOCK_LIVE_COOKIE } from "./live-class-state";
+import { MOCK_ORDERS_COOKIE, MOCK_PURCHASE_COOKIE } from "./purchase-state";
 import { MOCK_PROFILE_COOKIE, mockProfileSeed } from "./profile";
 
 export const mockCookieOptions = { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true } as const;
@@ -59,6 +60,8 @@ export async function setMockAccountCookies(account: MockAccount, { profilePopup
   store.set(MOCK_AUTH_COOKIE, account, mockCookieOptions);
   store.set(MOCK_ENROLLED_COOKIE, seed.enrolled.join(","), mockCookieOptions);
   store.set(MOCK_CART_COOKIE, seed.cart.join(","), mockCookieOptions);
+  // অর্ডার: cookie না থাকলে account-এর নমুনা (`orders.ts`)
+  store.delete(MOCK_ORDERS_COOKIE);
   store.set(
     MOCK_PROFILE_COOKIE,
     JSON.stringify({ ...profile, popupPending: profilePopup && profile.popupPending }),
@@ -70,7 +73,7 @@ export async function setMockAccountCookies(account: MockAccount, { profilePopup
 /** Logout: account-এর cookie মোছে; device-এর বাকি আর setting থাকে (A-B23) */
 export async function clearMockAccountCookies() {
   const store = await cookies();
-  for (const name of [MOCK_AUTH_COOKIE, MOCK_ENROLLED_COOKIE, MOCK_CART_COOKIE, MOCK_PROFILE_COOKIE]) store.delete(name);
+  for (const name of [MOCK_AUTH_COOKIE, MOCK_ENROLLED_COOKIE, MOCK_CART_COOKIE, MOCK_PROFILE_COOKIE, MOCK_ORDERS_COOKIE]) store.delete(name);
   for (const { name } of store.getAll()) if (name.startsWith(MOCK_HOMEWORK_COOKIE_PREFIX)) store.delete(name);
 }
 
@@ -78,5 +81,5 @@ export async function clearMockAccountCookies() {
 export async function clearAllMockCookies() {
   await clearMockAccountCookies();
   const store = await cookies();
-  for (const name of [MOCK_DEVICE_CHANGES_COOKIE, MOCK_LOGIN_AS_COOKIE, MOCK_DEVICE_LIMIT_COOKIE, MOCK_LIVE_COOKIE]) store.delete(name);
+  for (const name of [MOCK_DEVICE_CHANGES_COOKIE, MOCK_LOGIN_AS_COOKIE, MOCK_DEVICE_LIMIT_COOKIE, MOCK_LIVE_COOKIE, MOCK_PURCHASE_COOKIE]) store.delete(name);
 }

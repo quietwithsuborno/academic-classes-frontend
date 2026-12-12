@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { isMockAccount } from "./auth";
 import { DEVICE_CHANGE_LIMIT, MOCK_DEVICE_CHANGES_COOKIE } from "./devices";
 import { MOCK_LIVE_COOKIE, isMockLiveState, serializeMockLive } from "./live-class-state";
+import { MOCK_PURCHASE_COOKIE, isMockBkashResult, serializeMockPurchase } from "./purchase-state";
 import {
   MOCK_DEVICE_LIMIT_COOKIE,
   MOCK_LOGIN_AS_COOKIE,
@@ -56,6 +57,16 @@ export async function mockSetLive(state: string, chatClosed: boolean, videoFail:
   (await cookies()).set(
     MOCK_LIVE_COOKIE,
     serializeMockLive({ state, chatClosed: chatClosed === true, videoFail: videoFail === true }),
+    settingOptions
+  );
+}
+
+/** C-01–C-04 (client-কে সব screen দেখাতে): bKash-এর ফল, দাম বদলেছে, bKash বন্ধ */
+export async function mockSetPurchase(bkashResult: string, priceChanged: boolean, bkashDown: boolean): Promise<void> {
+  if (!isMockPanelEnabled() || !isMockBkashResult(bkashResult)) return;
+  (await cookies()).set(
+    MOCK_PURCHASE_COOKIE,
+    serializeMockPurchase({ bkashResult, priceChanged: priceChanged === true, bkashDown: bkashDown === true }),
     settingOptions
   );
 }
