@@ -325,14 +325,16 @@
     },
     "priceChanged": "দাম বদলেছে",
     "bkashDown": "bKash বন্ধ",
-    "pagesTitle": "Page-এর অবস্থা (P-13–P-17, D-13)",
+    "pagesTitle": "Page-এর অবস্থা (P-13–P-17, D-13, D-16)",
     "pagesHint": "চাপলে চালু/বন্ধ",
     "pageFlags": {
       "ebooksEmpty": "ই-বুক নেই",
       "ebookError": "ই-বুক খুলছে না",
       "refundDraft": "রিফান্ড নীতি অপ্রকাশিত",
       "contactFail": "বার্তা যাচ্ছে না",
-      "notificationsError": "নোটিফিকেশন আসছে না"
+      "notificationsError": "নোটিফিকেশন আসছে না",
+      "scriptGone": "খাতা মুছে গেছে",
+      "scriptPageError": "খাতার পাতা আসছে না"
     }
   },
   "NotFound": {
@@ -767,7 +769,8 @@
       "pdf": "প্রশ্নের PDF খোলো"
     },
     "filesDialog": {
-      "title": "জমা দেওয়া file"
+      "title": "জমা দেওয়া file",
+      "view": "খাতাটা দেখো"
     }
   },
   "CourseLearn": {
@@ -1363,5 +1366,50 @@
       "goneCta": "সব নোটিফিকেশন দেখো",
       "metaTitle": "নোটিশ"
     }
+  },
+  "Script": {
+    "metaTitle": "দাগানো খাতা",
+    "back": "ফিরে যাও",
+    "examSubtitle": "CQ · {course}",
+    "homeworkSubtitle": "{course} · দেখা হয়েছে {date}",
+    "pendingSubtitle": "{course} · জমা দিয়েছ {date}",
+    "scoreLabel": "মোট নম্বর {score}/{total}",
+    "download": "PDF ডাউনলোড",
+    "downloadLabel": "দাগসহ খাতার PDF ডাউনলোড",
+    "pages": "খাতার পাতা",
+    "pageN": "পাতা {n}",
+    "pageOf": "পাতা {n}/{total}",
+    "prevPage": "আগের পাতা",
+    "nextPage": "পরের পাতা",
+    "zoomIn": "বড় করো",
+    "zoomOut": "ছোট করো",
+    "zoomLevel": "বড় করার মাত্রা",
+    "teacherMarks": "শিক্ষকের দাগ",
+    "pinchHint": "আঙুল দিয়ে বড় করো",
+    "pageImageAlt": "তোমার খাতার পাতা {n}",
+    "commentMarker": "মন্তব্য {n}",
+    "marksTitle": "নম্বর",
+    "questionN": "প্রশ্ন {n}",
+    "questionHere": "প্রশ্ন {n} (এই পাতায়)",
+    "cqTotal": "CQ মোট",
+    "pageComments": "এই পাতার মন্তব্য ({count})",
+    "noPageComments": "এই পাতায় কোনো মন্তব্য নেই।",
+    "hiddenNote": "শিক্ষকের দাগ ও মন্তব্য লুকানো আছে।",
+    "teacherComment": "শিক্ষকের মন্তব্য",
+    "commentsButton": "মন্তব্য ({count})",
+    "sheetTitle": "নম্বর ও মন্তব্য",
+    "close": "বন্ধ করো",
+    "askWhatsapp": "নম্বর নিয়ে প্রশ্ন? WhatsApp করো",
+    "whatsappText": "আসসালামু আলাইকুম, \"{title}\"-এর নম্বর নিয়ে একটা প্রশ্ন আছে।",
+    "pendingTitle": "তোমার জমা দেওয়া খাতা",
+    "pendingText": "শিক্ষক এখনো খাতা দেখেননি।",
+    "pendingNote": "দেখা হলে notification পাবে। জমার পর খাতা বদলানো যায় না।",
+    "pageErrorTitle": "এই পাতাটা আনা যায়নি",
+    "pageErrorText": "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো।",
+    "retry": "আবার চেষ্টা করো",
+    "goneTitle": "খাতাটা আর রাখা নেই",
+    "goneText": "পুরোনো খাতা {years, plural, other {# বছর}} পর মুছে যায়। তোমার নম্বর ও মার্কশিট ঠিকই আছে।",
+    "goneExamCta": "মার্কশিট দেখো",
+    "goneHomeworkCta": "হোমওয়ার্কে ফেরো"
   }
 }

@@ -131,6 +131,10 @@ export const openQuestionConfig = {
   mapEmbedUrl: null as string | null,
   // P-13: প্রথমে কয়টা ই-বুক, বাকি "আরো ই-বুক দেখুন"-এ
   ebooksInitialCount: 8,
+  /** D-16: পুরোনো খাতা কত বছর রাখা হয় (CR-03 hold; spec-এর অস্থায়ী [১ বছর]) */
+  scriptKeepYears: 1,
+  /** D-16: desktop-এ বড় করার ধাপ (%) */
+  scriptZoomSteps: [100, 125, 150, 200, 300],
 } as const;
 
 // ---------- Mobile-এর ভাসমান ৩টি button (Spec 2.4) ----------

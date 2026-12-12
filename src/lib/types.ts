@@ -927,3 +927,50 @@ export interface AppNotification {
   joinHref: string | null;
   notice: NoticeContent | null;
 }
+
+// ---------- D-16 দাগানো খাতা ----------
+
+/** শিক্ষকের লাল দাগ; অবস্থান পাতার % (০–১০০), যাতে যেকোনো zoom-এ ঠিক জায়গায় থাকে */
+export type ScriptMark =
+  | { kind: "tick" | "cross"; x: number; y: number }
+  | { kind: "underline"; x: number; y: number; width: number }
+  | { kind: "circle"; x: number; y: number; width: number; height: number }
+  | { kind: "score"; x: number; y: number; value: number };
+
+/** নম্বর দেওয়া গোল চিহ্নের মন্তব্য; লেখা শিক্ষকের নিজের ভাষায় (D-40) */
+export interface ScriptComment {
+  number: number;
+  x: number;
+  y: number;
+  text: string;
+}
+
+export interface ScriptPage {
+  number: number;
+  imageUrl: string;
+  /** এই পাতায় কোন CQ প্রশ্নের উত্তর (পরীক্ষায় নম্বরের তালিকায় highlight) */
+  questionNumber: number | null;
+  marks: ScriptMark[];
+  comments: ScriptComment[];
+}
+
+/** একটা খাতা: পরীক্ষার CQ বা হোমওয়ার্ক। Backend এলে `/me/scripts/:kind/:id`; শুধু যার খাতা সে পায় */
+export interface MarkedScript {
+  kind: "exam" | "homework";
+  id: string;
+  courseSlug: string;
+  title: LocalizedText;
+  /** "reviewed" = দাগ ও নম্বর আছে; "pending" = শুধু জমা দেওয়া খাতা; "gone" = পুরোনো খাতা মুছে গেছে (নম্বর থাকে) */
+  status: "reviewed" | "pending" | "gone";
+  submittedAt: string;
+  reviewedAt: string | null;
+  score: number | null;
+  totalMarks: number;
+  /** শুধু পরীক্ষায় */
+  questions: { number: number; score: number; totalMarks: number }[] | null;
+  teacherComment: string | null;
+  teacherName: LocalizedText | null;
+  pages: ScriptPage[];
+  /** দাগসহ PDF */
+  pdfUrl: string | null;
+}

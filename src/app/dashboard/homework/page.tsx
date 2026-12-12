@@ -79,6 +79,7 @@ async function HomeworkContent({ searchParams }: Props) {
             count: n(submission.files.length),
           }),
           files: submission.files.map((file) => ({ name: file.name, size: formatFileSize(file.sizeBytes, locale) })),
+          scriptHref: routes.homeworkScript(item.id),
           review: review
             ? {
                 score: n(review.score),
@@ -116,6 +117,7 @@ async function HomeworkContent({ searchParams }: Props) {
         questionTitle: t("questionDialog.title"),
         questionPdf: t("questionDialog.pdf"),
         filesTitle: t("filesDialog.title"),
+        filesView: t("filesDialog.view"),
         card: {
           days: t.raw("left.days"),
           hours: t.raw("left.hours"),

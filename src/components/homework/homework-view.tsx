@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CircleCheckIcon, FileIcon, FileTextIcon } from "lucide-react";
 import { CourseSubjectFilter, type FilterCourse, type FilterLabels } from "@/components/portal/course-subject-filter";
 import { EmptyNote, LoadMoreButton } from "@/components/portal/load-more-button";
@@ -32,6 +33,8 @@ export type HomeworkLabels = {
   questionTitle: string;
   questionPdf: string;
   filesTitle: string;
+  /** "খাতাটা দেখো" (D-16) */
+  filesView: string;
   card: CardLabels;
   submit: SubmitLabels;
 };
@@ -212,6 +215,12 @@ export function HomeworkView({
                 </li>
               ))}
             </ul>
+            {dialog.item.submission && (
+              <Link href={dialog.item.submission.scriptHref} className={outlineButton}>
+                <FileTextIcon aria-hidden="true" className="size-[18px]" />
+                {labels.filesView}
+              </Link>
+            )}
           </div>
         )}
       </HomeworkDialog>

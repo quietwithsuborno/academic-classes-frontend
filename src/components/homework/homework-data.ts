@@ -16,6 +16,8 @@ export type HomeworkItem = {
     at: number;
     text: string;
     files: { name: string; size: string }[];
+    /** D-16-এ নিজের জমা দেওয়া খাতা (দেখা না হলে শুধু পাতা, দেখা হলে দাগসহ) */
+    scriptHref: string;
     /** null = দেখা হচ্ছে */
     review: { score: string; total: string; scoreLabel: string; scriptHref: string | null; comment: string | null } | null;
   } | null;

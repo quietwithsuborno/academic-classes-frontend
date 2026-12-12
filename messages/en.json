@@ -325,14 +325,16 @@
     },
     "priceChanged": "Price changed",
     "bkashDown": "bKash down",
-    "pagesTitle": "Page states (P-13–P-17, D-13)",
+    "pagesTitle": "Page states (P-13–P-17, D-13, D-16)",
     "pagesHint": "tap to toggle",
     "pageFlags": {
       "ebooksEmpty": "No e-books",
       "ebookError": "E-book won't open",
       "refundDraft": "Refund policy unpublished",
       "contactFail": "Message fails",
-      "notificationsError": "Notifications fail"
+      "notificationsError": "Notifications fail",
+      "scriptGone": "Script deleted",
+      "scriptPageError": "Script page fails"
     }
   },
   "NotFound": {
@@ -767,7 +769,8 @@
       "pdf": "Open the question PDF"
     },
     "filesDialog": {
-      "title": "Submitted files"
+      "title": "Submitted files",
+      "view": "View your script"
     }
   },
   "CourseLearn": {
@@ -1363,5 +1366,50 @@
       "goneCta": "See all notifications",
       "metaTitle": "Notice"
     }
+  },
+  "Script": {
+    "metaTitle": "Marked script",
+    "back": "Go back",
+    "examSubtitle": "CQ · {course}",
+    "homeworkSubtitle": "{course} · Checked {date}",
+    "pendingSubtitle": "{course} · Submitted {date}",
+    "scoreLabel": "Total score {score}/{total}",
+    "download": "Download PDF",
+    "downloadLabel": "Download the marked script as PDF",
+    "pages": "Script pages",
+    "pageN": "Page {n}",
+    "pageOf": "Page {n}/{total}",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomLevel": "Zoom level",
+    "teacherMarks": "Teacher's marks",
+    "pinchHint": "Pinch to zoom",
+    "pageImageAlt": "Page {n} of your script",
+    "commentMarker": "Comment {n}",
+    "marksTitle": "Marks",
+    "questionN": "Question {n}",
+    "questionHere": "Question {n} (this page)",
+    "cqTotal": "CQ total",
+    "pageComments": "Comments on this page ({count})",
+    "noPageComments": "No comments on this page.",
+    "hiddenNote": "Teacher's marks and comments are hidden.",
+    "teacherComment": "Teacher's comment",
+    "commentsButton": "Comments ({count})",
+    "sheetTitle": "Marks and comments",
+    "close": "Close",
+    "askWhatsapp": "Question about your marks? WhatsApp us",
+    "whatsappText": "Hello, I have a question about my marks in \"{title}\".",
+    "pendingTitle": "Your submitted script",
+    "pendingText": "Your teacher hasn't checked it yet.",
+    "pendingNote": "You'll get a notification once it's checked. A submitted script can't be changed.",
+    "pageErrorTitle": "Couldn't load this page",
+    "pageErrorText": "Check your internet connection and try again.",
+    "retry": "Try again",
+    "goneTitle": "This script is no longer kept",
+    "goneText": "Old scripts are deleted after {years, plural, one {# year} other {# years}}. Your marks and marksheet are still here.",
+    "goneExamCta": "See marksheet",
+    "goneHomeworkCta": "Back to homework"
   }
 }
