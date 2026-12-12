@@ -22,8 +22,9 @@ export async function ChapterList({ data, subject }: { data: LoadedCourse; subje
 
   return (
     <section aria-labelledby="subject-title" className="flex flex-col gap-3 lg:gap-3.5">
+      {/* শিরোনাম "লেকচারসমূহ" (developer, 12 Dec, D-197); বিষয়ের নাম উপরের box-এ লেকচারের অবস্থানে থাকে */}
       <h2 id="subject-title" className="text-lg font-bold lg:text-[22px]">
-        {localize(subject.name, locale)}
+        {t("lectureList")}
       </h2>
       {subject.chapters.length === 0 && (
         <p className="rounded-xl border border-dashed px-4 py-8 text-center text-muted-foreground">{t("noChapters")}</p>

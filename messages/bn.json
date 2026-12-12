@@ -349,7 +349,7 @@
     "otherLinks": "অন্যান্য",
     "nav": {
       "dashboard": "ড্যাশবোর্ড",
-      "courses": "আমার কোর্স",
+      "courses": "তোমার কোর্স",
       "routine": "রুটিন",
       "exams": "পরীক্ষা",
       "homework": "হোমওয়ার্ক",
@@ -873,7 +873,12 @@
       "ended": "শেষ হয়েছে",
       "count": "{count}টি",
       "lectureValue": "{count}টি · {hours} ঘণ্টা"
-    }
+    },
+    "lastWatched": "তোমার সর্বশেষ দেখা ক্লাস",
+    "firstClass": "তোমার প্রথম ক্লাস",
+    "rewatch": "পুনরায় দেখো",
+    "startWatching": "দেখা শুরু করো",
+    "lectureList": "লেকচারসমূহ"
   },
   "Profile": {
     "title": "আমার প্রোফাইল",

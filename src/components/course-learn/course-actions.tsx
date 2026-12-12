@@ -84,39 +84,49 @@ export async function CourseActions({ data, subject }: { data: LoadedCourse; sub
     );
   }
 
-  const target = resumeTarget(learning, subject, now);
-  const unpublished = target !== null && lectureStatus(learning, subject, target.lecture, now) === "scheduled";
+  // রেকর্ডেড কোর্স (developer, 12 Dec, D-197): উপরে "তোমার সর্বশেষ দেখা ক্লাস" + কোন লেকচার, button "পুনরায় দেখো"
+  // (সেই লেকচার, যেখানে থেমেছিল)। কিছুই দেখা না হলে প্রথম লেকচার: "তোমার প্রথম ক্লাস" + "দেখা শুরু করো"।
   const last = lecturesOf(subject).find(({ lecture }) => lecture.id === subject.lastLectureId);
+  const target = last ?? resumeTarget(learning, subject, now);
+  const unpublished = target !== null && lectureStatus(learning, subject, target.lecture, now) === "scheduled";
   const label = target && (
     <>
       <PlayIcon aria-hidden="true" className="size-[18px] shrink-0" />
-      {positionText(t, data, subject, target)}
+      {t(last ? "rewatch" : "startWatching")}
     </>
   );
   return (
-    <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-2 md:grid-cols-[minmax(0,420px)_200px] md:gap-3">
-      {target && unpublished && (
-        // পরের লেকচার প্রকাশ হয়নি: D-10-এ না গিয়ে prompt (CC-B06)
-        <NoticeButton
-          className={bigButton}
-          notice={lectureNotice(t, data, subject, target, {
-            action: last
-              ? {
-                  href: routes.lecture(course.slug, last.lecture.id),
-                  label: t("notice.rewatch", { number: formatNumber(last.lectureNumber, locale) }),
-                }
-              : null,
-          })}
-        >
-          {label}
-        </NoticeButton>
+    <>
+      {target && (
+        <div className="flex flex-col gap-0.5">
+          <p className="text-sm text-muted-foreground lg:text-[15px]">{t(last ? "lastWatched" : "firstClass")}</p>
+          <p className="text-lg leading-snug font-bold lg:text-[22px]">{positionText(t, data, subject, target)}</p>
+        </div>
       )}
-      {target && !unpublished && (
-        <Link href={routes.lecture(course.slug, target.lecture.id, target.lecture.resumeAtSeconds)} className={bigButton}>
-          {label}
-        </Link>
-      )}
-      {details}
-    </div>
+      <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-2 md:grid-cols-[minmax(0,420px)_200px] md:gap-3">
+        {target && unpublished && (
+          // পরের লেকচার প্রকাশ হয়নি: D-10-এ না গিয়ে prompt (CC-B06)
+          <NoticeButton
+            className={bigButton}
+            notice={lectureNotice(t, data, subject, target, {
+              action: last
+                ? {
+                    href: routes.lecture(course.slug, last.lecture.id),
+                    label: t("notice.rewatch", { number: formatNumber(last.lectureNumber, locale) }),
+                  }
+                : null,
+            })}
+          >
+            {label}
+          </NoticeButton>
+        )}
+        {target && !unpublished && (
+          <Link href={routes.lecture(course.slug, target.lecture.id, target.lecture.resumeAtSeconds)} className={bigButton}>
+            {label}
+          </Link>
+        )}
+        {details}
+      </div>
+    </>
   );
 }

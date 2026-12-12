@@ -873,7 +873,12 @@
       "ended": "Ended",
       "count": "{count}",
       "lectureValue": "{count} · {hours} hours"
-    }
+    },
+    "lastWatched": "Your last watched class",
+    "firstClass": "Your first class",
+    "rewatch": "Watch again",
+    "startWatching": "Start watching",
+    "lectureList": "Lectures"
   },
   "Profile": {
     "title": "My profile",

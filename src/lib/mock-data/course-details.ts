@@ -376,11 +376,8 @@ function buildGenericDetail(course: Course): Omit<CourseDetail, "courseSlug"> {
     ratingBreakdown: { 5: 70, 4: 20, 3: 6, 2: 2, 1: 2 },
     reviews: sampleReviews.slice(0, 4),
     faqs: sampleCourseFaqs(course.slug, { live: false, free: course.price === 0 }),
-    chapters: chaptersBySlug[course.slug] ?? [
-      { bn: "মূল ধারণা", en: "Core Concepts" },
-      { bn: "অনুশীলন", en: "Practice" },
-      { bn: "বোর্ড প্রশ্ন সমাধান", en: "Solving Board Questions" },
-    ].map((title, chapterIndex) => ({
+    // সাধারণ mock কোর্সে একটাই অধ্যায় ("অনুশীলন" আর "বোর্ড প্রশ্ন সমাধান" অধ্যায় বাদ, developer 12 Dec, D-197)
+    chapters: chaptersBySlug[course.slug] ?? [{ bn: "মূল ধারণা", en: "Core Concepts" }].map((title, chapterIndex) => ({
       id: `${course.slug}-c${chapterIndex + 1}`,
       title,
       lectures: [1, 2, 3].map((part) => {

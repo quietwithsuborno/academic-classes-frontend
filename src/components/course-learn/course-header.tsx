@@ -10,7 +10,8 @@ import { formatMonthYear } from "@/lib/schedule-format";
 import { cn } from "@/lib/utils";
 import type { LoadedCourse } from "./load-course";
 
-/** D-09 (CC-B01) আর D-11 (SD-B02)-এর উপরের box: tag, কোর্সের নাম, পুরো কোর্সের অগ্রগতি; D-09-এ নিচে button */
+/** D-11 (SD-B02)-এর উপরের box: tag, কোর্সের নাম, পুরো কোর্সের অগ্রগতি। D-09-এ (developer, 12 Dec, D-197) tag, নাম আর
+ *  অগ্রগতি দেখায় না — শুধু button-এর অংশ (`children`); কোর্সের নাম screen reader-এর জন্য লুকানো h1-এ থাকে */
 export async function CourseHeader({
   data,
   page,
@@ -22,6 +23,17 @@ export async function CourseHeader({
 }) {
   const { course, learning, locale } = data;
   const t = await getTranslations("CourseLearn");
+  const box = "flex flex-col gap-3 rounded-xl border bg-card p-3.5 lg:p-5";
+  if (page === "learn") {
+    return (
+      <section aria-labelledby="course-title" className={box}>
+        <h1 id="course-title" className="sr-only">
+          {localize(course.title, locale)}
+        </h1>
+        {children}
+      </section>
+    );
+  }
   const { completed, total, percent } = progressOf(allLectures(learning));
   const grade = getMockGrades().find((item) => item.slug === course.gradeSlug);
   const live = learning.layout === 4;
@@ -33,7 +45,7 @@ export async function CourseHeader({
   const tag = "rounded bg-muted px-2 py-0.5 text-[13px]";
 
   return (
-    <section aria-labelledby="course-title" className="flex flex-col gap-3 rounded-xl border bg-card p-3.5 lg:p-5">
+    <section aria-labelledby="course-title" className={box}>
       <p className="flex flex-wrap gap-1.5">
         {grade && <span className={tag}>{localize(grade.name, locale)}</span>}
         <span className={cn(tag, live && "bg-primary font-semibold text-primary-foreground")}>
@@ -48,14 +60,8 @@ export async function CourseHeader({
       <p className="flex items-center gap-3">
         <ProgressBar value={percent} label={t("progress")} className="min-w-12 flex-1" />
         <span className="shrink-0 text-sm font-semibold">
-          {page === "learn" ? (
-            `${countText} · ${percentText}`
-          ) : (
-            <>
-              {t("wholeCourse", { percent: percentText })}
-              <span className="hidden md:inline"> · {countText}</span>
-            </>
-          )}
+          {t("wholeCourse", { percent: percentText })}
+          <span className="hidden md:inline"> · {countText}</span>
         </span>
       </p>
       {children}
