@@ -339,6 +339,21 @@ const chaptersBySlug: Record<string, CourseChapter[]> = {
 const layoutBySlug: Record<string, CourseLayout> = { [MATH]: 3, [COMBO]: 2 };
 
 /** বাকি course-এর জন্য সাধারণ নমুনা (শুধু mock; আসল data Admin দেবেন) */
+/**
+ * নমুনা কোর্সের মেন্টর: কোর্সের নামের বিষয় ধরে সেই বিষয়ের দুজন (P-12-এ "যে কোর্সগুলোতে পড়ান" যাতে বিষয়
+ * মিলে দেখায়)। বিষয়ের মেন্টর না থাকলে (বাংলা, ICT, হিসাববিজ্ঞান) মেন্টর tab নেই (C-B15)।
+ */
+const mentorsBySubject: [keyword: string, slugs: string[]][] = [
+  ["physics", ["tanvir-hasan", "farhana-akter"]],
+  ["chemistry", ["ariful-islam", "rakib-hossain"]],
+  ["math", ["nusrat-jahan", "tasnim-ahmed"]],
+  ["biology", ["sadia-rahman", "imran-kabir"]],
+  ["english", ["mahmudul-karim", "nabila-chowdhury"]],
+];
+function genericMentorSlugs(slug: string): string[] {
+  return mentorsBySubject.find(([keyword]) => slug.includes(keyword))?.[1] ?? [];
+}
+
 function buildGenericDetail(course: Course): Omit<CourseDetail, "courseSlug"> {
   const title = course.title;
   const bnCount = new Intl.NumberFormat("bn-BD").format(course.lectureCount);
@@ -357,7 +372,7 @@ function buildGenericDetail(course: Course): Omit<CourseDetail, "courseSlug"> {
       { bn: "লাইভ এক্সাম ও লিডারবোর্ড", en: "Live exams and leaderboard" },
     ],
     reviewCount: 100,
-    mentorSlugs: ["tanvir-hasan", "nusrat-jahan", "ariful-islam"],
+    mentorSlugs: genericMentorSlugs(course.slug),
     ratingBreakdown: { 5: 70, 4: 20, 3: 6, 2: 2, 1: 2 },
     reviews: sampleReviews.slice(0, 4),
     faqs: sampleCourseFaqs(course.slug, { live: false, free: course.price === 0 }),

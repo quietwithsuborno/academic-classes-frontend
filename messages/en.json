@@ -61,7 +61,17 @@
   },
   "Mentors": {
     "title": "Our mentors",
-    "viewAll": "View all mentors"
+    "viewAll": "View all mentors",
+    "count": "{count} mentors",
+    "countSubject": "{subject} · {count} mentors",
+    "subjectGroup": "Filter mentors by subject",
+    "all": "All",
+    "more": "See more mentors (+{count})",
+    "empty": {
+      "title": "Mentor profiles are coming soon",
+      "text": "Meanwhile, take a look at our courses.",
+      "action": "See courses"
+    }
   },
   "Testimonials": {
     "title": "What students say",
@@ -909,6 +919,30 @@
       "errorSize": "Photo is over {mb} MB; choose a smaller one.",
       "errorRead": "Couldn't open this photo; choose another.",
       "errorSave": "Couldn't save the photo."
+    }
+  },
+  "MentorDetail": {
+    "allMentors": "All mentors",
+    "years": "{count} years of experience",
+    "courseCount": "{count} courses",
+    "bioMore": "Read more",
+    "bioLess": "Show less",
+    "video": {
+      "button": "Watch intro video",
+      "title": "{name} · Intro",
+      "close": "Close"
+    },
+    "education": "Education",
+    "experience": "Experience",
+    "courses": "Courses taught",
+    "goToClass": "Go to class",
+    "noCourses": "No course is running now. New courses will show here.",
+    "allCourses": "See all courses",
+    "moreMentors": "More mentors",
+    "viewAllMentors": "See all mentors",
+    "notFound": {
+      "title": "This mentor wasn't found",
+      "text": "They may not be teaching with us now."
     }
   }
 }

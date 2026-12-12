@@ -218,5 +218,10 @@ export const COURSE_LIST_PAGE_SIZE = 12;
 // Home-এ "আমাদের মেন্টর" section-এ কয়টা card (Spec 2.3 #8): mobile ও desktop দুটোতেই ৪
 export const HOME_MENTOR_LIMIT = 4;
 
+// P-04 মেন্টর তালিকা: প্রথমে কয়জন, বাকিরা "আরো মেন্টর দেখুন"-এ একসাথে (ML-B04, প্রস্তাব)
+export const MENTOR_LIST_PAGE_SIZE = 8;
+// P-12-এর নিচে "আরো মেন্টর" (MD-B07)
+export const MORE_MENTORS_LIMIT = 4;
+
 // Home-এ "শিক্ষার্থীরা যা বলছে" section-এ কয়টা: desktop-এ ৩টা পাশাপাশি, mobile-এ একই ৩টা পাশে টানা সারিতে (D-42)
 export const HOME_TESTIMONIAL_LIMIT = 3;

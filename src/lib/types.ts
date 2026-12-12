@@ -224,6 +224,24 @@ export interface Mentor {
   photoUrl: string;
   /** Home-এ ছোট সংখ্যা আগে দেখায় (কোন ৪ জন: খোলা প্রশ্ন UI-19) */
   sortOrder: number;
+  /** P-04-এর বিষয়ের button-এ বাছাইয়ের জন্য (ML-B03); একই বিষয়ের সবার একই slug */
+  subjectSlug: string;
+  /** Admin লুকালে কোথাও দেখায় না, P-12 "পাওয়া যায়নি" (MD-B09) */
+  hidden?: boolean;
+  // ----- P-12-এর ঐচ্ছিক তথ্য (MD-B08): না থাকলে সেই অংশ নেই -----
+  /** পরিচিতি; বড় হলে "আরো দেখুন" (MD-B02) */
+  bio?: LocalizedText;
+  /** কত বছর পড়াচ্ছেন */
+  yearsExperience?: number;
+  /** শিক্ষাগত যোগ্যতা, এক লাইনে একটা (MD-B05) */
+  education?: LocalizedText[];
+  /** অভিজ্ঞতা, এক লাইনে একটা */
+  experience?: LocalizedText[];
+  /** পরিচিতি ভিডিও (YouTube link, MD-B03) */
+  introVideoUrl?: string;
+  /** নতুন tab-এ খোলে; phone/email কখনো না (MD-B04) */
+  facebookUrl?: string;
+  youtubeUrl?: string;
 }
 
 // ---------- শিক্ষার্থীদের মতামত (Spec 2.3 #9, FR-REV-01) ----------
